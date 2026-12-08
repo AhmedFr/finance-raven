@@ -1,0 +1,6 @@
+.row { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.range {
+  flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  accent-color: var(--ink); height: 44px; cursor: pointer;
+}
+.value { flex: none; min-width: 52px; text-align: right; font-size: 15px; }

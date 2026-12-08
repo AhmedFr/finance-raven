@@ -1,0 +1,6 @@
+.lede { color: var(--ink-2); font-size: 14px; }
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; }
+.loading { color: var(--ink-2); font-size: 14px; }
+.subtitle { font-size: 16px; font-weight: 500; margin-top: 6px; }
+.disclaimer { font-size: 13px; color: var(--ink-2); }
+@media (min-width: 720px) { .results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

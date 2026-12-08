@@ -1,0 +1,5 @@
+.lede { color: var(--ink-2); font-size: 14px; }
+.list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
+.note { background: var(--lime-soft); color: var(--lime-ink); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; }
+.empty { color: var(--ink-2); font-size: 14px; }
+.add { align-self: flex-start; }

@@ -1,0 +1,20 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { SimulatorControls } from "./SimulatorControls";
+
+const meta = {
+  title: "Bascule/SimulatorControls",
+  component: SimulatorControls,
+  args: {
+    years: [2026, 2027, 2028],
+    year: 2027,
+    values: { year: 2027, revenue: 60000, annualCharges: 1000, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi" },
+    revenueHint: "Calendrier : 60 000 € (réel 20 000 €, prévu 10 000 €, projeté 30 000 €)",
+    onYearChange: () => undefined,
+    onChange: () => undefined,
+    onReset: () => undefined,
+  },
+} satisfies Meta<typeof SimulatorControls>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
