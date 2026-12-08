@@ -1,0 +1,40 @@
+import { corporateTax } from "./corporateTax";
+import { dividendTax, eurlExcessDividends } from "./dividends";
+import { marginalIncomeTax } from "./ir";
+import { fixedCostOf } from "./fixedCosts.constants";
+import type { OptionContext, OptionOutcome } from "./outcome.types";
+import { retirementQuarters } from "./quarters";
+import { lossWarning, profitOf } from "./profit";
+import { ruleValue } from "./statuses.constants";
+
+export function simulateEurlIs({ input, set, social }: OptionContext): OptionOutcome {
+  const fixedCosts = fixedCostOf("eurl_is", set.fixedCostLevel);
+  const profit = profitOf(input, fixedCosts);
+  const warnings = lossWarning(profit);
+  const budget = Math.max(0, profit) * input.salaryShare;
+  const baseCotisations = social.tnsCotisations(budget) * set.cotisationFactor;
+  const netRemuneration = budget - baseCotisations;
+  const preTax = Math.max(0, profit) - budget;
+  const isTax = corporateTax(preTax);
+  const afterTax = preTax - isTax;
+  const dividends = afterTax * input.dividendShare;
+  const excess = eurlExcessDividends(dividends);
+  const extraCotisations =
+    excess > 0 ? (social.tnsCotisations(budget + excess) - social.tnsCotisations(budget)) * set.cotisationFactor : 0;
+  const taxableRemuneration = netRemuneration * (1 - ruleValue("salary_deduction"));
+  const incomeTax = marginalIncomeTax(taxableRemuneration, input.otherHouseholdIncome, input.fiscalParts);
+  const dividendsTax = dividendTax(dividends);
+  return {
+    netInPocket: Math.min(profit, 0) + netRemuneration - incomeTax + dividends - dividendsTax - extraCotisations,
+    leftInCompany: afterTax - dividends,
+    remuneration: budget,
+    dividends,
+    cotisations: baseCotisations + extraCotisations,
+    incomeTax,
+    corporateTax: isTax,
+    dividendTax: dividendsTax,
+    fixedCosts,
+    retirementQuarters: retirementQuarters(netRemuneration),
+    warnings,
+  };
+}
