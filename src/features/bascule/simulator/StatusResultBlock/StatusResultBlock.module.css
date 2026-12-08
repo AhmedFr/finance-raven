@@ -1,0 +1,23 @@
+.block {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-tile);
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; list-style: none;
+}
+.best { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--lime-soft); color: var(--lime-ink); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.name { font-size: 17px; font-weight: 500; }
+.netLabel { font: 400 12px var(--font-body); color: var(--ink-2); }
+.best .netLabel { color: var(--lime-ink); }
+.mid { font-size: 28px; line-height: 1.1; overflow-wrap: anywhere; }
+.range { font-size: 13px; color: var(--ink-2); }
+.best .range { color: var(--lime-ink); }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 14px; }
+.rows dt { color: var(--ink-2); min-width: 0; }
+.best .rows dt { color: var(--lime-ink); }
+.rows dd { margin: 0; text-align: right; }
+.warnings { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.warning {
+  display: flex; align-items: flex-start; gap: 8px; list-style: none; background: var(--warn-soft); color: var(--warn);
+  border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px;
+}
+.warning svg { flex: none; margin-top: 2px; }
+.pair { display: contents; }
