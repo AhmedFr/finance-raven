@@ -1,0 +1,2 @@
+.value { display: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { .value { display: block; } }

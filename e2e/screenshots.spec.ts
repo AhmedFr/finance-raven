@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 test("README screenshots", async ({ page }) => {
   test.skip(!process.env.SCREENSHOTS, "run with pnpm screenshots");
@@ -34,4 +35,39 @@ test("README screenshots", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "docs/screenshots/home-mobile-dark.png" });
+});
+
+const SHOTS_DIR = process.env.SHOTS_DIR ?? "docs/screenshots";
+
+const BASCULE_SECTIONS: Array<{ slug: string; path: string; ready: (page: Page) => Promise<void> }> = [
+  { slug: "calendrier", path: "/bascule/calendrier", ready: (p) => p.getByTestId("exit-summary").waitFor() },
+  { slug: "simulateur", path: "/bascule/simulateur", ready: (p) => p.getByTestId("status-result-micro").waitFor() },
+  { slug: "activites", path: "/bascule/activites", ready: (p) => p.getByTestId("activity-row").first().waitFor() },
+  { slug: "dossier", path: "/bascule/dossier", ready: (p) => p.getByTestId("dossier-result-micro").waitFor() },
+];
+
+const BASCULE_VIEWPORTS = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1280, height: 860 },
+];
+
+test("Bascule screenshots", async ({ page }) => {
+  test.skip(!process.env.SCREENSHOTS, "run with pnpm screenshots");
+  test.setTimeout(120_000);
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/bienvenue");
+  await page.getByRole("button", { name: /données de démo/ }).click();
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    for (const viewport of BASCULE_VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const section of BASCULE_SECTIONS) {
+        await page.goto(section.path);
+        await section.ready(page);
+        await page.waitForTimeout(300);
+        const suffix = scheme === "dark" ? "-dark" : "";
+        await page.screenshot({ path: `${SHOTS_DIR}/bascule-${section.slug}-${viewport.name}${suffix}.png`, fullPage: true });
+      }
+    }
+  }
 });

@@ -1,0 +1,9 @@
+.row { list-style: none; break-inside: avoid; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: start; }
+.answer { grid-column: 1 / -1; }
+.area {
+  font: 400 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 10px 12px; width: 100%; min-height: 44px; resize: vertical;
+}
+.area:focus { border-color: var(--ink-3); box-shadow: 0 0 0 3px var(--lime-soft); }
+.print { display: contents; }

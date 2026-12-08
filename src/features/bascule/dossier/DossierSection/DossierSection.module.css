@@ -1,0 +1,19 @@
+.doc { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; padding-bottom: 88px; }
+.head { display: flex; flex-direction: column; gap: 12px; }
+.title { font-size: 28px; line-height: 1.15; }
+.lede { color: var(--ink-2); max-width: 62ch; }
+
+@media print {
+  .doc {
+    --bg: #fff; --surface: #fff; --surface-2: #fff; --ink: #000; --ink-2: #333; --ink-3: #555;
+    --line: #bbb; --line-soft: #ddd; --chip: #eee; --lime-soft: #fff; --warn: #000;
+    color: #000; padding-bottom: 0; gap: 16px;
+  }
+  .doc > section { break-inside: avoid; border: 1px solid #bbb; }
+  .doc > section + section { break-before: page; }
+  :global(html), :global(body) { background: #fff !important; color: #000 !important; }
+  :global(nav[aria-label="Navigation principale"]), :global(nav[aria-label="Sections Bascule"]),
+  :global([data-print-hide]), :global(button) { display: none !important; }
+  :global(a[href]) { text-decoration: none; }
+  @page { margin: 14mm; }
+}
