@@ -9,7 +9,9 @@ const segInput = (over = {}) => {
   return rest;
 };
 
-beforeEach(() => useAppStore.setState(initialState("2026-10-09")));
+const known = (id: string) => ({ id, name: id, currency: "EUR" as const, zone: "FR" as const });
+
+beforeEach(() => useAppStore.setState({ ...initialState("2026-10-09"), sources: [known("s1"), known("s2")] }));
 
 describe("bascule scenarios and misc", () => {
   it("creates a scenario with defaults then patches it", () => {
@@ -72,6 +74,12 @@ describe("bascule projections", () => {
     expect(store().bascule.projections).toEqual([{ sourceId: "s2", lagMonths: 1, segments: [] }]);
     store().setProjectionLag("s2", 0);
     expect(store().bascule.projections[0].lagMonths).toBe(0);
+  });
+
+  it("ignores projection segments and lags for unknown sources", () => {
+    store().addProjectionSegment("ghost", segInput());
+    store().setProjectionLag("ghost", 1);
+    expect(store().bascule.projections).toEqual([]);
   });
 
   it("removeSource cleans projections and activity links", () => {

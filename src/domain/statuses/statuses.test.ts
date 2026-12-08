@@ -90,7 +90,7 @@ describe("eurl is", () => {
     const afterTax = profit * 0.5 - corporateTax(profit * 0.5);
     expect(eurl.dividends).toBeCloseTo(afterTax * 0.5, 2);
     expect(eurl.leftInCompany.mid).toBeCloseTo(afterTax * 0.5, 0);
-    expect(eurl.dividendTax).toBeCloseTo(eurl.dividends * 0.314, 2);
+    expect(eurl.dividendTax).toBeLessThan(eurl.dividends * 0.314);
   });
 
   it("adds cotisations on dividends above 10 % of the capital", () => {

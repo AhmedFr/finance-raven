@@ -132,4 +132,67 @@ describe("buildKeyDates", () => {
     expect(base?.tone).toBe("warn");
     expect(cal.keyDates.find((k) => k.id === "tva_majore-2027")?.date).toBeNull();
   });
+
+  it("keeps upcoming VFL and CFE dates for an old company, limited to three years", () => {
+    const old = makeProfile({ creationDate: "2020-03-01" });
+    const cal = buildExitCalendar(input({ profile: old }));
+    const ids = cal.keyDates.map((k) => k.id);
+    expect(ids.filter((id) => id.startsWith("cfe-") || id.startsWith("vfl_option-"))).toEqual([
+      "cfe-2026", "vfl_option-2028", "cfe-2027", "cfe-2028",
+    ].sort((x, y) => ids.indexOf(x) - ids.indexOf(y)));
+    expect(ids).toEqual(expect.arrayContaining(["cfe-2026", "cfe-2027", "cfe-2028", "vfl_option-2028"]));
+    expect(ids).not.toContain("cfe-2029");
+    expect(ids).not.toContain("vfl_option-2029");
+  });
+
+  it("lists next year TVA thresholds only when a crossing is projected", () => {
+    expect(buildExitCalendar(input({})).keyDates.some((k) => k.id.endsWith("-2027") && k.kind.startsWith("tva"))).toBe(false);
+    expect(buildExitCalendar(input({})).keyDates.filter((k) => k.kind.startsWith("tva")).map((k) => k.id)).toEqual([
+      "tva_base-2026", "tva_majore-2026",
+    ]);
+    const entries = [makeEntry({ sourceId: "s1", date: "2027-02-01", amount: 50000, zone: "FR", status: "prevu" })];
+    const ids = buildExitCalendar(input({ entries })).keyDates.map((k) => k.id);
+    expect(ids).toContain("tva_base-2027");
+    expect(ids).toContain("tva_majore-2027");
+  });
+
+  it("extends the calendar to the year after today when the company is old", () => {
+    const old = makeProfile({ creationDate: "2020-03-01" });
+    const years = buildExitCalendar(input({ profile: old })).years.map((y) => y.year);
+    expect(years[0]).toBe(2020);
+    expect(years.at(-1)).toBe(2027);
+  });
+
+  it("tests TVA thresholds per part for mixed activities", () => {
+    const activities: Activity[] = [
+      { id: "a1", label: "Boutique", nature: "bic_vente", status: "declaree", sourceIds: ["v1"], invoiceMentions: [], insurance: null, notes: "" },
+    ];
+    const sources = [source, { ...source, id: "v1", name: "Studio Nord" }];
+    const entries = [
+      makeEntry({ sourceId: "s1", date: "2026-12-20", amount: 40000, zone: "FR", status: "prevu" }),
+      makeEntry({ sourceId: "v1", date: "2026-12-21", amount: 20000, zone: "FR", status: "prevu" }),
+    ];
+    const base = buildExitCalendar(input({ sources, activities, entries })).keyDates.find((k) => k.id === "tva_base-2026");
+    expect(base?.date).toBe("2026-12-20");
+    expect(base?.tone).toBe("warn");
+    const total = [
+      makeEntry({ sourceId: "s1", date: "2026-12-20", amount: 30000, zone: "FR", status: "prevu" }),
+      makeEntry({ sourceId: "v1", date: "2026-12-21", amount: 60000, zone: "FR", status: "prevu" }),
+    ];
+    const byTotal = buildExitCalendar(input({ sources, activities, entries: total })).keyDates.find((k) => k.id === "tva_base-2026");
+    expect(byTotal?.date).toBe("2026-12-21");
+  });
+
+  it("uses the max of total and services ratios in mixed mode", () => {
+    const activities: Activity[] = [
+      { id: "a1", label: "Boutique", nature: "bic_vente", status: "declaree", sourceIds: ["v1"], invoiceMentions: [], insurance: null, notes: "" },
+    ];
+    const sources = [source, { ...source, id: "v1", name: "Studio Nord" }];
+    const entries = [
+      makeEntry({ sourceId: "s1", date: "2026-03-01", amount: 90000, zone: "FR" }),
+      makeEntry({ sourceId: "v1", date: "2026-04-01", amount: 20000, zone: "FR" }),
+    ];
+    const year = buildExitCalendar(input({ sources, activities, entries })).years[1];
+    expect(year.ratio).toBeCloseTo(90000 / 83600);
+  });
 });

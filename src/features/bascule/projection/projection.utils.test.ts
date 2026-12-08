@@ -17,7 +17,7 @@ describe("projection form logic", () => {
     expect(draftToValues({ ...base, amount })).toHaveProperty("error");
   });
   it("rejects an end date that is not after the start", () => {
-    expect(draftToValues({ ...base, to: "2027-01-01" })).toHaveProperty("error");
+    expect(draftToValues({ ...base, to: "2027-01-01" })).not.toHaveProperty("error");
     expect(draftToValues({ ...base, to: "2026-12-31" })).toHaveProperty("error");
     expect(draftToValues({ ...base, to: "2027-01-02" })).not.toHaveProperty("error");
   });

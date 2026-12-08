@@ -1,55 +1,7 @@
 import type { ExitCalendarInput, ExitYear, KeyDate } from "./exit.types";
-import { yearOf } from "../dates/dates";
-import { formatDay, formatEur } from "../format/format";
-import { tvaThresholds } from "../thresholds/thresholds";
-import { CFE_DUE_MONTH_DAY, VFL_OPTION_MONTH_DAY } from "./exit.constants";
-import { tvaProgress } from "./tvaCrossing";
-
-function tvaDates(input: ExitCalendarInput): KeyDate[] {
-  const out: KeyDate[] = [];
-  const current = yearOf(input.today);
-  for (const year of [current, current + 1]) {
-    const t = tvaThresholds(year, input.profile);
-    const progress = tvaProgress(input, year);
-    for (const [kind, label, limit] of [["tva_base", "base", t.base], ["tva_majore", "majoré", t.majore]] as const) {
-      const crossing = progress.crossing(limit);
-      const date = crossing && crossing >= input.today ? crossing : null;
-      const crossed = crossing !== null;
-      out.push({
-        id: `${kind}-${year}`, kind, date,
-        title: `Seuil ${label} de TVA ${year} : ${formatEur(limit)}`,
-        detail: `CA clients France ${year} (réel, prévu et projeté) : ${formatEur(progress.caFR)}.${
-          crossing ? ` Seuil franchi le ${formatDay(crossing)}.` : ""}`,
-        tone: crossed ? (kind === "tva_majore" ? "crit" : "warn") : "neutral",
-      });
-    }
-  }
-  return out;
-}
-
-function yearlyDeadlines(input: ExitCalendarInput): KeyDate[] {
-  const first = yearOf(input.profile.creationDate);
-  const out: KeyDate[] = [];
-  for (let year = first + 1; year <= first + 4; year += 1) {
-    const vfl = `${year - 1}-${VFL_OPTION_MONTH_DAY}`;
-    const cfe = `${year}-${CFE_DUE_MONTH_DAY}`;
-    if (vfl >= input.today) {
-      out.push({
-        id: `vfl_option-${year}`, kind: "vfl_option", date: vfl, tone: "neutral",
-        title: `Option versement libératoire pour ${year}`,
-        detail: "À demander avant le 30 septembre de l'année précédente.",
-      });
-    }
-    if (cfe >= input.today) {
-      out.push({
-        id: `cfe-${year}`, kind: "cfe", date: cfe, tone: "neutral",
-        title: `CFE ${year}`,
-        detail: `Paiement au plus tard le 15 décembre, environ ${formatEur(input.profile.cfePerYear)}.`,
-      });
-    }
-  }
-  return out;
-}
+import { formatDay } from "../format/format";
+import { yearlyDeadlines } from "./deadlines";
+import { tvaDates } from "./tvaDates";
 
 export function buildKeyDates(input: ExitCalendarInput, years: ExitYear[]): KeyDate[] {
   const out = [...tvaDates(input), ...yearlyDeadlines(input)];

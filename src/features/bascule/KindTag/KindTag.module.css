@@ -4,4 +4,4 @@
 }
 .real { background: var(--ink); color: var(--bg); }
 .planned { background: var(--chip); color: var(--ink-2); border-color: var(--line); }
-.projected { background: var(--lime-soft); color: var(--lime-ink); border: 1px dashed var(--ink-3); }
+.projected { background: var(--lime-soft); color: var(--lime-ink); border: 1px dashed var(--tag-dash); }

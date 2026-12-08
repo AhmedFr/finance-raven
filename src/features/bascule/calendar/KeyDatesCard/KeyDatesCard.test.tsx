@@ -16,6 +16,12 @@ describe("KeyDatesCard", () => {
     expect(screen.getByText("30 sept. 2027")).toBeInTheDocument();
     expect(screen.getByText("Selon ton CA")).toBeInTheDocument();
   });
+  it("puts the meeting date input before the list", () => {
+    render(<KeyDatesCard keyDates={dates} meetingDate={null} onMeetingDateChange={vi.fn()} />);
+    const input = screen.getByLabelText("Date du RDV comptable");
+    const list = screen.getByRole("list");
+    expect(input.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
   it("reports the meeting date and clears it", () => {
     const onChange = vi.fn();
     render(<KeyDatesCard keyDates={[]} meetingDate="2027-03-20" onMeetingDateChange={onChange} />);

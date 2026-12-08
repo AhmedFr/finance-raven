@@ -17,7 +17,7 @@ export function ChargesBlock({ charges, defaultYear, onAdd, onChange, onRemove }
       {charges.length > 0 && (
         <ul className={styles.list} aria-label="Charges">
           {[...charges].sort((a, b) => a.year - b.year).map((c) => (
-            <ChargeRow key={c.id} charge={c} onChange={(patch) => onChange(c.id, patch)} onRemove={() => onRemove(c.id)} />
+            <ChargeRow key={c.id} charge={c} position={charges.indexOf(c) + 1} onChange={(patch) => onChange(c.id, patch)} onRemove={() => onRemove(c.id)} />
           ))}
         </ul>
       )}

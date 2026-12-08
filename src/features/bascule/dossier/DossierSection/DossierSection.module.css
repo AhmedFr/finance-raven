@@ -10,7 +10,7 @@
     color: #000; padding-bottom: 0; gap: 16px;
   }
   .doc > section { break-inside: avoid; border: 1px solid #bbb; }
-  .doc > section + section { break-before: page; }
+  .doc table { break-inside: avoid; }
   :global(html), :global(body) { background: #fff !important; color: #000 !important; }
   :global(nav[aria-label="Navigation principale"]), :global(nav[aria-label="Sections Bascule"]),
   :global([data-print-hide]), :global(button) { display: none !important; }

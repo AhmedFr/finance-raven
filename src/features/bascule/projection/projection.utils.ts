@@ -15,7 +15,7 @@ export function draftToValues(d: ProjectionDraft): ProjectionValues | { error: s
   if (!d.sourceId) return { error: "Choisis une source." };
   if (!d.from) return { error: "Indique la date de début." };
   if (amount == null || amount <= 0) return { error: "Indique un montant mensuel supérieur à 0." };
-  if (d.to && d.to <= d.from) return { error: "La date de fin doit être après la date de début." };
+  if (d.to && d.to < d.from) return { error: "La date de fin ne peut pas précéder la date de début." };
   return {
     sourceId: d.sourceId,
     lag: d.lag,

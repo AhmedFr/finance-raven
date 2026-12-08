@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { caBreakdown, caTotalOfYear } from "../../../../domain/dossier/caBreakdown";
+import { caBreakdown } from "../../../../domain/dossier/caBreakdown";
 import { buildSituation } from "../../../../domain/dossier/situation";
 import type { DossierCsvInput } from "../../../../domain/dossier/dossier.types";
 import { yearOf } from "../../../../domain/dates/dates";
@@ -19,8 +19,8 @@ export function useDossierData() {
     [model.entries, model.receipts, model.sources, model.profile],
   );
   const situation = useMemo(
-    () => buildSituation(model.profile, model.bascule.activities, currentYear, caTotalOfYear(caRows, currentYear)),
-    [model.profile, model.bascule.activities, currentYear, caRows],
+    () => buildSituation(model.profile, model.bascule.activities, currentYear, model.entries),
+    [model.profile, model.bascule.activities, currentYear, model.entries],
   );
   const simulation = useMemo(() => {
     if (!engine) return null;
@@ -29,7 +29,7 @@ export function useDossierData() {
   }, [engine, model, year]);
 
   const csvInput: DossierCsvInput = {
-    today: model.today, profile: model.profile, activities: model.bascule.activities, caRows, charges: model.bascule.charges,
+    today: model.today, profile: model.profile, activities: model.bascule.activities, entries: model.entries, caRows, charges: model.bascule.charges,
     questions: model.bascule.questions, goals: model.bascule.goals, simulation,
   };
   return { model, year, setYear, currentYear, caRows, situation, simulation, csvInput };

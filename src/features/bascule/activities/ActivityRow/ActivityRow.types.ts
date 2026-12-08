@@ -8,4 +8,5 @@ export interface ActivityRowProps {
   confirmingDelete: boolean;
   onEdit: () => void;
   onDelete: () => void;
+  onCancelDelete: () => void;
 }

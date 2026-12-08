@@ -51,6 +51,7 @@ describe("CalendarSection", () => {
     render(<CalendarSection />);
     const before = useAppStore.getState().bascule.projections.flatMap((p) => p.segments).length;
     await userEvent.click(screen.getAllByRole("button", { name: "Supprimer la période" })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
     expect(useAppStore.getState().bascule.projections.flatMap((p) => p.segments).length).toBe(before - 1);
   });
 });

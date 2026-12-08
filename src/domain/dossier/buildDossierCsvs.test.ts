@@ -17,6 +17,7 @@ const input: DossierCsvInput = {
   today: "2026-12-08",
   profile: makeProfile(),
   activities: [{ id: "1", label: "Formation", nature: "bnc", status: "a_declarer", sourceIds: [], invoiceMentions: [], insurance: null, notes: "" }],
+  entries: [],
   caRows: [{ year: 2026, sourceId: "a", sourceName: "Acme Inc.", currency: "USD", kind: "real", amount: 1000.5, eur: 870 }],
   charges: [{ id: "c", year: 2026, label: "Logiciels; licences", amount: 600 }],
   questions: [{ id: "q", text: "Une holding ?", answer: null }],
@@ -58,7 +59,7 @@ describe("buildDossierCsvs", () => {
 
   it("describes the situation, activities and goals", () => {
     const text = byName(buildDossierCsvs(input))["situation.csv"];
-    expect(text).toContain("Activité déclarée;Formation (BNC prestation intellectuelle) : À déclarer");
+    expect(text).toContain("Activité suivie;Formation (BNC prestation intellectuelle) : À déclarer");
     expect(text).toContain("Régime de TVA;Franchise en base de TVA");
     expect(text).toContain("Objectifs perso;Acheter un local");
   });

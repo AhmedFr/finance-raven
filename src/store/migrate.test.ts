@@ -44,4 +44,11 @@ describe("rehydration from a v1 payload", () => {
     expect(s.paid).toEqual(PERSISTED_V1.paid);
     expect(s.bascule).toEqual(defaultBascule());
   });
+
+  it("deep-fills a partial v2 bascule on rehydrate", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { bascule: { activities: [] } }, version: 2 }));
+    await useAppStore.persist.rehydrate();
+    expect(useAppStore.getState().bascule.charges).toEqual([]);
+    expect(useAppStore.getState().bascule.questions).toHaveLength(6);
+  });
 });

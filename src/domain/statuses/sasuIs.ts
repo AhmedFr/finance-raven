@@ -6,7 +6,7 @@ import type { OptionContext, OptionOutcome } from "./outcome.types";
 import { retirementQuarters } from "./quarters";
 import { lossWarning, profitOf } from "./profit";
 import { solveGrossFromBudget } from "./sasuGross";
-import { ruleValue } from "./statuses.constants";
+import { taxableSalary } from "./salaryDeduction";
 
 export function simulateSasuIs({ input, set, social }: OptionContext): OptionOutcome {
   const fixedCosts = fixedCostOf("sasu_is", set.fixedCostLevel);
@@ -17,11 +17,11 @@ export function simulateSasuIs({ input, set, social }: OptionContext): OptionOut
   const employerPart = contributions.employer * set.cotisationFactor;
   const employeePart = contributions.employee * set.cotisationFactor;
   const net = gross - employeePart;
-  const preTax = Math.max(0, profit) - employerCost;
+  const preTax = Math.max(0, Math.max(0, profit) - employerCost);
   const isTax = corporateTax(preTax);
   const afterTax = preTax - isTax;
-  const dividends = afterTax * input.dividendShare;
-  const taxable = contributions.netTaxable * (1 - ruleValue("salary_deduction"));
+  const dividends = Math.max(0, afterTax * input.dividendShare);
+  const taxable = taxableSalary(contributions.netTaxable);
   const incomeTax = marginalIncomeTax(taxable, input.otherHouseholdIncome, input.fiscalParts);
   const dividendsTax = dividendTax(dividends);
   if (gross <= 0) {

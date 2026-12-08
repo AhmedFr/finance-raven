@@ -1,19 +1,11 @@
 import Engine from "publicodes";
 import type { SasuContributions, SocialModel } from "./social.types";
 import { LAST_RULES_YEAR } from "./statuses.constants";
+import { TNS_SITUATIONS } from "./tnsSituations.constants";
 
 type Rules = ConstructorParameters<typeof Engine>[0];
 
 const silent = { log: () => undefined, warn: () => undefined, error: () => undefined };
-
-const TNS_SITUATION = {
-  "entreprise . catégorie juridique": "'EI'",
-  "entreprise . catégorie juridique . EI . auto-entrepreneur": "non",
-  "entreprise . imposition": "'IR'",
-  "entreprise . activité . nature": "'libérale'",
-  "entreprise . activité . nature . libérale . réglementée": "non",
-  dirigeant: "oui",
-};
 
 const SASU_SITUATION = {
   "entreprise . catégorie juridique": "'SAS'",
@@ -28,15 +20,16 @@ export const createEngine = (rules: Rules): Engine => new Engine(rules, { logger
 
 export function createSocialModel(engine: Engine, year: number): SocialModel {
   const date = `31/12/${Math.min(year, LAST_RULES_YEAR)}`;
-  const tnsCache = new Map<number, number>();
+  const tnsCache = new Map<string, number>();
   const sasuCache = new Map<number, SasuContributions>();
 
   return {
-    tnsCotisations(total) {
-      const key = Math.round(total);
+    tnsCotisations(total, activity) {
+      const amount = Math.round(total);
+      const key = `${activity}:${amount}`;
       const hit = tnsCache.get(key);
       if (hit !== undefined) return hit;
-      engine.setSituation({ ...TNS_SITUATION, date, "dirigeant . rémunération . totale": `${key} €/an` });
+      engine.setSituation({ ...TNS_SITUATIONS[activity], date, "dirigeant . rémunération . totale": `${amount} €/an` });
       const value = numeric(engine.evaluate("dirigeant . indépendant . cotisations et contributions").nodeValue);
       tnsCache.set(key, value);
       return value;

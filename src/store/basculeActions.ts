@@ -11,6 +11,8 @@ type BasculeKeys =
   | "updateScenario" | "addQuestion" | "updateQuestion" | "removeQuestion"
   | "addCharge" | "updateCharge" | "removeCharge" | "setAccountantMeetingDate" | "setGoals";
 
+const hasSource = (s: AppStore, sourceId: string) => s.sources.some((x) => x.id === sourceId);
+
 export function createBasculeActions(set: Set): Pick<AppActions, BasculeKeys> {
   const patchBascule = (fn: (b: AppStore["bascule"]) => AppStore["bascule"]) => set((s) => ({ bascule: fn(s.bascule) }));
   return {
@@ -24,13 +26,13 @@ export function createBasculeActions(set: Set): Pick<AppActions, BasculeKeys> {
     removeActivity: (id) => patchBascule((b) => ({ ...b, activities: b.activities.filter((a) => a.id !== id) })),
     addProjectionSegment: (sourceId, input) => {
       const segment = { ...input, id: newId() };
-      patchBascule((b) => withSegmentAdded(b, sourceId, segment));
+      set((s) => (hasSource(s, sourceId) ? { bascule: withSegmentAdded(s.bascule, sourceId, segment) } : s));
       return segment;
     },
     updateProjectionSegment: (sourceId, segmentId, patch) =>
       patchBascule((b) => withSegmentUpdated(b, sourceId, segmentId, patch)),
     removeProjectionSegment: (sourceId, segmentId) => patchBascule((b) => withSegmentRemoved(b, sourceId, segmentId)),
-    setProjectionLag: (sourceId, lag) => patchBascule((b) => withLag(b, sourceId, lag)),
+    setProjectionLag: (sourceId, lag) => set((s) => (hasSource(s, sourceId) ? { bascule: withLag(s.bascule, sourceId, lag) } : s)),
     updateScenario: (year, patch) =>
       patchBascule((b) => {
         const current = b.scenarios.find((x) => x.year === year) ?? { year, ...DEFAULT_SCENARIO };

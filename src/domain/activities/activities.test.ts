@@ -42,4 +42,13 @@ describe("activities", () => {
     expect(INVOICE_MENTION_SUGGESTIONS).toHaveLength(3);
     for (const s of INVOICE_MENTION_SUGGESTIONS) expect(s.sourceUrl).toMatch(/^https:\/\/(www\.legifrance|www\.impots|entreprendre\.service-public|www\.service-public)/);
   });
+
+  it("ignores idea activities when choosing the nature of a source", () => {
+    const list = [
+      activity({ id: "1", status: "idee", nature: "bic_vente", sourceIds: ["s1"] }),
+      activity({ id: "2", status: "declaree", nature: "bic_services", sourceIds: ["s1"] }),
+    ];
+    expect(natureOfSource("s1", list, makeProfile())).toBe("bic_services");
+    expect(natureOfSource("s1", [list[0]], makeProfile({ activity: "bnc_ssi" }))).toBe("bnc");
+  });
 });

@@ -1,3 +1,5 @@
+import type { ActivityType } from "../model.types";
+
 export interface SasuContributions {
   employer: number;
   employee: number;
@@ -6,6 +8,6 @@ export interface SasuContributions {
 }
 
 export interface SocialModel {
-  tnsCotisations(totalRemuneration: number): number;
+  tnsCotisations(totalRemuneration: number, activity: ActivityType): number;
   sasuContributions(grossAnnual: number): SasuContributions;
 }
