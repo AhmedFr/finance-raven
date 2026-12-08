@@ -1,9 +1,11 @@
 import type { StatusOption } from "../model.types";
+import { normalizeInput } from "./clampShare";
 import { assumptionsFor } from "./assumptions";
 import { simulateEiReel } from "./eiReel";
 import { simulateEurlIs } from "./eurlIs";
 import { simulateMicro } from "./micro";
 import type { OptionContext, OptionOutcome } from "./outcome.types";
+import { yearWarnings } from "./yearRules";
 import { toRange } from "./range";
 import { simulateSasuIs } from "./sasuIs";
 import { ASSUMPTION_SETS } from "./scenarios.constants";
@@ -26,7 +28,7 @@ export const OPTION_DEFINITIONS: OptionDefinition[] = [
 function resultOf(definition: OptionDefinition, input: SimulationInput, social: SocialModel): StatusResult {
   const outcomes = ASSUMPTION_SETS.map((set) => definition.run({ input, set, social }));
   const central = outcomes[1];
-  const warnings = [...central.warnings];
+  const warnings = [...central.warnings, ...yearWarnings(input.year)];
   return {
     option: definition.option,
     label: definition.label,
@@ -46,5 +48,7 @@ function resultOf(definition: OptionDefinition, input: SimulationInput, social: 
   };
 }
 
-export const simulateAll = (input: SimulationInput, social: SocialModel): StatusResult[] =>
-  OPTION_DEFINITIONS.map((definition) => resultOf(definition, input, social));
+export function simulateAll(rawInput: SimulationInput, social: SocialModel): StatusResult[] {
+  const input = normalizeInput(rawInput);
+  return OPTION_DEFINITIONS.map((definition) => resultOf(definition, input, social));
+}

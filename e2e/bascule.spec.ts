@@ -33,7 +33,23 @@ const v1PersistedState = {
   },
   version: 1,
 };
-const EXIT_STATUS = /Pas de risque|Première année au-dessus|Sortie obligatoire|Régime réel/;
+const MONTHLY_PROJECTION = 200000;
+const MONTHS_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+function planProjection(now: Date) {
+  const monthIndex = (now.getMonth() + 1) % 12;
+  const year = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
+  const monthDays = new Date(year, monthIndex + 1, 0).getDate();
+  const coveredDays = monthDays - 15;
+  const prorated = Math.round((MONTHLY_PROJECTION * coveredDays) / monthDays);
+  const amount = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(prorated);
+  return {
+    from: `${year}-${String(monthIndex + 1).padStart(2, "0")}-16`,
+    year,
+    receiptMonth: `${MONTHS_SHORT[monthIndex]} ${year}`,
+    amountPattern: new RegExp(amount.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s/g, "\\s")),
+  };
+}
 
 async function seedV1(page: Page) {
   await page.goto("/decouvrir");
@@ -44,6 +60,7 @@ async function seedV1(page: Page) {
 const subNav = (page: Page) => page.getByRole("navigation", { name: "Sections Bascule" });
 
 test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare the dossier", async ({ page }) => {
+  const plan = planProjection(new Date());
   await seedV1(page);
 
   await page.goto("/encaissements");
@@ -68,16 +85,30 @@ test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare
 
   await page.getByRole("link", { name: "Bascule", exact: true }).click();
   await subNav(page).getByRole("link", { name: "Calendrier" }).click();
+  await expect(page.getByTestId("exit-summary")).toContainText("Pas de sortie prévue");
   await page.getByRole("button", { name: "Ajouter une projection" }).click();
   const projectionDialog = page.getByRole("dialog");
-  await projectionDialog.getByLabel("Du").fill(`${y + 1}-02-10`);
-  await projectionDialog.getByLabel("Montant mensuel").fill("2000");
-  await projectionDialog.getByLabel("Décalage de paiement").selectOption({ label: "Mois suivant" });
+  await projectionDialog.getByLabel("Du").fill(plan.from);
+  await projectionDialog.getByLabel("Montant mensuel").fill(String(MONTHLY_PROJECTION));
+  await projectionDialog.getByLabel("Décalage de paiement").selectOption({ label: "Même mois" });
   await projectionDialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("button", { name: "Supprimer la période" }).first()).toBeVisible();
 
-  await expect(page.getByTestId("exit-summary")).toBeVisible();
-  await expect(page.getByTestId(`exit-year-${y}`)).toContainText(EXIT_STATUS);
+  const firstOver = plan.year;
+  const exitYear = firstOver + 1;
+  const exitDateText = `1er janvier ${exitYear + 1}`;
+  await expect(page.getByTestId("exit-summary")).toContainText(`Sortie obligatoire le ${exitDateText}`);
+  await expect(page.getByTestId(`exit-year-${firstOver - 1}`)).toContainText("Pas de risque");
+  const firstOverRow = page.getByTestId(`exit-year-${firstOver}`);
+  await expect(firstOverRow).toContainText("Première année au-dessus");
+  await expect(firstOverRow).toContainText("Projeté");
+  const exitRow = page.getByTestId(`exit-year-${exitYear}`);
+  await expect(exitRow).toContainText("Sortie obligatoire");
+  await expect(exitRow).toContainText(`le ${exitDateText}`);
+  await expect(exitRow).toContainText("Projeté");
+  const firstReceipt = page.getByRole("listitem").filter({ hasText: `${plan.receiptMonth} · ${SEEDED_SOURCE_NAME}` });
+  await expect(firstReceipt).toContainText("Projeté");
+  await expect(firstReceipt).toContainText(plan.amountPattern);
 
   await subNav(page).getByRole("link", { name: "Simulateur" }).click();
   const sasu = page.getByTestId("status-result-sasu_is");
@@ -93,6 +124,7 @@ test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare
   await expect(page.getByRole("heading", { name: "Dossier pour le RDV comptable" })).toBeVisible();
   await expect(page.getByTestId("question-row")).toHaveCount(6);
   await expect(page.getByLabel("Question 4", { exact: true })).toHaveValue(/holding/);
+  await expect(page.getByText(/Conseil.*: À déclarer/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Imprimer ou enregistrer en PDF" })).toBeVisible();
 
   await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }));

@@ -62,4 +62,15 @@ describe("backup", () => {
       expect(parseBackup(serializeBackup(broken, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanBascule });
     }
   });
+  it("rejects a segment ending before it starts and accepts an equal end", () => {
+    const withSegment = (to: string): AppData => ({
+      ...data,
+      bascule: {
+        ...defaultBascule(),
+        projections: [{ sourceId: "s1", lagMonths: 0, segments: [makeSegment({ from: "2027-03-10", to })] }],
+      },
+    });
+    expect(parseBackup(serializeBackup(withSegment("2027-03-09"), new Date())).ok).toBe(false);
+    expect(parseBackup(serializeBackup(withSegment("2027-03-10"), new Date())).ok).toBe(true);
+  });
 });

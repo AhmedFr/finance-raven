@@ -28,6 +28,8 @@
   --card-pad: 20px;
   --dock-h: 64px;
   --shadow-float: 0 8px 24px rgba(12, 10, 8, 0.12);
+  --shadow-tab: 0 1px 2px rgba(12, 10, 8, 0.12);
+  --tag-dash: var(--ink-3);
   --font-display: "Geist Sans", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Geist Sans", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -45,6 +47,7 @@
     --figure-edge: #8A857F; --figure-mid: #5A5753; --figure-lo: #3C3A37;
     --good: #5CC28D; --good-soft: #16301F; --warn: #E8B04B; --warn-soft: #352812; --crit: #F08A82; --crit-soft: #3A1C1A;
     --dock-bg: #262624; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.5); --tag-dash: #D6D1CC;
     color-scheme: dark;
   }
 }

@@ -40,6 +40,7 @@ export function ActivitiesSection() {
               hint={procedureHint(a)}
               confirmingDelete={sheet.confirmingId === a.id}
               onEdit={() => sheet.openEdit(a.id)}
+              onCancelDelete={sheet.cancelDelete}
               onDelete={() => sheet.requestDelete(a.id, () => removeActivity(a.id))}
             />
           ))}

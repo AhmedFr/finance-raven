@@ -2,17 +2,16 @@ import { toCsv } from "../../lib/csv";
 import type { CsvCell } from "../../lib/csv";
 import { yearOf } from "../dates/dates";
 import { BASCULE_FR } from "../../i18n/bascule";
-import { caTotalOfYear } from "./caBreakdown";
 import { CSV_FILENAMES, CSV_HEADERS, CSV_KIND_LABELS } from "./dossier.constants";
 import type { DossierCsv, DossierCsvInput } from "./dossier.types";
 import { buildSituation } from "./situation";
 
 export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
-  const { today, profile, activities, caRows, charges, questions, goals, simulation } = input;
+  const { today, profile, activities, entries, caRows, charges, questions, goals, simulation } = input;
   const year = yearOf(today);
   const situation: CsvCell[][] = [
     [...CSV_HEADERS.situation],
-    ...buildSituation(profile, activities, year, caTotalOfYear(caRows, year)).map((l): CsvCell[] => [l.label, l.value]),
+    ...buildSituation(profile, activities, year, entries).map((l): CsvCell[] => [l.label, l.value]),
     ["Objectifs perso", goals],
   ];
   const ca: CsvCell[][] = [

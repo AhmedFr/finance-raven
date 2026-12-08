@@ -16,6 +16,7 @@ const meta = {
     confirmingDelete: false,
     onEdit: () => undefined,
     onDelete: () => undefined,
+    onCancelDelete: () => undefined,
   },
 } satisfies Meta<typeof ActivityRow>;
 export default meta;

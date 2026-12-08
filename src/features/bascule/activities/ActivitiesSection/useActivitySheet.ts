@@ -11,6 +11,7 @@ export function useActivitySheet() {
     openNew: () => setState({ mode: "new" }),
     openEdit: (id: string) => setState({ mode: "edit", id }),
     close: () => setState({ mode: "closed" }),
+    cancelDelete: () => setConfirmingId(null),
     requestDelete: (id: string, confirm: () => void) => {
       if (confirmingId !== id) { setConfirmingId(id); return; }
       setConfirmingId(null);

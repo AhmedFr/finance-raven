@@ -25,6 +25,6 @@ export function procedureHint(activity: Activity): string | null {
 }
 
 export function natureOfSource(sourceId: string, activities: Activity[], profile: Profile): ActivityNature {
-  const linked = activities.find((a) => a.sourceIds.includes(sourceId));
+  const linked = activities.find((a) => a.status !== "idee" && a.sourceIds.includes(sourceId));
   return linked ? linked.nature : natureOfActivityType(profile.activity);
 }

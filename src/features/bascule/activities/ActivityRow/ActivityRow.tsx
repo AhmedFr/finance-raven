@@ -6,10 +6,15 @@ import { BASCULE_FR } from "../../../../i18n/bascule";
 import { ACTIVITY_ROW_FR as T, STATUS_TONE } from "./ActivityRow.constants";
 import styles from "./ActivityRow.module.css";
 
-export function ActivityRow({ activity, sourceNames, capText, hint, confirmingDelete, onEdit, onDelete }: ActivityRowProps) {
+export function ActivityRow({ activity, sourceNames, capText, hint, confirmingDelete, onEdit, onDelete, onCancelDelete }: ActivityRowProps) {
   const { label } = activity;
   return (
-    <li className={styles.row} data-testid="activity-row">
+    <li
+      className={styles.row}
+      data-testid="activity-row"
+      onKeyDown={(e) => { if (e.key === "Escape" && confirmingDelete) onCancelDelete(); }}
+      onBlur={(e) => { if (confirmingDelete && !e.currentTarget.contains(e.relatedTarget)) onCancelDelete(); }}
+    >
       <div className={styles.head}>
         <div className={styles.title}>
           <h3 className={styles.label}>{label}</h3>

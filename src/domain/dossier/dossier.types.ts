@@ -35,6 +35,7 @@ export interface DossierCsvInput {
   today: string;
   profile: Profile;
   activities: Activity[];
+  entries: Entry[];
   caRows: CaRow[];
   charges: AnnualCharge[];
   questions: AccountantQuestion[];

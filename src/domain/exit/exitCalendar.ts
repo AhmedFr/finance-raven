@@ -4,7 +4,8 @@ import { capKindOfProfile } from "./yearFigures";
 import { capRuleFor } from "./capRule";
 import { buildKeyDates } from "./keyDates";
 import { yearFigures } from "./yearFigures";
-import { EXIT_CALENDAR_YEARS } from "./exit.constants";
+import { calendarEndYear } from "./calendarRange";
+import { ratioOf } from "./ratio";
 
 interface Walk {
   prevOver: boolean;
@@ -32,7 +33,7 @@ function buildYear(input: ExitCalendarInput, year: number, walk: Walk): ExitYear
   } else if (over) status = "first_year_over";
   return {
     year, caReal: f.caReal, caPlanned: f.caPlanned, caProjected: f.caProjected, caTotal, caServices: f.servicesAll,
-    cap, ratio: cap.globalCap > 0 ? caTotal / cap.globalCap : 0, over, basis, status, exitDate,
+    cap, ratio: ratioOf(caTotal, f.servicesAll, cap), over, basis, status, exitDate,
   };
 }
 
@@ -41,7 +42,8 @@ export function buildExitCalendar(input: ExitCalendarInput): ExitCalendar {
   const walk: Walk = { prevOver: false, prevBasis: "real", exited: false };
   const years: ExitYear[] = [];
   let exitBasis: ExitBasis | null = null;
-  for (let year = first; year < first + EXIT_CALENDAR_YEARS; year += 1) {
+  const last = calendarEndYear(first, input.today);
+  for (let year = first; year <= last; year += 1) {
     const y = buildYear(input, year, walk);
     if (y.status === "exit_required") {
       exitBasis = y.basis === "real" && walk.prevBasis === "real" ? "real" : "projected";

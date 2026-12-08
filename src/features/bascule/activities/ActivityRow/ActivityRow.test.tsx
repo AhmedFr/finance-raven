@@ -13,6 +13,7 @@ const base: ActivityRowProps = {
   capText: "Plafond 2026 : 83 600 € (services)",
   hint: "Déclare l'activité sur le guichet unique.",
   confirmingDelete: false,
+  onCancelDelete: vi.fn(),
   onEdit: vi.fn(),
   onDelete: vi.fn(),
 };
@@ -42,6 +43,15 @@ describe("ActivityRow", () => {
     await userEvent.click(screen.getByRole("button", { name: "Supprimer Formation" }));
     expect(onEdit).toHaveBeenCalled();
     expect(onDelete).toHaveBeenCalled();
+  });
+  it("cancels the confirmation on Escape and when focus leaves", async () => {
+    const onCancelDelete = vi.fn();
+    renderRow({ confirmingDelete: true, onCancelDelete });
+    screen.getByRole("button", { name: "Confirmer la suppression de Formation" }).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(onCancelDelete).toHaveBeenCalledTimes(1);
+    await userEvent.click(document.body);
+    expect(onCancelDelete).toHaveBeenCalledTimes(2);
   });
   it("asks for confirmation when confirming", () => {
     renderRow({ confirmingDelete: true });

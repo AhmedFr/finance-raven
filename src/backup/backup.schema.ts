@@ -52,7 +52,7 @@ const segment = z.object({
   to: isoDate.nullable(),
   monthlyAmount: z.number().min(0),
   currency,
-});
+}).refine((x) => x.to === null || x.to >= x.from, { path: ["to"] });
 
 const projection = z.object({
   sourceId: z.string(),

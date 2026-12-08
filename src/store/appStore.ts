@@ -8,7 +8,7 @@ import { createBasculeActions } from "./basculeActions";
 import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
 import { buildDemoData } from "./demo";
-import { migrateState } from "./migrate";
+import { mergePersisted, migrateState } from "./migrate";
 import { appStorage } from "./safeStorage";
 
 export const useAppStore = create<AppStore>()(
@@ -55,6 +55,7 @@ export const useAppStore = create<AppStore>()(
       version: STORE_VERSION,
       storage: createJSONStorage(() => appStorage.storage),
       migrate: migrateState,
+      merge: mergePersisted,
     },
   ),
 );

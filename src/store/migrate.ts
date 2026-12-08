@@ -1,4 +1,4 @@
-import type { AppState } from "./appStore.types";
+import type { AppState, AppStore } from "./appStore.types";
 import { todayIso } from "../domain/dates/dates";
 import { defaultBascule, initialState } from "./defaults";
 
@@ -15,6 +15,11 @@ export function fillBascule(partial: unknown): AppState["bascule"] {
     goals: typeof given.goals === "string" ? given.goals : base.goals,
     accountantMeetingDate: typeof given.accountantMeetingDate === "string" ? given.accountantMeetingDate : null,
   };
+}
+
+export function mergePersisted(persisted: unknown, current: AppStore): AppStore {
+  const raw = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<AppStore>;
+  return { ...current, ...raw, bascule: fillBascule(raw.bascule) };
 }
 
 export function migrateState(persisted: unknown, _version: number): AppState {

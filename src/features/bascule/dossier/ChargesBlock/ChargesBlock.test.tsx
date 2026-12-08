@@ -22,7 +22,7 @@ describe("ChargesBlock", () => {
     const onRemove = vi.fn();
     render(<ChargesBlock {...base} onRemove={onRemove} charges={[{ id: "c1", year: 2026, label: "Logiciels", amount: 600 }]} />);
     expect(screen.getByText(/Total saisi/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Supprimer la charge Logiciels" }));
+    await userEvent.click(screen.getByRole("button", { name: "Supprimer la charge 1" }));
     expect(onRemove).toHaveBeenCalledWith("c1");
   });
 

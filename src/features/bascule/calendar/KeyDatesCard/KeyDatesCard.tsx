@@ -11,6 +11,9 @@ export function KeyDatesCard({ keyDates, meetingDate, onMeetingDateChange }: Key
   const inputId = useId();
   return (
     <Card icon={CalendarClock} title="Dates clés">
+      <Field label="Date du RDV comptable" htmlFor={inputId}>
+        <input id={inputId} type="date" value={meetingDate ?? ""} onChange={(e) => onMeetingDateChange(e.target.value || null)} />
+      </Field>
       <ul className={styles.list}>
         {keyDates.map((k) => (
           <li key={k.id} className={styles.item}>
@@ -23,9 +26,6 @@ export function KeyDatesCard({ keyDates, meetingDate, onMeetingDateChange }: Key
         ))}
         {keyDates.length === 0 && <li className={styles.detail}>Aucune échéance à venir.</li>}
       </ul>
-      <Field label="Date du RDV comptable" htmlFor={inputId}>
-        <input id={inputId} type="date" value={meetingDate ?? ""} onChange={(e) => onMeetingDateChange(e.target.value || null)} />
-      </Field>
     </Card>
   );
 }

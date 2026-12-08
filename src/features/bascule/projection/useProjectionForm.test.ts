@@ -25,7 +25,7 @@ describe("useProjectionForm", () => {
     act(() => result.current.set("amount", "100"));
     act(() => result.current.set("to", "2026-01-01"));
     act(() => result.current.submit(submitEvent));
-    expect(result.current.error).toMatch(/après/);
+    expect(result.current.error).toMatch(/précéder/);
     expect(onSubmit).not.toHaveBeenCalled();
   });
   it("submits valid values and clears the error", () => {

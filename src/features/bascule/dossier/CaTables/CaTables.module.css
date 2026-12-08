@@ -4,7 +4,7 @@
 .yearTitle { font-size: 16px; font-weight: 500; }
 .total { font-weight: 500; }
 .scroll { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table { break-inside: avoid; width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th, .table td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 .table thead th { font-size: 12px; font-weight: 500; color: var(--ink-2); }
 .table tbody th { font-weight: 400; }
