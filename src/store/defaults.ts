@@ -1,6 +1,7 @@
-import type { PaidFlags, Profile } from "../domain/model.types";
+import type { BasculeData, PaidFlags, Profile } from "../domain/model.types";
 import type { AppState } from "./appStore.types";
 import { DEFAULT_FX_TO_EUR } from "../domain/rules/rules.constants";
+import { DEFAULT_QUESTIONS } from "./defaults.constants";
 
 export function defaultProfile(today: string): Profile {
   return {
@@ -20,6 +21,18 @@ export function defaultProfile(today: string): Profile {
 
 export const emptyPaid = (): PaidFlags => ({ urssaf: {}, ir: {}, cfe: {} });
 
+export function defaultBascule(): BasculeData {
+  return {
+    activities: [],
+    projections: [],
+    scenarios: [],
+    questions: DEFAULT_QUESTIONS.map((text, i) => ({ id: `default-question-${i + 1}`, text, answer: null })),
+    charges: [],
+    accountantMeetingDate: null,
+    goals: "",
+  };
+}
+
 export function initialState(today: string): AppState {
   return {
     onboarded: false,
@@ -27,6 +40,7 @@ export function initialState(today: string): AppState {
     sources: [],
     entries: [],
     paid: emptyPaid(),
+    bascule: defaultBascule(),
     ui: { year: null },
     lastExportAt: null,
   };

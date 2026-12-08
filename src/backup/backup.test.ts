@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { makeEntry, makeProfile } from "../domain/testing/fixtures";
+import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/testing/fixtures";
+import { defaultBascule } from "../store/defaults";
 import type { AppData } from "../store/appStore.types";
 import { BACKUP_ERRORS, parseBackup, serializeBackup } from "./backup";
 
@@ -8,6 +9,7 @@ const data: AppData = {
   sources: [{ id: "s1", name: "Client", currency: "USD", zone: "HORS_UE" }],
   entries: [makeEntry({ sourceId: "s1", currency: "USD", eurReceived: 870 })],
   paid: { urssaf: { "m24320-24323": true }, ir: { "2026": false }, cfe: {} },
+  bascule: defaultBascule(),
 };
 
 describe("backup", () => {
@@ -27,5 +29,37 @@ describe("backup", () => {
   it("rejects entries pointing to unknown sources", () => {
     const broken = { ...data, entries: [makeEntry({ sourceId: "ghost" })] };
     expect(parseBackup(serializeBackup(broken, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphan });
+  });
+  it("writes version 2 including bascule", () => {
+    const json = JSON.parse(serializeBackup(data, new Date()));
+    expect(json.version).toBe(2);
+    expect(json.data.bascule).toEqual(data.bascule);
+  });
+  it("round-trips a populated bascule", () => {
+    const full: AppData = {
+      ...data,
+      bascule: {
+        ...defaultBascule(),
+        activities: [makeActivity({ sourceIds: ["s1"] })],
+        projections: [{ sourceId: "s1", lagMonths: 1, segments: [makeSegment({ to: "2027-02-10", currency: "USD" })] }],
+        scenarios: [{ year: 2027, revenueOverride: null, annualCharges: 500, salaryShare: 0.4, dividendShare: 0.6, fiscalParts: 2, otherHouseholdIncome: null }],
+        charges: [{ id: "c1", year: 2026, label: "Logiciels", amount: 600 }],
+        accountantMeetingDate: "2027-03-20",
+        goals: "Objectifs",
+      },
+    };
+    expect(parseBackup(serializeBackup(full, new Date()))).toMatchObject({ ok: true, data: full });
+  });
+  it("accepts a v1 backup and fills the default bascule", () => {
+    const { bascule: _b, ...v1data } = data;
+    const text = JSON.stringify({ app: "finance-raven", version: 1, exportedAt: "2026-01-01T00:00:00.000Z", data: v1data });
+    expect(parseBackup(text)).toEqual({ ok: true, data, exportedAt: "2026-01-01T00:00:00.000Z" });
+  });
+  it("rejects projections and activities pointing to unknown sources", () => {
+    const projection = { ...data, bascule: { ...defaultBascule(), projections: [{ sourceId: "ghost", lagMonths: 0 as const, segments: [] }] } };
+    const activity = { ...data, bascule: { ...defaultBascule(), activities: [makeActivity({ sourceIds: ["ghost"] })] } };
+    for (const broken of [projection, activity]) {
+      expect(parseBackup(serializeBackup(broken, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanBascule });
+    }
   });
 });

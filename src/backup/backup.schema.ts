@@ -35,14 +35,61 @@ const entry = z.object({
   zone,
 });
 
-export const backupSchema = z.object({
-  app: z.literal("finance-raven"),
-  version: z.literal(1),
-  exportedAt: z.string(),
-  data: z.object({
-    profile,
-    sources: z.array(source),
-    entries: z.array(entry),
-    paid: z.object({ urssaf: flags, ir: flags, cfe: flags }),
-  }),
+const activity = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  nature: z.enum(["bnc", "bic_services", "bic_vente", "bic_location"]),
+  status: z.enum(["declaree", "a_declarer", "idee"]),
+  sourceIds: z.array(z.string()),
+  invoiceMentions: z.array(z.string()),
+  insurance: z.string().nullable(),
+  notes: z.string(),
 });
+
+const segment = z.object({
+  id: z.string().min(1),
+  from: isoDate,
+  to: isoDate.nullable(),
+  monthlyAmount: z.number().min(0),
+  currency,
+});
+
+const projection = z.object({
+  sourceId: z.string(),
+  lagMonths: z.union([z.literal(0), z.literal(1)]),
+  segments: z.array(segment),
+});
+
+const scenario = z.object({
+  year: z.number().int(),
+  revenueOverride: z.number().nullable(),
+  annualCharges: z.number().nullable(),
+  salaryShare: z.number().min(0).max(1),
+  dividendShare: z.number().min(0).max(1),
+  fiscalParts: z.number().nullable(),
+  otherHouseholdIncome: z.number().nullable(),
+});
+
+export const basculeSchema = z.object({
+  activities: z.array(activity),
+  projections: z.array(projection),
+  scenarios: z.array(scenario),
+  questions: z.array(z.object({ id: z.string().min(1), text: z.string(), answer: z.string().nullable() })),
+  charges: z.array(z.object({ id: z.string().min(1), year: z.number().int(), label: z.string(), amount: z.number() })),
+  accountantMeetingDate: isoDate.nullable(),
+  goals: z.string(),
+});
+
+const baseData = z.object({
+  profile,
+  sources: z.array(source),
+  entries: z.array(entry),
+  paid: z.object({ urssaf: flags, ir: flags, cfe: flags }),
+});
+
+const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
+
+export const backupSchema = z.discriminatedUnion("version", [
+  z.object({ ...header, version: z.literal(1), data: baseData }),
+  z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
+]);

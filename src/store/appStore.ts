@@ -4,6 +4,8 @@ import type { AppStore } from "./appStore.types";
 import { todayIso } from "../domain/dates/dates";
 import { newId } from "../lib/newId";
 import { STORAGE_KEY, STORE_VERSION } from "./appStore.constants";
+import { createBasculeActions } from "./basculeActions";
+import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
 import { buildDemoData } from "./demo";
 import { migrateState } from "./migrate";
@@ -31,7 +33,7 @@ export const useAppStore = create<AppStore>()(
       updateSource: (id, patch) => set((s) => ({ sources: s.sources.map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       removeSource: (id) => {
         if (get().entries.some((e) => e.sourceId === id)) return false;
-        set((s) => ({ sources: s.sources.filter((x) => x.id !== id) }));
+        set((s) => ({ sources: s.sources.filter((x) => x.id !== id), bascule: withoutSource(s.bascule, id) }));
         return true;
       },
       addEntry: (input) => {
@@ -46,6 +48,7 @@ export const useAppStore = create<AppStore>()(
       importData: (data) => set({ ...data, onboarded: true, ui: { year: null } }),
       markExported: (at) => set({ lastExportAt: at }),
       resetAll: () => set(initialState(todayIso())),
+      ...createBasculeActions(set),
     }),
     {
       name: STORAGE_KEY,
