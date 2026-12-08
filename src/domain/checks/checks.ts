@@ -1,4 +1,5 @@
 import type { Check, ChecksInput } from "./checks.types";
+import { undeclaredActivities } from "../activities/activities";
 import { addDaysIso, daysBetween } from "../dates/dates";
 import { formatDay, formatEur, formatPct } from "../format/format";
 import { ACRE_REQUEST_DAYS, VFL_RFR_PER_PART } from "../rules/rules.constants";
@@ -82,7 +83,18 @@ function backupCheck({ ledger, today, lastExportAt }: ChecksInput): Check | null
   };
 }
 
-const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, backupCheck];
+function activityCheck({ activities }: ChecksInput): Check | null {
+  const pending = undeclaredActivities(activities ?? []);
+  if (!pending.length) return null;
+  const names = pending.map((a) => a.label).join(", ");
+  return {
+    id: "activity", tone: "warn",
+    title: pending.length > 1 ? `${pending.length} activités à déclarer` : "Une activité à déclarer",
+    body: `${names} : déclare ${pending.length > 1 ? "ces activités" : "cette activité"} sur le guichet unique avant de facturer.`,
+  };
+}
+
+const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, activityCheck, backupCheck];
 
 export function buildChecks(input: ChecksInput): Check[] {
   return RULES.map((rule) => rule(input)).filter((c): c is Check => c !== null);

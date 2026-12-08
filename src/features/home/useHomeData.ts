@@ -12,6 +12,7 @@ export function useHomeData() {
   const ledger = useLedger();
   const paid = useAppStore((s) => s.paid);
   const lastExportAt = useAppStore((s) => s.lastExportAt);
+  const activities = useAppStore((s) => s.bascule.activities);
   const { year, years, setYear, today } = useSelectedYear();
 
   const derived = useMemo(() => {
@@ -28,9 +29,9 @@ export function useHomeData() {
       cap: microCap(year, ledger.profile),
       isCreationYear: year === yearOf(ledger.profile.creationDate),
       series: monthlySeries(ledger, year),
-      checks: buildChecks({ ledger, year, today, lastExportAt }),
+      checks: buildChecks({ ledger, year, today, lastExportAt, activities }),
     };
-  }, [ledger, paid, years, year, today, lastExportAt]);
+  }, [ledger, paid, years, year, today, lastExportAt, activities]);
 
   return { ...derived, year, years, setYear, profile: ledger.profile };
 }
