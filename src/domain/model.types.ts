@@ -63,3 +63,66 @@ export interface PaidFlags {
   ir: Record<string, boolean>;
   cfe: Record<string, boolean>;
 }
+
+export type ActivityNature = "bnc" | "bic_services" | "bic_vente" | "bic_location";
+export type ActivityStatus = "declaree" | "a_declarer" | "idee";
+export type StatusOption = "micro" | "ei_reel" | "eurl_is" | "sasu_is";
+export type PaymentLag = 0 | 1;
+
+export interface Activity {
+  id: string;
+  label: string;
+  nature: ActivityNature;
+  status: ActivityStatus;
+  sourceIds: string[];
+  invoiceMentions: string[];
+  insurance: string | null;
+  notes: string;
+}
+
+export interface ProjectionSegment {
+  id: string;
+  from: string;
+  to: string | null;
+  monthlyAmount: number;
+  currency: Currency;
+}
+
+export interface SourceProjection {
+  sourceId: string;
+  lagMonths: PaymentLag;
+  segments: ProjectionSegment[];
+}
+
+export interface StatusScenario {
+  year: number;
+  revenueOverride: number | null;
+  annualCharges: number | null;
+  salaryShare: number;
+  dividendShare: number;
+  fiscalParts: number | null;
+  otherHouseholdIncome: number | null;
+}
+
+export interface AccountantQuestion {
+  id: string;
+  text: string;
+  answer: string | null;
+}
+
+export interface AnnualCharge {
+  id: string;
+  year: number;
+  label: string;
+  amount: number;
+}
+
+export interface BasculeData {
+  activities: Activity[];
+  projections: SourceProjection[];
+  scenarios: StatusScenario[];
+  questions: AccountantQuestion[];
+  charges: AnnualCharge[];
+  accountantMeetingDate: string | null;
+  goals: string;
+}
