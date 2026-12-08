@@ -1,0 +1,14 @@
+.empty { font-size: 14px; color: var(--ink-2); }
+.sources, .segments, .receipts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.sources { gap: 14px; }
+.sourceHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.name { font: 500 15px var(--font-body); }
+.lag { font-size: 13px; color: var(--ink-2); }
+.segment { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 14px; }
+.remove {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-btn);
+  background: transparent; color: var(--crit); cursor: pointer;
+}
+.next { display: flex; flex-direction: column; gap: 8px; }
+.receipt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line-soft); }
+.what { flex: 1; min-width: 0; }

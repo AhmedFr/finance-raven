@@ -24,6 +24,13 @@ describe("App routing", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Impôts" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
   });
+  it("redirects /bascule to the exit calendar and lazy-loads the screen", async () => {
+    useAppStore.setState({ onboarded: true });
+    renderAt("/bascule");
+    expect(await screen.findByRole("heading", { level: 1, name: "Bascule" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sections Bascule" })).toBeInTheDocument();
+    expect(await screen.findByTestId("exit-summary")).toBeInTheDocument();
+  });
   it("redirects unknown paths home", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/nope");

@@ -1,0 +1,4 @@
+.rule { font-size: 14px; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.list { margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list > li:first-child { border-top: 0; }

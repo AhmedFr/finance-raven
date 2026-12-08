@@ -11,6 +11,7 @@ import { RequireOnboarded } from "../RequireOnboarded";
 
 // Lazy, so the figure engine only loads for visitors who have not set up yet.
 const LandingScreen = lazy(() => import("../../features/landing/LandingScreen").then((m) => ({ default: m.LandingScreen })));
+const BasculeRoutes = lazy(() => import("../../features/bascule/BasculeRoutes").then((m) => ({ default: m.BasculeRoutes })));
 
 export function App() {
   return (
@@ -23,6 +24,7 @@ export function App() {
           <Route index element={<HomeScreen />} />
           <Route path="encaissements" element={<EntriesScreen />} />
           <Route path="impots" element={<TaxesScreen />} />
+          <Route path="bascule/*" element={<Suspense fallback={null}><BasculeRoutes /></Suspense>} />
           <Route path="reglages" element={<SettingsScreen />} />
         </Route>
       </Route>
