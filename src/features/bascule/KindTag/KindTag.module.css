@@ -1,0 +1,7 @@
+.tag {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font: 500 12px var(--font-body); white-space: nowrap; border: 1px solid transparent;
+}
+.real { background: var(--ink); color: var(--bg); }
+.planned { background: var(--chip); color: var(--ink-2); border-color: var(--line); }
+.projected { background: var(--lime-soft); color: var(--lime-ink); border: 1px dashed var(--ink-3); }

@@ -1,0 +1,3 @@
+.summary { display: flex; flex-direction: column; gap: 8px; }
+.headline { font: 400 clamp(22px, 6vw, 30px) / 1.15 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.basis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; opacity: 0.8; }

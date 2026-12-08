@@ -12,3 +12,4 @@
 }
 .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
 .active { background: var(--lime); color: var(--lime-ink); }
+@media (max-width: 400px) { .item { font-size: 10px; } .label { padding: 0; } }
