@@ -1,10 +1,14 @@
-import type { ActivityRates, Entry, PaidFlags, Profile, Source } from "../domain/model.types";
+import type {
+  AccountantQuestion, Activity, ActivityRates, AnnualCharge, BasculeData, Entry, PaidFlags, PaymentLag, Profile,
+  ProjectionSegment, Source, StatusScenario,
+} from "../domain/model.types";
 
 export interface AppData {
   profile: Profile;
   sources: Source[];
   entries: Entry[];
   paid: PaidFlags;
+  bascule: BasculeData;
 }
 
 export interface AppState extends AppData {
@@ -16,6 +20,10 @@ export interface AppState extends AppData {
 export type EntryInput = Omit<Entry, "id">;
 export type SourceInput = Omit<Source, "id">;
 export type PaidKind = keyof PaidFlags;
+export type ActivityInput = Omit<Activity, "id">;
+export type SegmentInput = Omit<ProjectionSegment, "id">;
+export type ChargeInput = Omit<AnnualCharge, "id">;
+export type ScenarioPatch = Partial<Omit<StatusScenario, "year">>;
 
 export interface AppActions {
   completeOnboarding(profile: Profile, sources: Source[]): void;
@@ -33,6 +41,22 @@ export interface AppActions {
   importData(data: AppData): void;
   markExported(at: string): void;
   resetAll(): void;
+  addActivity(input: ActivityInput): Activity;
+  updateActivity(id: string, patch: Partial<ActivityInput>): void;
+  removeActivity(id: string): void;
+  addProjectionSegment(sourceId: string, input: SegmentInput): ProjectionSegment;
+  updateProjectionSegment(sourceId: string, segmentId: string, patch: Partial<SegmentInput>): void;
+  removeProjectionSegment(sourceId: string, segmentId: string): void;
+  setProjectionLag(sourceId: string, lag: PaymentLag): void;
+  updateScenario(year: number, patch: ScenarioPatch): void;
+  addQuestion(text: string): AccountantQuestion;
+  updateQuestion(id: string, patch: Partial<Omit<AccountantQuestion, "id">>): void;
+  removeQuestion(id: string): void;
+  addCharge(input: ChargeInput): AnnualCharge;
+  updateCharge(id: string, patch: Partial<ChargeInput>): void;
+  removeCharge(id: string): void;
+  setAccountantMeetingDate(date: string | null): void;
+  setGoals(text: string): void;
 }
 
 export type AppStore = AppState & AppActions;

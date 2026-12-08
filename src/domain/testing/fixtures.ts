@@ -1,4 +1,4 @@
-import type { Entry, Profile } from "../model.types";
+import type { Activity, Entry, Profile, ProjectionSegment } from "../model.types";
 
 export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
@@ -30,6 +30,35 @@ export function makeEntry(overrides: Partial<Entry> = {}): Entry {
     eurReceived: null,
     status: "recu",
     zone: "HORS_UE",
+    ...overrides,
+  };
+}
+
+let activitySeq = 0;
+export function makeActivity(overrides: Partial<Activity> = {}): Activity {
+  activitySeq += 1;
+  return {
+    id: `a${activitySeq}`,
+    label: "Activité",
+    nature: "bnc",
+    status: "declaree",
+    sourceIds: [],
+    invoiceMentions: [],
+    insurance: null,
+    notes: "",
+    ...overrides,
+  };
+}
+
+let segmentSeq = 0;
+export function makeSegment(overrides: Partial<ProjectionSegment> = {}): ProjectionSegment {
+  segmentSeq += 1;
+  return {
+    id: `seg${segmentSeq}`,
+    from: "2026-10-01",
+    to: null,
+    monthlyAmount: 1000,
+    currency: "EUR",
     ...overrides,
   };
 }
