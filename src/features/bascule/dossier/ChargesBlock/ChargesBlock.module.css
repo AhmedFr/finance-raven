@@ -1,0 +1,12 @@
+.card { break-inside: avoid; }
+.empty { color: var(--ink-2); }
+.list { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.total { font-weight: 500; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.wide { grid-column: 1 / -1; }
+.submit { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .form { grid-template-columns: 96px minmax(0, 1fr) 160px auto; }
+  .wide { grid-column: auto; }
+  .submit { grid-column: auto; }
+}

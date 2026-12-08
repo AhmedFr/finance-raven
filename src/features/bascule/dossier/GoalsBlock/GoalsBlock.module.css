@@ -1,0 +1,6 @@
+.card { break-inside: avoid; }
+.area {
+  font: 400 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 10px 12px; width: 100%; min-height: 96px; resize: vertical;
+}
+.area:focus { border-color: var(--ink-3); box-shadow: 0 0 0 3px var(--lime-soft); }

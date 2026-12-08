@@ -1,0 +1,36 @@
+import { Plus } from "lucide-react";
+import { Button } from "../../../../components/Button";
+import { Card } from "../../../../components/Card";
+import { Field } from "../../../../components/Field";
+import { formatEur } from "../../../../domain/format/format";
+import { ChargeRow } from "../ChargeRow";
+import type { ChargesBlockProps } from "./ChargesBlock.types";
+import { useChargeDraft } from "./useChargeDraft";
+import styles from "./ChargesBlock.module.css";
+
+export function ChargesBlock({ charges, defaultYear, onAdd, onChange, onRemove }: ChargesBlockProps) {
+  const draft = useChargeDraft(defaultYear, onAdd);
+  const total = charges.reduce((sum, c) => sum + c.amount, 0);
+  return (
+    <Card title="3. Charges connues" tone="white" className={styles.card}>
+      {charges.length === 0 && <p className={styles.empty}>Aucune charge saisie. Ajoute celles que ton comptable doit connaître (logiciels, assurance, matériel).</p>}
+      {charges.length > 0 && (
+        <ul className={styles.list} aria-label="Charges">
+          {[...charges].sort((a, b) => a.year - b.year).map((c) => (
+            <ChargeRow key={c.id} charge={c} onChange={(patch) => onChange(c.id, patch)} onRemove={() => onRemove(c.id)} />
+          ))}
+        </ul>
+      )}
+      {charges.length > 0 && <p className={`num ${styles.total}`}>Total saisi : {formatEur(total)}</p>}
+      <form className={styles.form} onSubmit={draft.submit} data-print-hide noValidate>
+        <Field label="Année de la charge" htmlFor="charge-year"><input id="charge-year" inputMode="numeric" value={draft.year} onChange={(e) => draft.setYear(e.target.value)} /></Field>
+        <Field label="Libellé de la charge" htmlFor="charge-label" className={styles.wide}><input id="charge-label" value={draft.label} placeholder="Ex. Logiciels" onChange={(e) => draft.setLabel(e.target.value)} /></Field>
+        <Field label="Montant de la charge (EUR)" htmlFor="charge-amount"><input id="charge-amount" inputMode="decimal" value={draft.amount} onChange={(e) => draft.setAmount(e.target.value)} /></Field>
+        <Button type="submit" variant="secondary" disabled={!draft.valid} className={styles.submit}>
+          <Plus size={18} aria-hidden="true" />
+          Ajouter une charge
+        </Button>
+      </form>
+    </Card>
+  );
+}

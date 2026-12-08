@@ -1,0 +1,1 @@
+export { GoalsBlock } from "./GoalsBlock";

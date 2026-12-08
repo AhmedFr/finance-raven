@@ -1,0 +1,4 @@
+.row { list-style: none; }
+.fields { display: grid; grid-template-columns: 76px minmax(0, 1fr) 96px 44px; gap: 6px; align-items: center; }
+.year, .label, .amount { padding: 10px 8px; }
+.amount { text-align: right; }
