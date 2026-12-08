@@ -1,0 +1,19 @@
+{
+  "name": "bascule-simulateur",
+  "baseUrl": "http://localhost:4180",
+  "viewport": { "width": 390, "height": 844 },
+  "steps": [
+    { "goto": "/bienvenue" },
+    { "click": "role=button[name=\"Essayer avec des données de démo\"]" },
+    { "expectVisible": "text=À garder sur ton compte" },
+    { "goto": "/bascule/simulateur" },
+    { "expectVisible": "[data-testid=\"status-result-micro\"]" },
+    { "expectVisible": "[data-testid=\"status-result-ei_reel\"]" },
+    { "expectVisible": "[data-testid=\"status-result-eurl_is\"]" },
+    { "expectVisible": "[data-testid=\"status-result-sasu_is\"]" },
+    { "expectText": "Net dans ta poche" },
+    { "expectVisible": "text=Hypothèses" },
+    { "aria": "simulateur" },
+    { "shot": "simulateur" }
+  ]
+}

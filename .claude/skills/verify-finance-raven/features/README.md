@@ -1,0 +1,42 @@
+# finance-raven feature map
+
+Vocabulary shared between the user and the agents. Use these feature names and sub-feature IDs in commits, PRs and proofs.
+
+## Baseline
+
+- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`. `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
+- Seed data: on `/bienvenue`, click "Essayer avec des données de démo". It loads three invented clients (Acme Inc., Studio Nord, Atelier Lumen), entries for the previous and current year and a Bascule demo (three activities, two projections, one charge, a meeting date next March).
+- Doctor: the commands in `SKILL.md` (port owned by your process, HTTP 200 on `/bienvenue`, `dist/` newer than the sources).
+
+## Driving conventions
+
+- Handles first: `role=...[name="..."]`, `data-testid`, route paths. Never coordinates.
+- Dock: `role=link[name="Accueil"]`, "Encaissements", "Impôts", "Bascule", "Réglages" in `nav[aria-label="Navigation principale"]`.
+- Bascule sub-nav: `nav[aria-label="Sections Bascule"]` with links "Calendrier", "Simulateur", "Activités", "Dossier".
+- Drawers are `role=dialog`; the date field is an `input[type=date]` filled with `YYYY-MM-DD`.
+- Wait with `expectVisible` or `waitFor`, not fixed delays. The simulator engine loads lazily: wait for `[data-testid="status-result-micro"]`.
+
+## Proof rules
+
+- Run scenarios with `--strict`; a console error is a failure.
+- Dark mode and seeded v1 state need Playwright (`emulateMedia`, `localStorage`), not the proof CLI.
+- Print rendering is not captured by the harness: say it was not verified unless you checked it by hand.
+
+## Features
+
+| Feature | File | One line |
+| --- | --- | --- |
+| landing | [landing.md](landing.md) | Public page with the figure and "Commencer" |
+| onboarding | [onboarding.md](onboarding.md) | Three steps to create the profile, or load demo data |
+| accueil | [accueil.md](accueil.md) | What to keep aside, KPIs, chart, "À vérifier" checks |
+| encaissements | [encaissements.md](encaissements.md) | Entries by month, add and edit, net cumulé |
+| impots | [impots.md](impots.md) | URSSAF periods, income tax comparison, thresholds |
+| reglages-sauvegarde | [reglages-sauvegarde.md](reglages-sauvegarde.md) | Settings, JSON backup export and import |
+| bascule-calendrier | [bascule-calendrier.md](bascule-calendrier.md) | Exit calendar, projection of receipts, key dates |
+| bascule-simulateur | [bascule-simulateur.md](bascule-simulateur.md) | Compare micro, EI au réel, EURL IS, SASU IS |
+| bascule-activites | [bascule-activites.md](bascule-activites.md) | Registry of activities and their declaration status |
+| bascule-dossier | [bascule-dossier.md](bascule-dossier.md) | Printable accountant dossier and CSV zip |
+
+## Keep it true
+
+A change that adds, renames, moves or removes a user-visible feature updates its file here in the same commit.

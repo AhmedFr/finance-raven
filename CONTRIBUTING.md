@@ -16,9 +16,12 @@ Ouvre une issue en précisant :
 
 Les taux, plafonds et barèmes sont dans `src/domain/rules/rules.constants.ts`, une entrée par année.
 
-1. Ajoute ou corrige l'année concernée, avec la source officielle en commentaire (urssaf.fr, impots.gouv.fr, service-public.fr).
+1. Ajoute ou corrige l'année concernée et cite la source officielle (urssaf.fr, impots.gouv.fr, service-public.fr) dans la description de la pull request.
 2. Mets à jour les tests de `src/domain/` qui en dépendent.
-3. Mentionne la source dans la description de la pull request.
+
+### Règles de Bascule
+
+Les constantes de Bascule vivent dans `src/domain/statuses/statuses.constants.ts` (simulateur) et `src/domain/exit/exit.constants.ts` (calendrier de sortie). Chaque règle est une donnée (`RuleConstant`), pas un commentaire : elle porte son `id`, son libellé, sa valeur, l'URL officielle (`sourceUrl`), la date de vérification (`verifiedOn`) et, pour le simulateur, l'indicateur `verified`. Une règle non vérifiée apparaît dans l'interface comme hypothèse à vérifier. Quand tu corriges une valeur, mets à jour sa source et sa date dans la même entrée, puis les tests de `src/domain/statuses/` ou `src/domain/exit/`.
 
 ## Installer le projet
 
@@ -64,6 +67,7 @@ Si tu modifies l'interface, régénère les captures du README avec `pnpm screen
 - **Styles** : CSS Modules et les tokens de `src/styles/tokens.css`. Pas de couleurs en dur. Pense au mode sombre.
 - **Mobile d'abord** : vérifie à 360 px de large ; les zones tactiles font au moins 44 px.
 - **Textes de l'interface en français**, en tutoyant l'utilisateur.
+- **Pas de commentaires dans le code** : une règle, une source ou une contrainte se dit dans une donnée, un nom ou un test (voir les règles de Bascule ci-dessus).
 - **Aucun serveur** : les données restent dans le `localStorage`. Pas de traceur ni d'appel réseau vers un tiers.
 - **Commits** au format [Conventional Commits](https://www.conventionalcommits.org/fr/) : `feat(entries): …`, `fix(domain): …`.
 

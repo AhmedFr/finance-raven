@@ -1,0 +1,24 @@
+{
+  "name": "bascule-calendrier",
+  "baseUrl": "http://localhost:4180",
+  "viewport": { "width": 390, "height": 844 },
+  "steps": [
+    { "goto": "/bienvenue" },
+    { "click": "role=button[name=\"Essayer avec des données de démo\"]" },
+    { "expectVisible": "text=À garder sur ton compte" },
+    { "click": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Bascule\"]" },
+    { "expectUrl": "/bascule/calendrier" },
+    { "expectVisible": "[data-testid=\"exit-summary\"]" },
+    { "expectVisible": "text=Calendrier de sortie" },
+    { "expectVisible": "text=Projection des encaissements" },
+    { "expectVisible": "text=Dates clés" },
+    { "aria": "calendrier" },
+    { "shot": "calendrier" },
+    { "click": "role=button[name=\"Ajouter une projection\"]" },
+    { "expectVisible": "role=dialog" },
+    { "fill": ["role=dialog >> role=textbox[name=\"Montant mensuel\"]", "2000"] },
+    { "shot": "projection-formulaire" },
+    { "click": "role=button[name=\"Annuler\"]" },
+    { "expectHidden": "role=dialog" }
+  ]
+}

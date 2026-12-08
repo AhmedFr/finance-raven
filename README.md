@@ -22,6 +22,17 @@
 - **À vérifier** : rappels générés à partir de tes données (ACRE, option VFL, plafonds, devises, sauvegarde).
 - **Activités** : BNC (SSI ou CIPAV), BIC prestations de services, BIC vente.
 
+## Bascule
+
+L'onglet **Bascule** prépare le passage du micro-entrepreneur au régime réel. Il a quatre parties :
+
+- **Calendrier de sortie** : année par année, ton chiffre d'affaires réel, prévu et projeté face au plafond, la date de sortie du micro, une projection de tes encaissements futurs et les dates clés (TVA, option VFL, CFE, RDV comptable).
+- **Simulateur de statuts** : micro, EI au réel, EURL à l'IS et SASU à l'IS comparés pour une année, avec ce qui reste dans ta poche et les hypothèses retenues.
+- **Registre des activités** : tes activités, leur nature, leur statut de déclaration et leurs mentions de facture.
+- **Dossier comptable** : un document à imprimer ou enregistrer en PDF, et un zip de CSV, pour préparer le rendez-vous avec ton comptable.
+
+Tout reste en local dans ton navigateur. Les résultats sont des estimations à discuter avec un expert-comptable, pas un conseil.
+
 ## Confidentialité
 
 Pas de serveur, pas de compte, pas de traceur. Les données restent dans le stockage local de ton navigateur.
@@ -55,7 +66,7 @@ pnpm screenshots    # régénère les captures du README
 - `src/domain/` : les calculs fiscaux en TypeScript pur, entièrement testés. Les taux annuels sont dans `src/domain/rules/rules.constants.ts`.
 - `src/store/` : un store Zustand enregistré dans `localStorage`, avec un schéma versionné.
 - `src/components/` : les composants d'interface partagés, chacun dans son dossier avec un test et une story.
-- `src/features/` : les écrans (accueil, encaissements, impôts, réglages, configuration).
+- `src/features/` : les écrans (accueil, encaissements, impôts, Bascule, réglages, configuration).
 
 Stack : Vite, React, TypeScript, Zustand, zod, vite-plugin-pwa, CSS Modules, Vitest, Storybook, Playwright.
 
@@ -67,7 +78,7 @@ Les corrections de taux et les signalements de bugs sont les bienvenus : voir [C
 
 Ce sont des estimations indicatives, pas un conseil fiscal. Les taux 2026 viennent de sources publiques. Vérifie-les sur
 [urssaf.fr](https://www.autoentrepreneur.urssaf.fr) et [impots.gouv.fr](https://www.impots.gouv.fr).
-Quand ils changent, mets à jour `rules.constants.ts` et les tests.
+Quand ils changent, mets à jour `rules.constants.ts` et les tests. Les règles de Bascule sont dans `src/domain/statuses/statuses.constants.ts` et `src/domain/exit/exit.constants.ts`, avec leur source et leur date de vérification.
 
 ## Crédits
 

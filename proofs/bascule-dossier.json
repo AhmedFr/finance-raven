@@ -1,0 +1,22 @@
+{
+  "name": "bascule-dossier",
+  "baseUrl": "http://localhost:4180",
+  "viewport": { "width": 390, "height": 844 },
+  "steps": [
+    { "goto": "/bienvenue" },
+    { "click": "role=button[name=\"Essayer avec des données de démo\"]" },
+    { "expectVisible": "text=À garder sur ton compte" },
+    { "goto": "/bascule/dossier" },
+    { "expectVisible": "role=heading[name=\"Dossier pour le RDV comptable\"]" },
+    { "expectVisible": "[data-testid=\"dossier-result-micro\"]" },
+    { "expectVisible": "role=button[name=\"Imprimer ou enregistrer en PDF\"]" },
+    { "expectVisible": "role=button[name=\"Télécharger les CSV (zip)\"]" },
+    { "expectVisible": "role=textbox[name=\"Question 1\"]" },
+    { "aria": "dossier" },
+    { "shot": "dossier" },
+    { "fill": ["role=textbox[name=\"Nouvelle question\"]", "Quel capital pour la société ?"] },
+    { "click": "role=button[name=\"Ajouter une question\"]" },
+    { "expectVisible": "role=textbox[name=\"Question 7\"]" },
+    { "shot": "question-ajoutee" }
+  ]
+}
