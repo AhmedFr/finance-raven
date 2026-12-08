@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Activity } from "../model.types";
 import { makeEntry, makeProfile } from "../testing/fixtures";
 import { createLedger } from "../ledger/ledger";
 import { buildChecks } from "./checks";
@@ -51,5 +52,30 @@ describe("buildChecks", () => {
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: null }))).toContain("backup");
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: "2026-08-01T10:00:00.000Z" }))).toContain("backup");
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: "2026-10-01T10:00:00.000Z" }))).not.toContain("backup");
+  });
+
+  describe("activity check", () => {
+    const activity = (over: Partial<Activity>): Activity => ({
+      id: "a1", label: "Atelier Lumen", nature: "bnc", status: "a_declarer", sourceIds: ["s1"],
+      invoiceMentions: [], insurance: null, notes: "", ...over,
+    });
+    const run = (activities?: Activity[]) =>
+      buildChecks({ ledger: createLedger(longAgo, []), year: 2026, today: "2026-10-09", lastExportAt: null, activities });
+
+    it("adds nothing without activities", () => {
+      expect(ids(run())).not.toContain("activity");
+      expect(ids(run([]))).not.toContain("activity");
+    });
+
+    it("adds nothing for a declared activity", () => {
+      expect(ids(run([activity({ status: "declaree" })]))).not.toContain("activity");
+    });
+
+    it("warns for an undeclared activity with a source", () => {
+      const check = run([activity({})]).find((c) => c.id === "activity");
+      expect(check?.tone).toBe("warn");
+      expect(check?.body).toContain("Atelier Lumen");
+      expect(check?.body).toContain("guichet unique");
+    });
   });
 });

@@ -1,7 +1,7 @@
-import type { Tone } from "../model.types";
+import type { Activity, Tone } from "../model.types";
 import type { Ledger } from "../ledger/ledger.types";
 
-export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup";
+export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup" | "activity";
 
 export interface Check {
   id: CheckId;
@@ -15,4 +15,5 @@ export interface ChecksInput {
   year: number;
   today: string;
   lastExportAt: string | null;
+  activities?: Activity[];
 }

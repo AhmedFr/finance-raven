@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BadgePercent, HardDriveDownload, Landmark, Receipt, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, Briefcase, BadgePercent, HardDriveDownload, Landmark, Receipt, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { CheckId } from "../../../domain/checks/checks.types";
 
@@ -9,4 +9,5 @@ export const CHECK_ICONS: Record<CheckId, LucideIcon> = {
   tva: Landmark,
   fx: ArrowLeftRight,
   backup: HardDriveDownload,
+  activity: Briefcase,
 };
