@@ -69,7 +69,7 @@ export interface AppActions {
   addSubscription(input: SubscriptionInput): Subscription;
   updateSubscription(id: string, patch: SubscriptionPatch): void;
   removeSubscription(id: string): void;
-  changeSubscriptionPrice(id: string, price: PriceInput): void;
+  changeSubscriptionPrice(id: string, price: PriceInput): boolean;
   removeSubscriptionPrice(id: string, priceId: string): void;
   cancelSubscription(id: string, endDate: string | null): void;
 }

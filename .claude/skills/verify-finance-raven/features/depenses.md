@@ -8,13 +8,13 @@ The expenses screen at `/depenses`: purchases and subscriptions, pro and perso, 
 - `depenses-filter`: `role=radiogroup[name="Filtrer par usage"]` with radios "Tout", "Pro", "Perso" (`aria-checked`); KPIs, upcoming changes, subscriptions and purchases follow it.
 - `depenses-upcoming`: Card "Changements à venir", `role=list[name="Changements à venir"]`, one `data-testid="upcoming-change"` per change ("<label> : 10 € / mois vers 20 € / mois le <date>", "<label> : fin le <date>"), empty text "Aucun changement prévu.".
 - `depenses-subscriptions`: Card "Abonnements", button "Ajouter un abonnement", rows `data-testid="subscription-row"` with current price, scope, category, next change, "Terminé le <date>" pill. Row buttons "Modifier <label>", "Changer de formule pour <label>", "Résilier <label>", "Supprimer <label>" (arms to "Confirmer la suppression de <label>"). The dialog "Nouvel abonnement" has "Nom de l'abonnement", "Usage", "Catégorie", "Formule", "Montant", "Devise", "Période", "Date de début"; in edit mode the list "Historique des tarifs".
-- `depenses-price-change`: dialog "Changer de formule" with "Nouvelle formule", "Montant", "Devise", "Période", "Date d'effet" (default first day of next month) and the button "Programmer le changement".
+- `depenses-price-change`: dialog "Changer de formule" with "Nouvelle formule", "Montant", "Devise", "Période", "Date d'effet" (default first day of next month) and the button "Programmer le changement". While the date is after the subscription end date, a warning `data-testid="price-change-after-end"` (`role=status`) reads "Cet abonnement se termine le <date> : un changement après cette date ne s'appliquera jamais."; submitting then shows `role=alert` "Choisis une date d'effet au plus tard le jour de fin, ou reprends d'abord l'abonnement." and the dialog stays open (the store also refuses it).
 - `depenses-cancel`: dialog "Résilier l'abonnement" with "Dernier jour" (default last day of the current month), "Confirmer la résiliation", and "Reprendre l'abonnement" when already ended.
 - `depenses-purchases`: Card "Achats", button "Ajouter un achat", one section per month (aria-label = month) with its total, rows `data-testid="purchase-row"` named "Modifier l'achat <label>". Dialog "Nouvel achat" with "Date d'achat", "Libellé", "Montant", "Devise", "Usage", "Catégorie", "Notes"; edit adds "Supprimer" then "Confirmer la suppression".
 
 ## How to get to it (user POV)
 
-- Dock link "Dépenses" (between "Encaissements" and "Impôts"), or `/depenses`.
+- Dock link "Dépenses" (between "Entrées" and "Impôts"; "Entrées" is the visible text of the Encaissements link), or `/depenses`.
 
 ## Driving it with proof CLI and Playwright
 
@@ -23,8 +23,9 @@ Preconditions: demo data loaded (it has a pro "Stockage cloud" at 10 € / mois 
 - `depenses-kpis`, `depenses-upcoming`, `depenses-subscriptions`, `depenses-purchases`: scenario `proofs/depenses.json`: goto `/depenses`, `expectVisible` the three KPI test ids, `upcoming-change`, `subscription-row`, `purchase-row`, `aria`, `shot`.
 - `depenses-purchases` (add): click `role=button[name="Ajouter un achat"]`, fill `role=dialog >> role=textbox[name="Libellé"]` and "Montant", click `role=dialog >> role=button[name="Ajouter"]`.
 - `depenses-price-change`: click `role=button[name="Changer de formule pour Stockage cloud"]`, `expectVisible` `role=dialog`.
+- `depenses-price-change` (after end): close with `role=dialog >> role=button[name="Annuler"]`, click `role=button[name="Changer de formule pour Streaming vidéo"]` (ends next month), fill `role=dialog >> role=textbox[name="Montant"]` with `15` and `role=dialog >> input[type=date]` with `2099-01-01`, `expectVisible` `[data-testid="price-change-after-end"]`, click `role=dialog >> role=button[name="Programmer le changement"]`, `expectVisible` `role=alert`, `aria` and `shot` `formule-apres-fin`.
 - Exact amounts and dates (price change, cancel, link to the simulator): Playwright from a seeded v1 state, see `e2e/depenses.spec.ts` (dates computed from `new Date()`, amounts matched with `Intl.NumberFormat("fr-FR")` and `\s` for the narrow no-break space).
-- Layout: `e2e/layout.spec.ts` checks `/depenses` at 360 px (no overflow, six dock links on one row inside the dock).
+- Layout: `e2e/layout.spec.ts` checks `/depenses` at 360 px (no overflow, six dock links on one row inside the dock); it also checks that no dock label is truncated at 360 and 390 px, light and dark.
 
 ## Gotchas
 
@@ -34,4 +35,4 @@ Preconditions: demo data loaded (it has a pro "Stockage cloud" at 10 € / mois 
 - Amounts use `Intl` spaces (narrow no-break): match with `\s` or `toContainText` on a regex.
 - Scope the fields to `role=dialog`: labels such as "Montant" and "Usage" exist in several drawers.
 - Data is in `localStorage` (store version 3); the backup export includes `expenses`.
-- At 360 px the dock label "Encaissements" is ellipsized with six tabs; its accessible name stays full.
+- The dock shows "Entrées" for Encaissements; its accessible name stays "Encaissements".

@@ -18,3 +18,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const AfterEnd: Story = {
+  args: {
+    subscription: {
+      id: "s2", label: "Streaming vidéo", scope: "perso", categoryId: "loisirs", endDate: "2026-10-31",
+      prices: [{ id: "p2", from: "2025-01-01", amount: 12, currency: "EUR", period: "mensuel", planLabel: null }],
+    },
+    today: "2026-10-09",
+  },
+};

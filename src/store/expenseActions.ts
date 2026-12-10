@@ -2,6 +2,7 @@ import type { StoreApi } from "zustand";
 import { newId } from "../lib/newId";
 import type { AppActions, AppStore } from "./appStore.types";
 import { sortPrices } from "../domain/expenses/prices";
+import { priceChangeAfterEnd } from "../domain/expenses/priceChangeRule";
 import { withEndDate, withPriceChanged, withPriceRemoved } from "./expenseOps";
 
 type Set = StoreApi<AppStore>["setState"];
@@ -32,7 +33,16 @@ export function createExpenseActions(set: Set): Pick<AppActions, ExpenseKeys> {
     },
     updateSubscription: (id, change) => mapSub(id, (x) => ({ ...x, ...change })),
     removeSubscription: (id) => patch((e) => ({ ...e, subscriptions: e.subscriptions.filter((x) => x.id !== id) })),
-    changeSubscriptionPrice: (id, price) => mapSub(id, (x) => withPriceChanged(x, { ...price, id: newId() })),
+    changeSubscriptionPrice: (id, price) => {
+      let applied = false;
+      set((s) => {
+        const sub = s.expenses.subscriptions.find((x) => x.id === id);
+        if (!sub || priceChangeAfterEnd(sub, price.from)) return s;
+        applied = true;
+        return { expenses: { ...s.expenses, subscriptions: s.expenses.subscriptions.map((x) => (x.id === id ? withPriceChanged(x, { ...price, id: newId() }) : x)) } };
+      });
+      return applied;
+    },
     removeSubscriptionPrice: (id, priceId) => mapSub(id, (x) => withPriceRemoved(x, priceId)),
     cancelSubscription: (id, endDate) => mapSub(id, (x) => withEndDate(x, endDate)),
   };

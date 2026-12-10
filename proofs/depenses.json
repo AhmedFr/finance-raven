@@ -28,6 +28,15 @@
     { "expectVisible": "role=dialog" },
     { "expectText": "Changer de formule" },
     { "aria": "changement-formule" },
-    { "shot": "changement-formule" }
+    { "shot": "changement-formule" },
+    { "click": "role=dialog >> role=button[name=\"Annuler\"]" },
+    { "click": "role=button[name=\"Changer de formule pour Streaming vidéo\"]" },
+    { "fill": ["role=dialog >> role=textbox[name=\"Montant\"]", "15"] },
+    { "fill": ["role=dialog >> input[type=date]", "2099-01-01"] },
+    { "expectVisible": "[data-testid=\"price-change-after-end\"]" },
+    { "click": "role=dialog >> role=button[name=\"Programmer le changement\"]" },
+    { "expectVisible": "role=alert" },
+    { "aria": "formule-apres-fin" },
+    { "shot": "formule-apres-fin" }
   ]
 }

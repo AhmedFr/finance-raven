@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Subscription } from "../../../domain/expenses/expenses.types";
+import { formatDay } from "../../../domain/format/format";
 import { PriceChangeForm } from "./PriceChangeForm";
+import { AFTER_END_ERROR } from "./PriceChangeForm.constants";
 
 const sub: Subscription = {
   id: "s1", label: "Stockage cloud", scope: "pro", categoryId: "autre", endDate: null,
@@ -31,5 +33,22 @@ describe("PriceChangeForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Programmer le changement" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Indique un montant valide.");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+  it("warns and refuses a date after the end date", async () => {
+    const onSubmit = vi.fn();
+    const ended = { ...sub, endDate: "2026-10-31" };
+    render(<PriceChangeForm subscription={ended} today="2026-10-09" onSubmit={onSubmit} onCancel={vi.fn()} />);
+    expect(screen.getByTestId("price-change-after-end")).toHaveTextContent(
+      `Cet abonnement se termine le ${formatDay("2026-10-31")} : un changement après cette date ne s'appliquera jamais.`,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Montant"), "20");
+    await userEvent.click(screen.getByRole("button", { name: "Programmer le changement" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(AFTER_END_ERROR);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+  it("shows no warning without an end date", () => {
+    render(<PriceChangeForm subscription={sub} today="2026-10-09" onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.queryByTestId("price-change-after-end")).not.toBeInTheDocument();
   });
 });
