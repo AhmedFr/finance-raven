@@ -125,6 +125,26 @@ describe("ImportBackupButton", () => {
     expect(useAppStore.getState().budget.totalTarget).toBe(640);
   });
 
+  it("keeps the local assets when a v6 backup predates them", async () => {
+    const local = { assets: [{ id: "a1", label: "Voiture", kind: "vehicule" as const, valueHistory: [{ id: "v1", date: "2026-12-01", amount: 8000 }] }] };
+    useAppStore.setState({ patrimoine: local });
+    const data = JSON.parse(backupText()).data;
+    delete data.patrimoine;
+    delete data.control;
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(JSON.stringify({ app: "finance-raven", version: 6, exportedAt: "x", data })));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(useAppStore.getState().patrimoine).toEqual(local);
+  });
+
+  it("replaces the local assets with those of a v7 or later backup", async () => {
+    useAppStore.setState({ patrimoine: { assets: [{ id: "a1", label: "Voiture", kind: "vehicule" as const, valueHistory: [] }] } });
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(backupText()));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(useAppStore.getState().patrimoine).toEqual(defaultPatrimoine());
+  });
+
   it("gives the default budget to a v4 backup that replaces the statements", async () => {
     useAppStore.setState({ budget: { ...defaultBudget(), totalTarget: 640 } });
     const data = JSON.parse(backupText()).data;

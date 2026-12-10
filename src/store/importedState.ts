@@ -1,6 +1,8 @@
+import { KEEP_NOTHING } from "../backup/importKeeps";
+import type { ImportKeeps } from "../backup/importKeeps";
 import type { AppData, AppState } from "./appStore.types";
 
-export function importedState(data: AppData, base: AppState, keepBudget = false): AppState {
+export function importedState(data: AppData, base: AppState, keeps: ImportKeeps = KEEP_NOTHING): AppState {
   return {
     onboarded: true,
     profile: data.profile,
@@ -10,8 +12,8 @@ export function importedState(data: AppData, base: AppState, keepBudget = false)
     bascule: data.bascule,
     expenses: data.expenses,
     caisses: data.caisses,
-    patrimoine: data.patrimoine,
-    budget: keepBudget ? base.budget : data.budget,
+    patrimoine: keeps.patrimoine ? base.patrimoine : data.patrimoine,
+    budget: keeps.budget ? base.budget : data.budget,
     control: data.control,
     ui: { year: null },
     lastExportAt: base.lastExportAt,

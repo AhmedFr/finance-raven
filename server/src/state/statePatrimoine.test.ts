@@ -72,12 +72,29 @@ describe("state patrimoine", () => {
     expect(read.data.patrimoine.assets).toEqual(assets);
   });
 
-  it("gives default patrimoine to a v6 backup", async () => {
+  it("keeps the instance assets when a v6 backup predates them", async () => {
+    const current = await (await get()).json();
+    const seeded = await put({ baseRevision: current.revision, schemaVersion: STORE_VERSION, data: { ...current.data, patrimoine: { assets } } });
+    expect(seeded.status).toBe(200);
     const demo = buildDemoData(TODAY);
     const json = JSON.parse(serializeBackup(demo, EMPTY, new Date("2026-12-10T10:00:00Z")));
-    const { patrimoine: _p, ...data } = json.data;
+    const { patrimoine: _p, control: _c, ...data } = json.data;
     const res = await importText(JSON.stringify({ ...json, version: 6, data }));
     expect(res.status).toBe(200);
-    expect((await res.json()).data.patrimoine).toEqual({ assets: [] });
+    expect((await res.json()).data.patrimoine).toEqual({ assets });
+  });
+
+  it("gives default patrimoine to a v6 backup on an instance without assets", async () => {
+    const t = await createHarness();
+    try {
+      const { cookie: c } = await loginAs(t.deps);
+      const json = JSON.parse(serializeBackup(buildDemoData(TODAY), EMPTY, new Date("2026-12-10T10:00:00Z")));
+      const { patrimoine: _p, control: _c, ...data } = json.data;
+      const res = await t.app.request("/api/state/import", { method: "POST", headers: { cookie: c, "content-type": "application/json" }, body: JSON.stringify({ ...json, version: 6, data }) });
+      expect(res.status).toBe(200);
+      expect((await res.json()).data.patrimoine).toEqual({ assets: [] });
+    } finally {
+      await t.t.close();
+    }
   });
 });
