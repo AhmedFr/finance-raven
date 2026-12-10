@@ -66,3 +66,16 @@ describe("buildDemoExpenses", () => {
     expect(stream?.endDate).toBe("2027-01-31");
   });
 });
+
+describe("demo budget", () => {
+  it("has targets, a debt and repayments before today", () => {
+    const { budget } = buildDemoData("2026-12-10");
+    expect(budget.categories.find((c) => c.id === "courses")?.monthlyTarget).toBe(400);
+    expect(budget.debts).toHaveLength(1);
+    const debt = budget.debts[0];
+    expect(debt.startDate).toBe("2024-01-01");
+    expect(debt.repayments[0].date).toBe("2024-02-05");
+    expect(debt.repayments.at(-1)?.date).toBe("2026-11-05");
+    expect(debt.repayments).toHaveLength(34);
+  });
+});

@@ -166,7 +166,50 @@ const baseData = z.object({
 
 export const appDataV4Schema = baseData.extend({ bascule: basculeSchema, expenses: expensesSchema });
 
-export const appDataSchema = appDataV4Schema.extend({ caisses: caissesSchema });
+export const appDataV5Schema = appDataV4Schema.extend({ caisses: caissesSchema });
+
+const category = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  scope,
+  monthlyTarget: z.number().finite().min(0).nullable(),
+  archived: z.boolean(),
+});
+
+const rule = z.object({
+  id: z.string().min(1),
+  match: z.string(),
+  categoryId: z.string(),
+  accountId: z.string().nullable(),
+  sign: z.enum(["debit", "credit"]).nullable(),
+  priority: z.number().finite(),
+  createdAt: z.string(),
+});
+
+const repayment = z.object({
+  id: z.string().min(1),
+  date: isoDate,
+  amount: z.number().finite().positive(),
+  transactionId: z.string().nullable(),
+});
+
+const debt = z.object({
+  id: z.string().min(1),
+  creditor: z.string(),
+  amount: z.number().finite().positive(),
+  startDate: isoDate,
+  schedule: z.object({ monthlyAmount: z.number().finite().min(0), firstDueDate: isoDate }).nullable(),
+  repayments: z.array(repayment),
+});
+
+export const budgetSchema = z.object({
+  categories: z.array(category),
+  rules: z.array(rule),
+  totalTarget: z.number().finite().min(0).nullable(),
+  debts: z.array(debt),
+});
+
+export const appDataSchema = appDataV5Schema.extend({ budget: budgetSchema });
 
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
@@ -175,5 +218,6 @@ export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
   z.object({ ...header, version: z.literal(3), data: appDataV4Schema }),
   z.object({ ...header, version: z.literal(4), data: appDataV4Schema.extend({ statements: statementsDataSchema }) }),
-  z.object({ ...header, version: z.literal(5), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(5), data: appDataV5Schema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(6), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);

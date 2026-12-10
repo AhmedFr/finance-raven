@@ -10,6 +10,7 @@ export function importedState(data: AppData, base: AppState): AppState {
     bascule: data.bascule,
     expenses: data.expenses,
     caisses: data.caisses,
+    budget: data.budget,
     ui: { year: null },
     lastExportAt: base.lastExportAt,
   };

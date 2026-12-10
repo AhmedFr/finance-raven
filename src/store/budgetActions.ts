@@ -1,0 +1,69 @@
+import type { StoreApi } from "zustand";
+import { newId } from "../lib/newId";
+import type { AppActions, AppStore } from "./appStore.types";
+import type { BudgetData } from "../domain/budget/budget.types";
+import type { Debt } from "../domain/debts/debts.types";
+import { isCategoryUsed, isTransactionRepaid, nextPriority, withCategoryMerged, withRuleMoved } from "./budgetOps";
+
+type Set = StoreApi<AppStore>["setState"];
+type Get = StoreApi<AppStore>["getState"];
+type BudgetKeys =
+  | "addCategory" | "updateCategory" | "setCategoryArchived" | "removeCategory" | "mergeCategory"
+  | "addRule" | "updateRule" | "removeRule" | "moveRule" | "setTotalTarget"
+  | "addDebt" | "updateDebt" | "removeDebt" | "addRepayment" | "removeRepayment";
+
+export function createBudgetActions(set: Set, get: Get): Pick<AppActions, BudgetKeys> {
+  const patch = (fn: (b: BudgetData) => BudgetData) => set((s) => ({ budget: fn(s.budget) }));
+  const mapDebt = (id: string, fn: (d: Debt) => Debt) =>
+    patch((b) => ({ ...b, debts: b.debts.map((d) => (d.id === id ? fn(d) : d)) }));
+  return {
+    addCategory: (input) => {
+      const category = { ...input, id: newId(), archived: false };
+      patch((b) => ({ ...b, categories: [...b.categories, category] }));
+      return category;
+    },
+    updateCategory: (id, change) =>
+      patch((b) => ({ ...b, categories: b.categories.map((c) => (c.id === id ? { ...c, ...change, id } : c)) })),
+    setCategoryArchived: (id, archived) =>
+      patch((b) => ({ ...b, categories: b.categories.map((c) => (c.id === id ? { ...c, archived } : c)) })),
+    removeCategory: (id) => {
+      const s = get();
+      if (isCategoryUsed(s.expenses, s.budget, id)) return false;
+      patch((b) => ({ ...b, categories: b.categories.filter((c) => c.id !== id) }));
+      return true;
+    },
+    mergeCategory: (fromId, toId) => {
+      const { budget } = get();
+      const known = (id: string) => budget.categories.some((c) => c.id === id);
+      if (fromId === toId || !known(fromId) || !known(toId)) return false;
+      set((s) => withCategoryMerged(s.expenses, s.budget, fromId, toId));
+      return true;
+    },
+    addRule: (input) => {
+      const rule = { ...input, id: newId(), priority: nextPriority(get().budget.rules), createdAt: new Date().toISOString() };
+      patch((b) => ({ ...b, rules: [...b.rules, rule] }));
+      return rule;
+    },
+    updateRule: (id, change) => patch((b) => ({ ...b, rules: b.rules.map((r) => (r.id === id ? { ...r, ...change, id } : r)) })),
+    removeRule: (id) => patch((b) => ({ ...b, rules: b.rules.filter((r) => r.id !== id) })),
+    moveRule: (id, direction) => patch((b) => ({ ...b, rules: withRuleMoved(b.rules, id, direction) })),
+    setTotalTarget: (value) => patch((b) => ({ ...b, totalTarget: value })),
+    addDebt: (input) => {
+      const debt = { ...input, id: newId(), repayments: [] };
+      patch((b) => ({ ...b, debts: [...b.debts, debt] }));
+      return debt;
+    },
+    updateDebt: (id, change) => mapDebt(id, (d) => ({ ...d, ...change })),
+    removeDebt: (id) => patch((b) => ({ ...b, debts: b.debts.filter((d) => d.id !== id) })),
+    addRepayment: (debtId, input) => {
+      const { budget } = get();
+      if (!budget.debts.some((d) => d.id === debtId)) return null;
+      if (input.transactionId !== null && isTransactionRepaid(budget, input.transactionId)) return null;
+      const repayment = { ...input, id: newId() };
+      mapDebt(debtId, (d) => ({ ...d, repayments: [...d.repayments, repayment] }));
+      return repayment;
+    },
+    removeRepayment: (debtId, repaymentId) =>
+      mapDebt(debtId, (d) => ({ ...d, repayments: d.repayments.filter((r) => r.id !== repaymentId) })),
+  };
+}

@@ -4,7 +4,8 @@ import { account, balance, statement, transaction } from "../data/statements/tes
 import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/testing/fixtures";
 import { defaultCaisses } from "../domain/caisses";
 import type { CaissesData } from "../domain/caisses";
-import { defaultBascule, defaultExpenses } from "../store/defaults";
+import { defaultBascule, defaultBudgetData, defaultExpenses } from "../store/defaults";
+import { BACKUP_VERSION } from "./backup.constants";
 import type { AppData } from "../store/appStore.types";
 import { BACKUP_ERRORS, parseBackup, serializeBackup } from "./backup";
 
@@ -16,6 +17,7 @@ const data: AppData = {
   bascule: defaultBascule(),
   expenses: defaultExpenses(),
   caisses: defaultCaisses(),
+  budget: defaultBudgetData(),
 };
 
 const expenses: AppData["expenses"] = {
@@ -44,10 +46,12 @@ describe("backup", () => {
     const broken = { ...data, entries: [makeEntry({ sourceId: "ghost" })] };
     expect(parseBackup(serializeBackup(broken, EMPTY_STATEMENTS_DATA, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphan });
   });
-  it("writes version 5 including bascule, expenses and caisses", () => {
+  it("writes the current version including bascule, expenses, caisses and budget", () => {
     const json = JSON.parse(serializeBackup({ ...data, expenses }, EMPTY_STATEMENTS_DATA, new Date()));
-    expect(json.version).toBe(5);
+    expect(json.version).toBe(BACKUP_VERSION);
+    expect(json.version).toBe(6);
     expect(json.data.caisses).toEqual(defaultCaisses());
+    expect(json.data.budget).toEqual(data.budget);
     expect(json.data.bascule).toEqual(data.bascule);
     expect(json.data.expenses).toEqual(expenses);
   });
@@ -56,7 +60,7 @@ describe("backup", () => {
     expect(parseBackup(serializeBackup(full, EMPTY_STATEMENTS_DATA, new Date()))).toMatchObject({ ok: true, data: full });
   });
   it("accepts a v2 backup and fills empty expenses", () => {
-    const { expenses: _e, ...v2data } = data;
+    const { expenses: _e, budget: _g, ...v2data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 2, exportedAt: "2026-01-01T00:00:00.000Z", data: v2data });
     expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
@@ -86,7 +90,7 @@ describe("backup", () => {
     expect(parseBackup(serializeBackup(full, EMPTY_STATEMENTS_DATA, new Date()))).toMatchObject({ ok: true, data: full });
   });
   it("accepts a v1 backup and fills the default bascule", () => {
-    const { bascule: _b, expenses: _e, ...v1data } = data;
+    const { bascule: _b, expenses: _e, budget: _g, ...v1data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 1, exportedAt: "2026-01-01T00:00:00.000Z", data: v1data });
     expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
@@ -110,7 +114,8 @@ describe("backup", () => {
   });
 
   it("accepts a v3 backup with statements null", () => {
-    const text = JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "2026-01-01T00:00:00.000Z", data });
+    const { budget: _g, ...v3data } = data;
+    const text = JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "2026-01-01T00:00:00.000Z", data: v3data });
     expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("round-trips populated statements data", () => {
@@ -130,6 +135,64 @@ describe("backup", () => {
     ];
     for (const statements of broken) {
       expect(parseBackup(serializeBackup(data, statements, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanStatements });
+    }
+  });
+
+  it("round-trips a populated budget and statements with categories", () => {
+    const budget: AppData["budget"] = {
+      ...defaultBudgetData(),
+      totalTarget: 1800,
+      rules: [{ id: "r1", match: "CASINO", categoryId: "courses", accountId: null, sign: "debit", priority: 1, createdAt: "2026-12-01T00:00:00.000Z" }],
+      debts: [{
+        id: "d1", creditor: "Ami", amount: 500, startDate: "2026-01-01",
+        schedule: { monthlyAmount: 50, firstDueDate: "2026-02-05" },
+        repayments: [{ id: "rp1", date: "2026-02-05", amount: 50, transactionId: null }],
+      }],
+    };
+    const populated = { ...EMPTY_STATEMENTS_DATA, accounts: [account()], transactions: [transaction({ categoryId: "courses" })] };
+    const full = { ...data, budget };
+    expect(parseBackup(serializeBackup(full, populated, new Date()))).toMatchObject({ ok: true, data: full, statements: populated });
+  });
+  it("accepts a v4 backup and gives it the default budget, even when transactions lack the new fields", () => {
+    const { budget: _g, ...v4data } = data;
+    const { categoryRuleId: _r, expenseRef: _x, ...legacyTx } = transaction();
+    const statements = { accounts: [account()], statements: [statement()], transactions: [legacyTx], balances: [balance()], mappings: [] };
+    const text = JSON.stringify({ app: "finance-raven", version: 4, exportedAt: "2026-01-01T00:00:00.000Z", data: { ...v4data, statements } });
+    const parsed = parseBackup(text);
+    expect(parsed).toMatchObject({ ok: true, data });
+    expect(parsed.ok && parsed.statements?.transactions[0]).toMatchObject({ categoryRuleId: null, expenseRef: null });
+  });
+  it("accepts a v5 backup with caisses and gives it the default budget", () => {
+    const { budget: _g, ...v5data } = data;
+    const text = JSON.stringify({ app: "finance-raven", version: 5, exportedAt: "2026-01-01T00:00:00.000Z", data: { ...v5data, statements: EMPTY_STATEMENTS_DATA } });
+    expect(parseBackup(text)).toMatchObject({ ok: true, data: { caisses: data.caisses, budget: defaultBudgetData() } });
+  });
+  it("rejects a v6 backup referencing an unknown category", () => {
+    const rule = { id: "r1", match: "X", categoryId: "ghost", accountId: null, sign: null, priority: 1, createdAt: "2026-12-01T00:00:00.000Z" };
+    const purchase = { id: "p1", date: "2026-10-05", label: "x", amount: 1, currency: "EUR" as const, scope: "pro" as const, categoryId: "ghost", notes: "" };
+    const sub = { ...expenses.subscriptions[0], categoryId: "ghost" };
+    const broken: AppData[] = [
+      { ...data, budget: { ...defaultBudgetData(), rules: [rule] } },
+      { ...data, expenses: { purchases: [purchase], subscriptions: [] } },
+      { ...data, expenses: { purchases: [], subscriptions: [sub] } },
+    ];
+    for (const d of broken) {
+      expect(parseBackup(serializeBackup(d, EMPTY_STATEMENTS_DATA, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanBudget });
+    }
+    const withTx = { ...EMPTY_STATEMENTS_DATA, accounts: [account()], transactions: [transaction({ categoryId: "ghost" })] };
+    expect(parseBackup(serializeBackup(data, withTx, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanBudget });
+  });
+  it("rejects invalid budget values", () => {
+    const wrap = (budget: unknown) => JSON.stringify({ app: "finance-raven", version: 6, exportedAt: "x", data: { ...data, budget, statements: EMPTY_STATEMENTS_DATA } });
+    const cats = defaultBudgetData().categories;
+    const debt = { id: "d", creditor: "A", amount: 10, startDate: "2026-01-01", schedule: null, repayments: [] };
+    expect(parseBackup(wrap(defaultBudgetData())).ok).toBe(true);
+    for (const bad of [
+      { ...defaultBudgetData(), categories: [{ ...cats[0], monthlyTarget: -1 }] },
+      { ...defaultBudgetData(), debts: [{ ...debt, amount: 0 }] },
+      { ...defaultBudgetData(), debts: [{ ...debt, repayments: [{ id: "r", date: "2026-01-01", amount: 0, transactionId: null }] }] },
+    ]) {
+      expect(parseBackup(wrap(bad))).toEqual({ ok: false, error: BACKUP_ERRORS.invalid });
     }
   });
 });
@@ -156,7 +219,7 @@ const caisses: CaissesData = {
 const encode = (c: CaissesData) => serializeBackup({ ...data, caisses: c }, EMPTY_STATEMENTS_DATA, new Date());
 
 describe("backup caisses", () => {
-  it("round-trips a v5 backup with caisses", () => {
+  it("round-trips a backup with caisses", () => {
     expect(parseBackup(encode(caisses))).toMatchObject({ ok: true, data: { ...data, caisses } });
   });
   it("gives default caisses to a v4 backup", () => {
