@@ -1,0 +1,8 @@
+.item {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "date date" "main amount"; gap: 2px 12px;
+  min-height: 44px; padding: 10px 0; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-soft);
+}
+.date { grid-area: date; font-size: 13px; color: var(--ink-3); }
+.main { grid-area: main; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.title { font-weight: 500; overflow-wrap: anywhere; }
+.amount { grid-area: amount; align-self: end; font-variant-numeric: tabular-nums; }

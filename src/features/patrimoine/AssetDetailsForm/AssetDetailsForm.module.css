@@ -1,0 +1,2 @@
+.form { display: grid; gap: 14px; }
+.error { color: var(--crit); font-weight: 500; }

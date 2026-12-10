@@ -4,3 +4,4 @@
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .body { color: var(--ink-2); font-size: 14px; }
 .empty { color: var(--ink-2); }
+.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 14px; text-decoration: underline; }

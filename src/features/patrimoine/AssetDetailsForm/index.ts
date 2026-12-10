@@ -1,0 +1,1 @@
+export { AssetDetailsForm } from "./AssetDetailsForm";
