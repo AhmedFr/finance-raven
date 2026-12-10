@@ -50,6 +50,7 @@ describe("buildChecks", () => {
   it("asks for a backup when the last export is older than 30 days", () => {
     const l = createLedger(longAgo, [makeEntry({ date: "2026-05-01" })]);
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: null }))).toContain("backup");
+    expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: null, dataOnServer: true }))).not.toContain("backup");
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: "2026-08-01T10:00:00.000Z" }))).toContain("backup");
     expect(ids(buildChecks({ ledger: l, year: 2026, today: "2026-10-09", lastExportAt: "2026-10-01T10:00:00.000Z" }))).not.toContain("backup");
   });

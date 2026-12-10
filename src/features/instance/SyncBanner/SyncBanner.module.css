@@ -1,0 +1,4 @@
+.banner {
+  position: sticky; top: 0; z-index: 25; text-align: center; font-size: 14px; font-weight: 500;
+  padding: calc(10px + env(safe-area-inset-top)) var(--gutter) 10px; background: var(--warn-soft); color: var(--warn);
+}

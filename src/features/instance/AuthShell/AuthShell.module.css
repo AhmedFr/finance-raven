@@ -1,0 +1,11 @@
+.main {
+  min-height: 100dvh; display: grid; place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) var(--gutter) calc(24px + env(safe-area-inset-bottom));
+}
+.panel {
+  width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--surface-2); border-radius: var(--radius-tile); padding: var(--card-pad);
+}
+.brand { font: 500 14px var(--font-mono); color: var(--ink-2); }
+.title { font-size: 28px; font-weight: 500; line-height: 1.15; }
+.lede { color: var(--ink-2); font-size: 14px; }

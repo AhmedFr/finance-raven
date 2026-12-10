@@ -1,0 +1,3 @@
+.form { display: flex; flex-direction: column; gap: 14px; }
+.passkey { display: flex; flex-direction: column; border-bottom: 1px solid var(--line-soft); padding-bottom: 16px; }
+.error { color: var(--crit); font-weight: 500; font-size: 14px; }

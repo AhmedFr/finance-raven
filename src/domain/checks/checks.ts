@@ -74,8 +74,8 @@ function fxCheck({ ledger, year }: ChecksInput): Check | null {
   };
 }
 
-function backupCheck({ ledger, today, lastExportAt }: ChecksInput): Check | null {
-  if (!ledger.entries.length) return null;
+function backupCheck({ ledger, today, lastExportAt, dataOnServer }: ChecksInput): Check | null {
+  if (dataOnServer || !ledger.entries.length) return null;
   if (lastExportAt && daysBetween(lastExportAt.slice(0, 10), today) <= 30) return null;
   return {
     id: "backup", tone: "neutral", title: "Pense à sauvegarder",
