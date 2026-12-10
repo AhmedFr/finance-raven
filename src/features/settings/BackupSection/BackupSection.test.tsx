@@ -8,6 +8,7 @@ import { makeEntry } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
 import { initialState } from "../../../store/defaults";
 import { resetInstanceMock, setStatus } from "../../instance/testing/instanceMock";
+import { BACKUP_VERSION } from "../../../backup/backup.constants";
 import { BackupSection } from "./BackupSection";
 
 vi.mock("../../../instance", async () => (await import("../../instance/testing/instanceMock")).instanceModule);
@@ -57,7 +58,7 @@ describe("BackupSection statements", () => {
     await userEvent.click(screen.getByRole("button", { name: "Exporter (JSON)" }));
     await waitFor(() => expect(saveFileMock).toHaveBeenCalled());
     const json = JSON.parse(saveFileMock.mock.calls[0][1]);
-    expect(json.version).toBe(7);
+    expect(json.version).toBe(BACKUP_VERSION);
     expect(json.data.statements.accounts).toEqual([account()]);
   });
 

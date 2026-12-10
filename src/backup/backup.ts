@@ -2,7 +2,7 @@ import type { StatementsData } from "../domain/statements/statements.types";
 import type { AppData } from "../store/appStore.types";
 import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses, hasOrphanCaisses } from "../domain/caisses";
-import { defaultBascule, defaultBudgetData, defaultExpenses } from "../store/defaults";
+import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses } from "../store/defaults";
 import { BACKUP_VERSION } from "./backup.constants";
 import { backupSchema } from "./backup.schema";
 import { hasOrphanBudget } from "./budgetIntegrity";
@@ -23,9 +23,9 @@ export type ParseResult =
   | { ok: false; error: string };
 
 export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
-  const { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine } = data;
+  const { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control } = data;
   return JSON.stringify(
-    { app: "finance-raven", version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, statements } },
+    { app: "finance-raven", version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, statements } },
     null,
     2,
   );
@@ -49,11 +49,12 @@ export function parseBackup(text: string): ParseResult {
   const patrimoine = "patrimoine" in data ? data.patrimoine : defaultPatrimoine();
   if (hasOrphanCaisses(caisses)) return { ok: false, error: BACKUP_ERRORS.orphanCaisses };
   const budget = "budget" in data ? data.budget : defaultBudgetData();
+  const control = "control" in data ? data.control : defaultControlData();
   const referenced = [...bascule.projections.map((p) => p.sourceId), ...bascule.activities.flatMap((a) => a.sourceIds)];
   if (referenced.some((id) => !sourceIds.has(id))) return { ok: false, error: BACKUP_ERRORS.orphanBascule };
   const statements = "statements" in data ? data.statements : null;
   if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
   if ("budget" in data && hasOrphanBudget(budget, expenses, statements)) return { ok: false, error: BACKUP_ERRORS.orphanBudget };
   const { profile, sources, entries, paid } = data;
-  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine }, statements, hasBudget: "budget" in data, exportedAt };
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control }, statements, hasBudget: "budget" in data, exportedAt };
 }

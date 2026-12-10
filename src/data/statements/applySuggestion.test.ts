@@ -58,7 +58,48 @@ describe("atomicity on patch failure", () => {
   it("creates no entry when the link patch fails", async () => {
     patchTransactions.mockRejectedValue(new Error("offline"));
     const before = useAppStore.getState().entries.length;
-    await expect(createEntryFromTransaction("t1", { sourceId: "s", date: "2026-11-06", amount: 1, status: "recu", currency: "EUR", eurReceived: null } as never)).rejects.toThrow("offline");
+    await expect(createEntryFromTransaction("t1", { sourceId: "s", label: "x", date: "2026-11-06", amount: 1, status: "recu", currency: "EUR", eurReceived: null } as never)).rejects.toThrow("offline");
     expect(useAppStore.getState().entries).toHaveLength(before);
+  });
+});
+
+describe("journal", () => {
+  const kinds = () => useAppStore.getState().control.journal.events.map((e) => e.kind);
+
+  it("records a reconciliation after a confirmed receipt", async () => {
+    useStatementsStore.setState({ transactions: [{ id: "t1", rawLabel: "VIR ACME", date: "2026-11-06", amount: 3000, currency: "EUR" } as never] });
+    await applySuggestion({
+      kind: "receipt", id: "receipt:t1", transactionId: "t1", entryId: "e1", score: 1,
+      patch: { status: "recu", date: "2026-11-06", amount: 3000, eurReceived: null },
+    });
+    expect(kinds()).toEqual(["entry_edited", "reconciliation_confirmed"]);
+    const event = useAppStore.getState().control.journal.events[1];
+    expect(event.subjectId).toBe("e1");
+    expect(event.summary).toContain("VIR ACME");
+  });
+
+  it("records a reconciliation after a confirmed tax payment", async () => {
+    await applySuggestion({
+      kind: "taxPayment", id: "taxPayment:t2", transactionId: "t2", paidKind: "urssaf", key: "k", ref: "urssaf:k", label: "Paiement URSSAF",
+    });
+    expect(kinds()).toEqual(["reconciliation_confirmed"]);
+    expect(useAppStore.getState().control.journal.events[0].subjectId).toBe("urssaf:k");
+  });
+
+  it("records the creation then the link when an entry is created from a transaction", async () => {
+    const { id: _id, ...input } = { ...makeEntry({ status: "recu" }), sourceId: "s1" };
+    const entry = await createEntryFromTransaction("t3", input);
+    expect(kinds()).toEqual(["entry_created", "reconciliation_confirmed"]);
+    expect(useAppStore.getState().control.journal.events[1].subjectId).toBe(entry.id);
+  });
+
+  it("records no reconciliation when the link patch fails", async () => {
+    patchTransactions.mockRejectedValue(new Error("offline"));
+    const suggestion: Suggestion = {
+      kind: "receipt", id: "receipt:t1", transactionId: "t1", entryId: "e1", score: 1,
+      patch: { status: "recu", date: "2026-11-06", amount: 3000, eurReceived: null },
+    };
+    await expect(applySuggestion(suggestion)).rejects.toThrow("offline");
+    expect(kinds()).toEqual([]);
   });
 });

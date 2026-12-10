@@ -1,6 +1,7 @@
 import type { EntryDraft } from "../../domain/reconciliation/reconciliation.types";
 import type { Entry } from "../../domain/model.types";
 import { useAppStore } from "../../store/appStore";
+import { recordEntryLinked } from "./reconciliationJournal";
 import { useStatementsStore } from "./statementsStore";
 
 export async function createEntryFromTransaction(transactionId: string, draft: EntryDraft & { sourceId: string }): Promise<Entry> {
@@ -11,5 +12,6 @@ export async function createEntryFromTransaction(transactionId: string, draft: E
     useAppStore.getState().removeEntry(entry.id);
     throw error;
   }
+  recordEntryLinked(transactionId, entry);
   return entry;
 }

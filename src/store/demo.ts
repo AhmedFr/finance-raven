@@ -7,6 +7,7 @@ import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
 import { buildDemoPatrimoine } from "./demoPatrimoine";
 import { buildDemoBascule } from "./demoBascule";
+import { buildDemoControl } from "./demoControl";
 import { buildDemoBudget } from "./demoBudget";
 import { buildDemoExpenses } from "./demoExpenses";
 
@@ -44,5 +45,6 @@ export function buildDemoData(today: string): AppData {
     caisses: defaultCaisses(),
     patrimoine: buildDemoPatrimoine(today),
     budget: buildDemoBudget(today),
+    control: buildDemoControl(today, profile, entries),
   };
 }

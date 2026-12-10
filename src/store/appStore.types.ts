@@ -8,6 +8,8 @@ import type { ExpensesData, Purchase, Subscription, SubscriptionPrice } from "..
 import type {
   BudgetData, Category, CategoryInput, CategoryPatch, CategoryRule, CategoryRuleInput, CategoryRulePatch,
 } from "../domain/budget/budget.types";
+import type { ControlData, Declaration, DeclarationInput } from "../domain/control/control.types";
+import type { JournalEvent } from "../domain/journal/journal.types";
 import type { Debt, DebtInput, DebtPatch, DebtRepayment, RepaymentInput } from "../domain/debts/debts.types";
 
 export interface AppData {
@@ -20,6 +22,7 @@ export interface AppData {
   caisses: CaissesData;
   patrimoine: PatrimoineData;
   budget: BudgetData;
+  control: ControlData;
 }
 
 export interface AppState extends AppData {
@@ -113,6 +116,9 @@ export interface AppActions {
   removeDebt(id: string): void;
   addRepayment(debtId: string, input: RepaymentInput): DebtRepayment | null;
   removeRepayment(debtId: string, repaymentId: string): void;
+  saveDeclaration(input: DeclarationInput): Declaration;
+  removeDeclaration(id: string): void;
+  recordJournal(events: JournalEvent[]): void;
 }
 
 export type AppStore = AppState & AppActions;

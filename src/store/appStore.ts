@@ -8,11 +8,14 @@ import { createBasculeActions } from "./basculeActions";
 import { createCaissesActions } from "./caissesActions";
 import { createPatrimoineActions } from "./patrimoineActions";
 import { createBudgetActions } from "./budgetActions";
+import { createControlActions } from "./controlActions";
 import { createExpenseActions } from "./expenseActions";
 import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
 import { buildDemoData } from "./demo";
 import { importedState } from "./importedState";
+import { journalEntryCreated, journalEntryDeleted, journalEntryEdited } from "./journalRecorders";
+import { importedWithJournal } from "./importedJournal";
 import { mergePersisted, migrateState } from "./migrate";
 import { localAdapter } from "./storage/localAdapter";
 
@@ -43,14 +46,25 @@ export const useAppStore = create<AppStore>()(
       },
       addEntry: (input) => {
         const entry = { ...input, id: newId() };
-        set((s) => ({ entries: [...s.entries, entry] }));
+        set((s) => ({ entries: [...s.entries, entry], control: journalEntryCreated(s, entry) }));
         return entry;
       },
-      updateEntry: (id, patch) => set((s) => ({ entries: s.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
-      removeEntry: (id) => set((s) => ({ entries: s.entries.filter((e) => e.id !== id) })),
+      updateEntry: (id, patch) =>
+        set((s) => {
+          const before = s.entries.find((e) => e.id === id);
+          if (!before) return s;
+          const after = { ...before, ...patch };
+          return { entries: s.entries.map((e) => (e.id === id ? after : e)), control: journalEntryEdited(s, before, after) };
+        }),
+      removeEntry: (id) =>
+        set((s) => {
+          const removed = s.entries.find((e) => e.id === id);
+          if (!removed) return s;
+          return { entries: s.entries.filter((e) => e.id !== id), control: journalEntryDeleted(s, removed) };
+        }),
       setPaid: (kind, key, value) => set((s) => ({ paid: { ...s.paid, [kind]: { ...s.paid[kind], [key]: value } } })),
       setYear: (year) => set({ ui: { year } }),
-      importData: (data) => set((s) => importedState(data, s)),
+      importData: (data) => set((s) => importedWithJournal(importedState(data, s))),
       markExported: (at) => set({ lastExportAt: at }),
       resetAll: () => set(initialState(todayIso())),
       ...createBasculeActions(set),
@@ -58,6 +72,7 @@ export const useAppStore = create<AppStore>()(
       ...createCaissesActions(set),
       ...createPatrimoineActions(set),
       ...createBudgetActions(set, get),
+      ...createControlActions(set),
     }),
     {
       name: STORAGE_KEY,

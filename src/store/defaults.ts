@@ -4,6 +4,7 @@ import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { AppState } from "./appStore.types";
 import { defaultBudget } from "../domain/budget";
+import { defaultControl } from "../domain/control";
 import { DEFAULT_FX_TO_EUR } from "../domain/rules/rules.constants";
 import { DEFAULT_QUESTIONS } from "./defaults.constants";
 
@@ -39,6 +40,8 @@ export function defaultBascule(): BasculeData {
 
 export const defaultBudgetData = defaultBudget;
 
+export const defaultControlData = defaultControl;
+
 export const defaultExpenses = (): ExpensesData => ({ purchases: [], subscriptions: [] });
 
 export function initialState(today: string): AppState {
@@ -53,6 +56,7 @@ export function initialState(today: string): AppState {
     caisses: defaultCaisses(),
     patrimoine: defaultPatrimoine(),
     budget: defaultBudget(),
+    control: defaultControl(),
     ui: { year: null },
     lastExportAt: null,
   };

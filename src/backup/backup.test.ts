@@ -7,7 +7,7 @@ import { defaultPatrimoine } from "../domain/assets";
 import type { PatrimoineData } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { CaissesData } from "../domain/caisses";
-import { defaultBascule, defaultBudgetData, defaultExpenses } from "../store/defaults";
+import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses } from "../store/defaults";
 import { BACKUP_VERSION } from "./backup.constants";
 import type { AppData } from "../store/appStore.types";
 import { BACKUP_ERRORS, parseBackup, serializeBackup } from "./backup";
@@ -22,6 +22,7 @@ const data: AppData = {
   caisses: defaultCaisses(),
   patrimoine: defaultPatrimoine(),
   budget: defaultBudgetData(),
+  control: defaultControlData(),
 };
 
 const expenses: AppData["expenses"] = {
@@ -53,8 +54,9 @@ describe("backup", () => {
   it("writes the current version including bascule, expenses, caisses, budget and patrimoine", () => {
     const json = JSON.parse(serializeBackup({ ...data, expenses }, EMPTY_STATEMENTS_DATA, new Date()));
     expect(json.version).toBe(BACKUP_VERSION);
-    expect(json.version).toBe(7);
+    expect(json.version).toBe(8);
     expect(json.data.patrimoine).toEqual(defaultPatrimoine());
+    expect(json.data.control).toEqual(data.control);
     expect(json.data.caisses).toEqual(defaultCaisses());
     expect(json.data.budget).toEqual(data.budget);
     expect(json.data.bascule).toEqual(data.bascule);
@@ -187,6 +189,38 @@ describe("backup", () => {
     const withTx = { ...EMPTY_STATEMENTS_DATA, accounts: [account()], transactions: [transaction({ categoryId: "ghost" })] };
     expect(parseBackup(serializeBackup(data, withTx, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanBudget });
   });
+  it("round-trips declarations and journal in v7", () => {
+    const control = {
+      declarations: [{ id: "d1", periodKey: "m1-2", declaredCa: 100, declaredContributions: 20, filedOn: "2026-11-05", proof: { kind: "file" as const, fileName: "ar.pdf", sha256: "ab", size: 3, mime: "application/pdf", stored: false } }],
+      journal: { events: [{ id: "j1", at: "2026-11-05T10:00:00.000Z", kind: "declaration_saved" as const, summary: "x", subjectId: "d1", changes: [{ field: "CA", before: "", after: "100" }] }], dropped: 2 },
+    };
+    const parsed = parseBackup(serializeBackup({ ...data, control }, EMPTY_STATEMENTS_DATA, new Date()));
+    expect(parsed).toMatchObject({ ok: true, data: { control } });
+  });
+  it("gives v1 to v7 backups the default control data", () => {
+    const { control: _c, ...v6data } = data;
+    const wrap = (version: number, d: unknown) => JSON.stringify({ app: "finance-raven", version, exportedAt: "x", data: d });
+    const results = [
+      parseBackup(wrap(7, { ...v6data, statements: EMPTY_STATEMENTS_DATA })),
+      parseBackup(wrap(6, (({ patrimoine: _p, ...rest }) => ({ ...rest, statements: EMPTY_STATEMENTS_DATA }))(v6data))),
+      parseBackup(wrap(5, (({ budget: _b, ...rest }) => ({ ...rest, statements: EMPTY_STATEMENTS_DATA }))(v6data))),
+      parseBackup(wrap(3, (({ budget: _b, ...rest }) => rest)(v6data))),
+    ];
+    for (const result of results) expect(result).toMatchObject({ ok: true, data: { control: defaultControlData() } });
+  });
+  it("rejects invalid declarations and journal events", () => {
+    const wrap = (control: unknown) => JSON.stringify({ app: "finance-raven", version: 8, exportedAt: "x", data: { ...data, control, statements: EMPTY_STATEMENTS_DATA } });
+    const decl = { id: "d1", periodKey: "m1-2", declaredCa: 1, declaredContributions: null, filedOn: "2026-11-05", proof: null };
+    const event = { id: "j1", at: "x", kind: "entry_created", summary: "", subjectId: null, changes: [] };
+    expect(parseBackup(wrap({ declarations: [decl], journal: { events: [event], dropped: 0 } })).ok).toBe(true);
+    for (const bad of [
+      { declarations: [{ ...decl, filedOn: "hier" }], journal: { events: [], dropped: 0 } },
+      { declarations: [], journal: { events: [{ ...event, kind: "other" }], dropped: 0 } },
+      { declarations: [], journal: { events: [], dropped: -1 } },
+    ]) {
+      expect(parseBackup(wrap(bad))).toEqual({ ok: false, error: BACKUP_ERRORS.invalid });
+    }
+  });
   it("rejects invalid budget values", () => {
     const wrap = (budget: unknown) => JSON.stringify({ app: "finance-raven", version: 6, exportedAt: "x", data: { ...data, budget, statements: EMPTY_STATEMENTS_DATA } });
     const cats = defaultBudgetData().categories;
@@ -273,9 +307,9 @@ describe("backup patrimoine", () => {
     const text = JSON.stringify({ app: "finance-raven", version, exportedAt: "2026-01-01T00:00:00.000Z", data: picked });
     expect(parseBackup(text)).toMatchObject({ ok: true, data: { patrimoine: defaultPatrimoine() } });
   });
-  it("writes patrimoine and budget in a version 7 backup", () => {
+  it("writes patrimoine, budget and control in a version 8 backup", () => {
     const json = JSON.parse(encodePatrimoine(patrimoine));
-    expect(json.version).toBe(7);
+    expect(json.version).toBe(BACKUP_VERSION);
     expect(json.data.patrimoine).toEqual(patrimoine);
     expect(json.data.budget).toEqual(data.budget);
   });

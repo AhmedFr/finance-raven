@@ -1,6 +1,9 @@
 import { isCalendarDate, normalizeHistory } from "../domain/assets";
 import { z } from "zod";
 import { statementsDataSchema } from "../domain/statements/statements.schema";
+import { controlSchema } from "./backup.control.schema";
+
+export { controlSchema, declarationSchema, journalEventSchema } from "./backup.control.schema";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const currency = z.enum(["EUR", "USD", "GBP", "CHF"]);
@@ -223,7 +226,9 @@ export const budgetSchema = z.object({
 
 export const appDataV6Schema = appDataV5Schema.extend({ budget: budgetSchema });
 
-export const appDataSchema = appDataV6Schema.extend({ patrimoine: patrimoineSchema });
+export const appDataV7Schema = appDataV6Schema.extend({ patrimoine: patrimoineSchema });
+
+export const appDataSchema = appDataV7Schema.extend({ control: controlSchema });
 
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
@@ -234,5 +239,6 @@ export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(4), data: appDataV4Schema.extend({ statements: statementsDataSchema }) }),
   z.object({ ...header, version: z.literal(5), data: appDataV5Schema.extend({ statements: statementsDataSchema }) }),
   z.object({ ...header, version: z.literal(6), data: appDataV6Schema.extend({ statements: statementsDataSchema }) }),
-  z.object({ ...header, version: z.literal(7), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(7), data: appDataV7Schema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(8), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);
