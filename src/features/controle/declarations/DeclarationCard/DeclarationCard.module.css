@@ -1,0 +1,15 @@
+.card { display: flex; flex-direction: column; gap: 12px; padding: var(--card-pad); border-radius: var(--radius-tile); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.titles { display: flex; flex-direction: column; min-width: 0; }
+.period { font: 500 18px var(--font-display); margin: 0; overflow-wrap: anywhere; }
+.sub { font-size: 13px; color: var(--ink-2); }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 0; }
+.figures div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.figures dt { font-size: 13px; color: var(--ink-3); }
+.figures dd { margin: 0; font: 500 15px var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
+.proof { margin: 0; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.download {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: auto;
+  color: var(--ink); font: 500 14px var(--font-body); text-decoration: underline; text-underline-offset: 3px;
+}

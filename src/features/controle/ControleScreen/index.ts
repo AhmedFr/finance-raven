@@ -1,0 +1,1 @@
+export { ControleScreen } from "./ControleScreen";

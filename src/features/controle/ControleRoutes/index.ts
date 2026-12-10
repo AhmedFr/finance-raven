@@ -1,0 +1,1 @@
+export { ControleRoutes } from "./ControleRoutes";
