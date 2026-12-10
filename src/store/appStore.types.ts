@@ -101,7 +101,7 @@ export interface AppActions {
   removeRule(id: string): void;
   moveRule(id: string, direction: "up" | "down"): void;
   setTotalTarget(value: number | null): void;
-  addDebt(input: DebtInput): Debt;
+  addDebt(input: DebtInput): Debt | null;
   updateDebt(id: string, patch: DebtPatch): void;
   removeDebt(id: string): void;
   addRepayment(debtId: string, input: RepaymentInput): DebtRepayment | null;

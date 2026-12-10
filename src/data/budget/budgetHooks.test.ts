@@ -45,7 +45,7 @@ describe("budget hooks", () => {
 
   it("useRepaymentSuggestions suggests a debt repayment by creditor", () => {
     seedBudgetWorld([transaction({ id: "t5", date: "2026-11-09", rawLabel: "Prêt Banque Exemple", amount: -150 })]);
-    const debt = useAppStore.getState().addDebt({ creditor: "Banque Exemple", amount: 3000, startDate: "2026-01-01", schedule: null });
+    const debt = useAppStore.getState().addDebt({ creditor: "Banque Exemple", amount: 3000, startDate: "2026-01-01", schedule: null })!;
     const { result } = renderHook(() => useRepaymentSuggestions());
     expect(result.current).toMatchObject([{ debtId: debt.id, transactionId: "t5", amount: 150 }]);
   });

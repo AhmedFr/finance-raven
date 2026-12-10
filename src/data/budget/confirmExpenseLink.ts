@@ -1,6 +1,7 @@
 import type { ExpenseLinkSuggestion } from "../../domain/expenseLinks/expenseLinks.types";
 import { expenseRef } from "../../domain/expenseLinks";
 import { useAppStore } from "../../store/appStore";
+import { assertLinkable } from "./assertLinkable";
 import { findTransaction, patchTransactions } from "./patchTransactions";
 
 function targetCategory(s: ExpenseLinkSuggestion): string | null {
@@ -13,6 +14,7 @@ function targetCategory(s: ExpenseLinkSuggestion): string | null {
 
 export async function confirmExpenseLink(s: ExpenseLinkSuggestion): Promise<void> {
   const tx = findTransaction(s.transactionId);
+  assertLinkable(tx);
   const categoryId = tx.categoryId === null ? targetCategory(s) : null;
   await patchTransactions([{
     id: tx.id,

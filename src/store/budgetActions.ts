@@ -5,6 +5,11 @@ import type { BudgetData } from "../domain/budget/budget.types";
 import type { Debt } from "../domain/debts/debts.types";
 import { isCategoryUsed, isTransactionRepaid, nextPriority, withCategoryMerged, withRuleMoved } from "./budgetOps";
 
+const isPositive = (value: number) => Number.isFinite(value) && value > 0;
+const validTarget = (value: number | null): number | null => (value !== null && Number.isFinite(value) && value >= 0 ? value : null);
+const cleanTarget = (change: { monthlyTarget?: number | null }) =>
+  "monthlyTarget" in change ? { monthlyTarget: validTarget(change.monthlyTarget ?? null) } : {};
+
 type Set = StoreApi<AppStore>["setState"];
 type Get = StoreApi<AppStore>["getState"];
 type BudgetKeys =
@@ -23,7 +28,10 @@ export function createBudgetActions(set: Set, get: Get): Pick<AppActions, Budget
       return category;
     },
     updateCategory: (id, change) =>
-      patch((b) => ({ ...b, categories: b.categories.map((c) => (c.id === id ? { ...c, ...change, id } : c)) })),
+      patch((b) => ({
+        ...b,
+        categories: b.categories.map((c) => (c.id === id ? { ...c, ...change, ...cleanTarget(change), id } : c)),
+      })),
     setCategoryArchived: (id, archived) =>
       patch((b) => ({ ...b, categories: b.categories.map((c) => (c.id === id ? { ...c, archived } : c)) })),
     removeCategory: (id) => {
@@ -47,16 +55,21 @@ export function createBudgetActions(set: Set, get: Get): Pick<AppActions, Budget
     updateRule: (id, change) => patch((b) => ({ ...b, rules: b.rules.map((r) => (r.id === id ? { ...r, ...change, id } : r)) })),
     removeRule: (id) => patch((b) => ({ ...b, rules: b.rules.filter((r) => r.id !== id) })),
     moveRule: (id, direction) => patch((b) => ({ ...b, rules: withRuleMoved(b.rules, id, direction) })),
-    setTotalTarget: (value) => patch((b) => ({ ...b, totalTarget: value })),
+    setTotalTarget: (value) => patch((b) => ({ ...b, totalTarget: validTarget(value) })),
     addDebt: (input) => {
+      if (!isPositive(input.amount)) return null;
       const debt = { ...input, id: newId(), repayments: [] };
       patch((b) => ({ ...b, debts: [...b.debts, debt] }));
       return debt;
     },
-    updateDebt: (id, change) => mapDebt(id, (d) => ({ ...d, ...change })),
+    updateDebt: (id, change) => {
+      if (change.amount !== undefined && !isPositive(change.amount)) return;
+      mapDebt(id, (d) => ({ ...d, ...change }));
+    },
     removeDebt: (id) => patch((b) => ({ ...b, debts: b.debts.filter((d) => d.id !== id) })),
     addRepayment: (debtId, input) => {
       const { budget } = get();
+      if (!isPositive(input.amount)) return null;
       if (!budget.debts.some((d) => d.id === debtId)) return null;
       if (input.transactionId !== null && isTransactionRepaid(budget, input.transactionId)) return null;
       const repayment = { ...input, id: newId() };

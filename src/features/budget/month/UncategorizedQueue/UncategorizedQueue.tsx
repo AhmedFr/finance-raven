@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { Button } from "../../../../components/Button";
 import { formatDay } from "../../../../domain/format/format";
@@ -9,6 +10,20 @@ import styles from "./UncategorizedQueue.module.css";
 
 export function UncategorizedQueue(p: UncategorizedQueueProps) {
   const { item } = p;
+  const queueRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  const hadItem = useRef(false);
+  const itemId = item?.transaction.id ?? null;
+  useEffect(() => {
+    if (itemId === null) {
+      if (hadItem.current) doneRef.current?.focus();
+    } else if (hadItem.current) {
+      const queue = queueRef.current;
+      const active = document.activeElement;
+      if (queue && (active === null || active === document.body || !queue.contains(active))) queue.focus();
+    }
+    hadItem.current = itemId !== null;
+  }, [itemId]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const index = (SHORTCUT_KEYS as readonly string[]).indexOf(e.key);
     const typing = e.target instanceof HTMLInputElement && e.target.type === "text";
@@ -26,7 +41,7 @@ export function UncategorizedQueue(p: UncategorizedQueueProps) {
         {p.count} {p.count > 1 ? "transactions" : "transaction"} à classer
       </p>
       {item && (
-        <div className={styles.queue} data-testid="uncategorized-queue" onKeyDown={onKeyDown}>
+        <div ref={queueRef} tabIndex={-1} className={styles.queue} data-testid="uncategorized-queue" onKeyDown={onKeyDown}>
           <div className={styles.item} data-testid="uncategorized-item">
             <div className={styles.names}>
               <strong className={styles.label}>{item.transaction.counterparty || item.transaction.rawLabel}</strong>
@@ -48,7 +63,7 @@ export function UncategorizedQueue(p: UncategorizedQueueProps) {
           <Button size="sm" variant="ghost" onClick={p.onSkip}>Passer</Button>
         </div>
       )}
-      {!item && <p className={styles.done}>Tout est classé pour ce mois.</p>}
+      {!item && <p ref={doneRef} tabIndex={-1} role="status" className={styles.done}>Tout est classé pour ce mois.</p>}
       {p.children}
     </section>
   );

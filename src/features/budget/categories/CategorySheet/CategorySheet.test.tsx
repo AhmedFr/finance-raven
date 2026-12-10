@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStatementsData } from "../../../../data/statements";
 import { mergeCategories, removeCategoryIfUnused, useCategoryUsage } from "../../../../data/budget";
 import { defaultBudget } from "../../../../domain/budget";
 import { useAppStore } from "../../../../store/appStore";
@@ -12,15 +13,24 @@ vi.mock("../../../../data/budget", () => ({
   removeCategoryIfUnused: vi.fn(),
 }));
 
+vi.mock("../../../../data/statements", () => ({ useStatementsData: vi.fn() }));
+
 const unused = { purchases: 0, subscriptions: 0, rules: 0, transactions: 0 };
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useCategoryUsage).mockReturnValue(unused);
+  vi.mocked(useStatementsData).mockReturnValue({ status: "ready" } as ReturnType<typeof useStatementsData>);
   useAppStore.setState({ budget: defaultBudget(), addCategory: vi.fn(), updateCategory: vi.fn(), setCategoryArchived: vi.fn() });
 });
 
 describe("CategorySheet", () => {
+  it("hides Supprimer until the statements are loaded", () => {
+    vi.mocked(useStatementsData).mockReturnValue({ status: "loading" } as ReturnType<typeof useStatementsData>);
+    render(<CategorySheet state={{ mode: "edit", id: "courses" }} onClose={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
+  });
+
   it("creates a category", async () => {
     const onClose = vi.fn();
     render(<CategorySheet state={{ mode: "new" }} onClose={onClose} />);

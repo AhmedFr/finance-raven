@@ -9,16 +9,23 @@ interface Args {
   items: UncategorizedItem[];
   accounts: Account[];
   transactions: Transaction[];
+  month?: string;
   onNotice: (message: string) => void;
 }
 
-export function useUncategorizedQueue({ items, accounts, transactions, onNotice }: Args) {
+export function useUncategorizedQueue({ items, accounts, transactions, month, onNotice }: Args) {
   const categories = useAppStore((s) => s.budget.categories);
   const [offset, setOffset] = useState(0);
   const [ruleOn, setRuleOn] = useState(false);
   const [edit, setEdit] = useState<{ id: string; value: string } | null>(null);
   const [offerRuleId, setOfferRuleId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [seenMonth, setSeenMonth] = useState(month);
+  if (seenMonth !== month) {
+    setSeenMonth(month);
+    setOffset(0);
+    setRuleOn(false);
+  }
   const preview = useRulesPreview(offerRuleId ?? undefined);
 
   const item = items.length > 0 ? items[offset % items.length] : null;

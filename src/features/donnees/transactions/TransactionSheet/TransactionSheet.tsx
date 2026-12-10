@@ -28,9 +28,9 @@ export function TransactionSheet({ transactionId, onClose }: TransactionSheetPro
             key={`category-${t.id}`} categories={s.budget.options} categoryId={t.categoryId} ruled={t.categoryRuleId !== null}
             suggestedMatch={s.budget.suggestedMatch} busy={s.busy} onChange={s.budget.setCategory} onCreateRule={s.budget.createRule}
           />
-          {s.budget.outflow && (
+          {s.budget.showExpenses && (
             <ExpenseLinkSection
-              linkedLabel={s.budget.linkedLabel} suggestions={s.budget.suggestions} busy={s.busy}
+              linkedLabel={s.budget.linkedLabel} linkedMissing={s.budget.linkedMissing} suggestions={s.budget.suggestions} busy={s.busy}
               onUnlink={s.budget.unlink} onLink={s.budget.link} onCreatePurchase={s.budget.createPurchase}
             />
           )}

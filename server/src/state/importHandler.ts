@@ -19,7 +19,7 @@ export function createImportHandler(deps: AppDeps) {
         const result = await deps.db.transaction(async (tx) => {
           const current = await readState(tx);
           const base = current.data ?? initialState(todayIso());
-          const written = await writeState(tx, current.revision, importedState(parsed.data, base), deps.now());
+          const written = await writeState(tx, current.revision, importedState(parsed.data, base, !parsed.hasBudget && parsed.statements === null), deps.now());
           if (written.ok && parsed.statements !== null) await replaceStatementsData(tx, parsed.statements);
           return written;
         });

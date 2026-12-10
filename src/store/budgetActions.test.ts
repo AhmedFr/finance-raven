@@ -91,7 +91,7 @@ describe("target and debts", () => {
   });
 
   it("adds, edits and removes a debt", () => {
-    const d = store().addDebt(debtInput);
+    const d = store().addDebt(debtInput)!;
     expect(d.repayments).toEqual([]);
     store().updateDebt(d.id, { creditor: "Banque" });
     expect(store().budget.debts[0].creditor).toBe("Banque");
@@ -100,8 +100,8 @@ describe("target and debts", () => {
   });
 
   it("adds and removes repayments, refusing a reused transaction id", () => {
-    const d1 = store().addDebt(debtInput);
-    const d2 = store().addDebt({ ...debtInput, creditor: "Autre" });
+    const d1 = store().addDebt(debtInput)!;
+    const d2 = store().addDebt({ ...debtInput, creditor: "Autre" })!;
     const r = store().addRepayment(d1.id, { date: "2026-02-01", amount: 50, transactionId: "tx1" });
     expect(r).not.toBeNull();
     expect(store().addRepayment(d2.id, { date: "2026-02-01", amount: 50, transactionId: "tx1" })).toBeNull();

@@ -1,8 +1,8 @@
 import { daysBetween, parseIso } from "../dates/dates";
-import { activePrice, sortPrices } from "../expenses/prices";
+import { activePrice } from "../expenses/prices";
 import { purchaseEur } from "../expenses/purchases";
 import { amountToEur } from "../expenses/toEur";
-import type { Purchase, Subscription } from "../expenses/expenses.types";
+import type { Purchase, Subscription, SubscriptionPrice } from "../expenses/expenses.types";
 import { monthOf } from "../budget/months";
 import { matchText } from "../budget/matchText";
 import type { Transaction } from "../statements/statements.types";
@@ -10,7 +10,7 @@ import { amountCloseness, sameAmount } from "./amountCloseness";
 import { linkCandidates } from "./candidates";
 import type { ExpenseLinkInput, ExpenseLinkKind, ExpenseLinkSuggestion } from "./expenseLinks.types";
 import { labelSimilarity } from "./labelSimilarity";
-import { linkedPurchaseIds, linkedSubscriptionMonths } from "./links";
+import { linkedPurchaseIds, linkedSubscriptionMonths, withoutDanglingRefs } from "./links";
 
 const WINDOW_BEFORE = -3;
 const WINDOW_AFTER = 10;
@@ -40,10 +40,12 @@ function purchasePair(tx: Transaction, p: Purchase, input: ExpenseLinkInput): Pa
   return pair("purchase", tx, p.id, p.label, amount + date + labelSimilarity(p.label, matchText(tx)), `purchase:${p.id}`);
 }
 
-function billingDayCloseness(sub: Subscription, date: string): number {
-  const first = sortPrices(sub.prices)[0];
-  if (!first) return 0;
-  return Math.max(0, 1 - Math.abs(parseIso(first.from).d - parseIso(date).d) / 15);
+const DAYS_IN_BILLING_CYCLE = 30;
+const HALF_CYCLE = 15;
+
+function billingDayCloseness(price: SubscriptionPrice, date: string): number {
+  const diff = Math.abs(parseIso(price.from).d - parseIso(date).d);
+  return Math.max(0, 1 - Math.min(diff, DAYS_IN_BILLING_CYCLE - diff) / HALF_CYCLE);
 }
 
 function subscriptionPair(tx: Transaction, sub: Subscription, input: ExpenseLinkInput): Pair | null {
@@ -54,15 +56,16 @@ function subscriptionPair(tx: Transaction, sub: Subscription, input: ExpenseLink
   if (amount === null) return null;
   const similarity = labelSimilarity(sub.label, matchText(tx));
   if (similarity < MIN_SUBSCRIPTION_SIMILARITY && !sameAmount(tx, target)) return null;
-  return pair("subscription", tx, sub.id, sub.label, amount + billingDayCloseness(sub, tx.date) + similarity, `subscription:${sub.id}:${monthOf(tx.date)}`);
+  return pair("subscription", tx, sub.id, sub.label, amount + billingDayCloseness(price, tx.date) + similarity, `subscription:${sub.id}:${monthOf(tx.date)}`);
 }
 
 export function suggestExpenseLinks(input: ExpenseLinkInput): ExpenseLinkSuggestion[] {
-  const takenPurchases = linkedPurchaseIds(input.transactions);
-  const takenMonths = linkedSubscriptionMonths(input.transactions);
+  const transactions = withoutDanglingRefs(input.transactions, input.expenses);
+  const takenPurchases = linkedPurchaseIds(transactions);
+  const takenMonths = linkedSubscriptionMonths(transactions);
   const purchases = input.expenses.purchases.filter((p) => !takenPurchases.has(p.id));
   const pairs: Pair[] = [];
-  for (const tx of linkCandidates(input.transactions, input.excludedTransactionIds)) {
+  for (const tx of linkCandidates(transactions, input.excludedTransactionIds)) {
     for (const p of purchases) {
       const found = purchasePair(tx, p, input);
       if (found) pairs.push(found);

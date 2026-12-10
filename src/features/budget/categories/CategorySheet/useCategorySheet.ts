@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useStatementsData } from "../../../../data/statements";
 import { mergeCategories, removeCategoryIfUnused, useCategoryUsage } from "../../../../data/budget";
 import type { CategoryInput } from "../../../../domain/budget/budget.types";
 import { useAppStore } from "../../../../store/appStore";
@@ -11,6 +12,7 @@ export function useCategorySheet({ state, onClose }: CategorySheetProps) {
   const setCategoryArchived = useAppStore((s) => s.setCategoryArchived);
   const [error, setError] = useState<string | null>(null);
   const editing = state.mode === "edit" ? categories.find((c) => c.id === state.id) ?? null : null;
+  const loaded = useStatementsData().status === "ready";
   const usage = useCategoryUsage(editing?.id ?? "");
   const others = editing ? categories.filter((c) => c.id !== editing.id) : [];
 
@@ -37,5 +39,5 @@ export function useCategorySheet({ state, onClose }: CategorySheetProps) {
     if (removeCategoryIfUnused(editing.id)) close();
     else setError("Cette catégorie est utilisée, elle ne peut pas être supprimée.");
   };
-  return { editing, usage, others, error, close, save, toggleArchive, merge, remove };
+  return { editing, usage, loaded, others, error, close, save, toggleArchive, merge, remove };
 }

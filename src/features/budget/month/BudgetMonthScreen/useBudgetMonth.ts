@@ -18,7 +18,7 @@ export function useBudgetMonth() {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const suggestions = useMemo(() => allSuggestions.filter((s) => s.month === month), [allSuggestions, month]);
-  const { queue, offer } = useUncategorizedQueue({ items: view.budget.uncategorized, accounts: data.accounts, transactions: data.transactions, onNotice: show });
+  const { queue, offer } = useUncategorizedQueue({ items: view.budget.uncategorized, accounts: data.accounts, transactions: data.transactions, month, onNotice: show });
 
   const shift = (n: number) => setParams({ mois: addMonths(month, n) });
   const confirm = async (s: ExpenseLinkSuggestion) => {

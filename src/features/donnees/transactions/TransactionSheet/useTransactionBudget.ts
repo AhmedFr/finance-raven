@@ -23,17 +23,21 @@ export function useTransactionBudget(transaction: Transaction | null, run: Run) 
     return current && current.archived ? [...active, current] : active;
   }, [categories, transaction?.categoryId]);
 
+  const eligible = !!transaction && transaction.amount < 0 &&
+    transaction.transferPairId === null && transaction.entryId === null && transaction.taxPaymentRef === null;
   const outflow = !!transaction && transaction.amount < 0;
+  const showExpenses = eligible || !!transaction?.expenseRef;
   const ref = transaction?.expenseRef ? parseExpenseRef(transaction.expenseRef) : null;
   const linkedLabel = ref
-    ? (ref.kind === "purchase" ? expenses.purchases : expenses.subscriptions).find((x) => x.id === ref.targetId)?.label ?? ""
+    ? (ref.kind === "purchase" ? expenses.purchases : expenses.subscriptions).find((x) => x.id === ref.targetId)?.label ?? null
     : null;
+  const linkedMissing = !!transaction?.expenseRef && linkedLabel === null;
   const suggestions = outflow && transaction ? linkSuggestions.filter((s) => s.transactionId === transaction.id) : [];
   const repayment = outflow && transaction ? repaymentSuggestions.find((s) => s.transactionId === transaction.id) ?? null : null;
   const creditor = repayment ? debts.find((d) => d.id === repayment.debtId)?.creditor ?? "" : null;
 
   return {
-    options, outflow, linkedLabel, suggestions, creditor,
+    options, outflow, showExpenses, linkedLabel, linkedMissing, suggestions, creditor,
     suggestedMatch: transaction ? suggestRuleMatch(transaction) : "",
     setCategory: (categoryId: string | null) => transaction && run(() => setTransactionCategory(transaction.id, categoryId), false),
     createRule: (match: string) =>

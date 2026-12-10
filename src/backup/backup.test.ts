@@ -32,7 +32,7 @@ describe("backup", () => {
   it("round-trips through JSON", () => {
     const text = serializeBackup(data, EMPTY_STATEMENTS_DATA, new Date("2026-10-09T10:00:00Z"));
     const parsed = parseBackup(text);
-    expect(parsed).toEqual({ ok: true, data, statements: EMPTY_STATEMENTS_DATA, exportedAt: "2026-10-09T10:00:00.000Z" });
+    expect(parsed).toEqual({ ok: true, data, statements: EMPTY_STATEMENTS_DATA, hasBudget: true, exportedAt: "2026-10-09T10:00:00.000Z" });
   });
   it("rejects non-JSON and truncated files", () => {
     const text = serializeBackup(data, EMPTY_STATEMENTS_DATA, new Date());
@@ -62,7 +62,7 @@ describe("backup", () => {
   it("accepts a v2 backup and fills empty expenses", () => {
     const { expenses: _e, budget: _g, ...v2data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 2, exportedAt: "2026-01-01T00:00:00.000Z", data: v2data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("rejects an invalid v3 expenses block", () => {
     const wrap = (e: unknown) => JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "x", data: { ...data, expenses: e } });
@@ -92,7 +92,7 @@ describe("backup", () => {
   it("accepts a v1 backup and fills the default bascule", () => {
     const { bascule: _b, expenses: _e, budget: _g, ...v1data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 1, exportedAt: "2026-01-01T00:00:00.000Z", data: v1data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("rejects projections and activities pointing to unknown sources", () => {
     const projection = { ...data, bascule: { ...defaultBascule(), projections: [{ sourceId: "ghost", lagMonths: 0 as const, segments: [] }] } };
@@ -116,7 +116,7 @@ describe("backup", () => {
   it("accepts a v3 backup with statements null", () => {
     const { budget: _g, ...v3data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "2026-01-01T00:00:00.000Z", data: v3data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("round-trips populated statements data", () => {
     const populated = {
@@ -159,7 +159,7 @@ describe("backup", () => {
     const statements = { accounts: [account()], statements: [statement()], transactions: [legacyTx], balances: [balance()], mappings: [] };
     const text = JSON.stringify({ app: "finance-raven", version: 4, exportedAt: "2026-01-01T00:00:00.000Z", data: { ...v4data, statements } });
     const parsed = parseBackup(text);
-    expect(parsed).toMatchObject({ ok: true, data });
+    expect(parsed).toMatchObject({ ok: true, data, hasBudget: false });
     expect(parsed.ok && parsed.statements?.transactions[0]).toMatchObject({ categoryRuleId: null, expenseRef: null });
   });
   it("accepts a v5 backup with caisses and gives it the default budget", () => {

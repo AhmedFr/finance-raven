@@ -11,6 +11,7 @@ import { describeImportError } from "../../instance/authErrors";
 interface Pending {
   data: AppData;
   statements: StatementsData | null;
+  keepBudget: boolean;
   text: string;
 }
 
@@ -27,7 +28,7 @@ export function useImportBackup(onImported?: () => void) {
     const result = parseBackup(text);
     if (inputRef.current) inputRef.current.value = "";
     setError(result.ok ? null : result.error);
-    setPending(result.ok ? { data: result.data, statements: result.statements, text } : null);
+    setPending(result.ok ? { data: result.data, statements: result.statements, keepBudget: !result.hasBudget && result.statements === null, text } : null);
   };
 
   const confirm = async () => {
@@ -46,7 +47,7 @@ export function useImportBackup(onImported?: () => void) {
         setError(describeImportError(e));
         return;
       }
-      importData(pending.data);
+      importData(pending.keepBudget ? { ...pending.data, budget: useAppStore.getState().budget } : pending.data);
     }
     if (instance || pending.statements) {
       try {

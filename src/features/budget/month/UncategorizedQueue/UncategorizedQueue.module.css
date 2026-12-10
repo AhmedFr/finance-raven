@@ -14,4 +14,5 @@
   min-height: 44px; padding: 0 12px; border-radius: var(--radius-btn); border: 1px solid var(--line); background: var(--surface-2);
   color: var(--ink); font: 400 16px var(--font-body); width: 100%; min-width: 0;
 }
+.queue:focus, .done:focus { outline: none; }
 .done { font-size: 14px; color: var(--ink-2); }

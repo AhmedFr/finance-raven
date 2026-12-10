@@ -17,3 +17,12 @@ describe("importedState", () => {
     expect(state.lastExportAt).toBe("2026-12-01T10:00:00.000Z");
   });
 });
+
+describe("importedState keepBudget", () => {
+  it("keeps the base budget when asked", () => {
+    const base = { ...initialState("2026-12-10"), budget: { ...initialState("2026-12-10").budget, totalTarget: 500 } };
+    const data = buildDemoData("2026-12-10");
+    expect(importedState(data, base, true).budget).toBe(base.budget);
+    expect(importedState(data, base).budget).toBe(data.budget);
+  });
+});
