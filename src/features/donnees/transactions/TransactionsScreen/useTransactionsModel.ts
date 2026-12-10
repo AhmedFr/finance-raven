@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { suggestReconciliations } from "../../../../domain/reconciliation";
+import { requestProposal } from "../../../caisses/proposal";
 import { useAppStore } from "../../../../store/appStore";
 import { applySuggestion, useRates, useStatementsData } from "../../data";
 import { filterTransactions, NO_FILTERS, type TransactionFilters } from "../filters";
@@ -39,6 +40,11 @@ export function useTransactionsModel() {
     try {
       await applySuggestion(suggestion);
       setNotice("Rapprochement enregistré");
+      requestProposal(
+        suggestion.kind === "receipt"
+          ? { kind: "receipt", entryId: suggestion.entryId, transactionId: suggestion.transactionId }
+          : { kind: "tax_payment", transactionId: suggestion.transactionId, ref: suggestion.ref },
+      );
     } catch {
       setNotice("Le rapprochement a échoué, réessaie.");
     } finally {

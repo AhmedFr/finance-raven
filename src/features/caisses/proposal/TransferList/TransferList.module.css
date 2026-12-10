@@ -1,0 +1,6 @@
+.section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.title { font-size: 16px; font-weight: 500; }
+.empty { color: var(--ink-2); font-size: 14px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.route { min-width: 0; overflow-wrap: anywhere; }
