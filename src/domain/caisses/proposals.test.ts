@@ -7,7 +7,7 @@ import { alloc, env } from "./testing";
 
 const tx = (over: Partial<Transaction>): Transaction => ({
   id: "t", accountId: "A", statementId: null, date: "2026-11-10", amount: 100, currency: "EUR", rawLabel: "x",
-  counterparty: null, fingerprint: "f", categoryId: null, transferPairId: null, entryId: null, taxPaymentRef: null, ...over,
+  counterparty: null, fingerprint: "f", categoryId: null, categoryRuleId: null, transferPairId: null, entryId: null, taxPaymentRef: null, expenseRef: null, ...over,
 });
 const setup = (over: Partial<CaissesData> = {}): CaissesData => ({
   ...defaultCaisses(), setupAt: "2026-11-01", trackFrom: "2026-11-01", envelopes: [env("r", 0, { kind: "reserve_fiscale" })], ...over,

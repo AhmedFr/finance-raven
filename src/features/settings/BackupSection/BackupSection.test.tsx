@@ -50,14 +50,14 @@ describe("BackupSection export", () => {
 });
 
 describe("BackupSection statements", () => {
-  it("writes version 5 with the statements read from the repository", async () => {
+  it("writes the current version with the statements read from the repository", async () => {
     exportAll.mockResolvedValue({ ...EMPTY_STATEMENTS_DATA, accounts: [account()] });
     saveFileMock.mockResolvedValue(true);
     render(<BackupSection />);
     await userEvent.click(screen.getByRole("button", { name: "Exporter (JSON)" }));
     await waitFor(() => expect(saveFileMock).toHaveBeenCalled());
     const json = JSON.parse(saveFileMock.mock.calls[0][1]);
-    expect(json.version).toBe(5);
+    expect(json.version).toBe(6);
     expect(json.data.statements.accounts).toEqual([account()]);
   });
 
