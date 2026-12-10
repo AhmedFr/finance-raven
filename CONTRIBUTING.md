@@ -27,7 +27,7 @@ Les constantes de Bascule vivent dans `src/domain/statuses/statuses.constants.ts
 
 Les lecteurs de relevés vivent dans `src/domain/statements/readers/` (un fichier par banque, le décodage et le CSV dans `src/domain/statements/text/`). Chaque lecteur déclare sa source publique, la date de vérification et `verified: false` dans `src/domain/statements/readers/readers.constants.ts` : l'app affiche « Format à confirmer » tant que personne n'a comparé le lecteur à un vrai fichier. Quand tu vérifies un format, passe `verified` à `true` avec la source dans la même entrée, sans publier le fichier.
 
-Les fixtures de `fixtures/releves/` sont **inventées** : mêmes colonnes que les vrais formats, mais aucun fichier réel, aucun nom de personne, aucun IBAN, aucun solde réel. N'ajoute jamais un relevé réel, même anonymisé à la main : fabrique un fichier équivalent. `fixtures/releves/base-backup.json` est la sauvegarde version 4 de départ des tests de bout en bout.
+Les fixtures de `fixtures/releves/` sont **inventées** : mêmes colonnes que les vrais formats, mais aucun fichier réel, aucun nom de personne, aucun IBAN, aucun solde réel. N'ajoute jamais un relevé réel, même anonymisé à la main : fabrique un fichier équivalent. `fixtures/releves/base-backup.json` est la sauvegarde version 4 de départ des tests de bout en bout. `fixtures/budget/` suit la même règle (relevé Revolut de décembre 2026 inventé). Les tests du budget fixent l'horloge avec `page.clock.setFixedTime` avant la première navigation, et `E2E_PORT`, `LOCAL_PORT` et `LOCAL_URL` changent les ports de Playwright.
 
 ## Installer le projet
 

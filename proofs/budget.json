@@ -1,0 +1,214 @@
+{
+  "name": "budget",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/decouvrir"
+    },
+    {
+      "expectVisible": "role=button[name=\"J'ai une sauvegarde\"]"
+    },
+    {
+      "upload": [
+        "input[type=file]",
+        "fixtures/releves/base-backup.json"
+      ]
+    },
+    {
+      "expectVisible": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "click": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "goto": "/donnees/import"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/revolut-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Revolut"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "shot": "import-revolut"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/lcl-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "LCL"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "shot": "import-lcl"
+    },
+    {
+      "goto": "/budget?mois=2026-11"
+    },
+    {
+      "expectVisible": "[data-testid=\"budget-total\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"auto-share\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"uncategorized-queue\"]"
+    },
+    {
+      "aria": "budget-novembre"
+    },
+    {
+      "shot": "budget-novembre"
+    },
+    {
+      "click": "role=checkbox[name=\"Toujours classer ainsi\"]"
+    },
+    {
+      "expectVisible": "role=textbox[name=\"Le libellé contient\"]"
+    },
+    {
+      "click": "[data-testid=\"uncategorized-queue\"] >> role=group[name=\"Choisir une catégorie\"] >> role=button[name=\"Courses\"]"
+    },
+    {
+      "expectText": "Règle créée"
+    },
+    {
+      "aria": "budget-regle-creee"
+    },
+    {
+      "shot": "budget-regle-creee"
+    },
+    {
+      "goto": "/budget/categories"
+    },
+    {
+      "expectVisible": "[data-testid=\"category-row\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"rule-row\"]"
+    },
+    {
+      "aria": "categories"
+    },
+    {
+      "shot": "categories"
+    },
+    {
+      "goto": "/budget/dettes"
+    },
+    {
+      "expectText": "Aucune dette enregistrée."
+    },
+    {
+      "click": "role=button[name=\"Ajouter une dette\"]"
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Créancier\"]",
+        "Banque Exemple"
+      ]
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Montant (€)\"]",
+        "3000"
+      ]
+    },
+    {
+      "fill": [
+        "role=dialog >> input[type=date]",
+        "2026-01-01"
+      ]
+    },
+    {
+      "click": "role=dialog >> role=button[name=\"Enregistrer\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"debt-card\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"debt-remaining\"]"
+    },
+    {
+      "aria": "dettes"
+    },
+    {
+      "shot": "dettes"
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "expectText": "Voir le budget"
+    },
+    {
+      "aria": "accueil-budget"
+    },
+    {
+      "shot": "accueil-budget"
+    },
+    {
+      "goto": "/reglages"
+    },
+    {
+      "expectVisible": "role=link[name=\"Catégories et règles\"]"
+    },
+    {
+      "aria": "reglages-budget"
+    },
+    {
+      "shot": "reglages-budget"
+    }
+  ]
+}
