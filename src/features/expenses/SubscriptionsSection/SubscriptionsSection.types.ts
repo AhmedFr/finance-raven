@@ -4,4 +4,5 @@ export interface SubscriptionsSectionProps {
   subscriptions: Subscription[];
   today: string;
   fx: FxToEur;
+  paidIds?: ReadonlySet<string>;
 }

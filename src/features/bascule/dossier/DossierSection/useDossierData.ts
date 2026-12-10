@@ -4,6 +4,7 @@ import { buildSituation } from "../../../../domain/dossier/situation";
 import type { DossierCsvInput } from "../../../../domain/dossier/dossier.types";
 import { yearOf } from "../../../../domain/dates/dates";
 import { proExpensesLines } from "../../../../domain/expenses/proExpensesLines";
+import { useAppStore } from "../../../../store/appStore";
 import { buildSimulationInput } from "../../simulator/simulationInput";
 import { useStatusEngine } from "../../simulator/useStatusEngine";
 import { useBasculeModel } from "../../useBasculeModel";
@@ -11,6 +12,7 @@ import { useBasculeModel } from "../../useBasculeModel";
 export function useDossierData() {
   const model = useBasculeModel();
   const engine = useStatusEngine();
+  const categories = useAppStore((s) => s.budget.categories);
   const currentYear = yearOf(model.today);
   const [pickedYear, setYear] = useState<number | null>(null);
   const year = pickedYear !== null && model.years.includes(pickedYear) ? pickedYear : model.years.includes(currentYear) ? currentYear : model.years[0];
@@ -36,7 +38,7 @@ export function useDossierData() {
 
   const csvInput: DossierCsvInput = {
     today: model.today, profile: model.profile, activities: model.bascule.activities, entries: model.entries, caRows, charges: model.bascule.charges,
-    expenses: model.expenses, years: model.years,
+    expenses: model.expenses, categories, years: model.years,
     questions: model.bascule.questions, goals: model.bascule.goals, simulation,
   };
   return { model, year, setYear, currentYear, caRows, situation, simulation, proExpenses, csvInput };

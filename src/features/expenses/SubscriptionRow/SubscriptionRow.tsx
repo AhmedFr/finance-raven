@@ -2,14 +2,16 @@ import { Pencil, RefreshCw, Trash2, XCircle } from "lucide-react";
 import type { SubscriptionRowProps } from "./SubscriptionRow.types";
 import { Button } from "../../../components/Button";
 import { Pill } from "../../../components/Pill";
-import { categoryLabel } from "../../../domain/expenses";
+import { categoryLabel } from "../../../domain/budget";
 import { formatDay } from "../../../domain/format/format";
+import { useAppStore } from "../../../store/appStore";
 import { EXPENSES_FR } from "../../../i18n/expenses";
 import { summarizeSubscription } from "./subscriptionSummary";
 import styles from "./SubscriptionRow.module.css";
 
 export function SubscriptionRow(props: SubscriptionRowProps) {
-  const { subscription: sub, today, confirmingDelete, onEdit, onChangePrice, onCancelSubscription, onDelete, onCancelDelete } = props;
+  const { subscription: sub, today, paid = false, confirmingDelete, onEdit, onChangePrice, onCancelSubscription, onDelete, onCancelDelete } = props;
+  const categories = useAppStore((s) => s.budget.categories);
   const { label } = sub;
   const summary = summarizeSubscription(sub, today);
   return (
@@ -24,9 +26,10 @@ export function SubscriptionRow(props: SubscriptionRowProps) {
         <p className={styles.price}>{summary.priceText}</p>
         <div className={styles.badges}>
           <Pill tone={sub.scope === "pro" ? "good" : "neutral"}>{EXPENSES_FR.scopes[sub.scope]}</Pill>
+          {paid && <span data-testid="subscription-paid"><Pill tone="good">{EXPENSES_FR.paidThisMonth}</Pill></span>}
           {summary.ended && sub.endDate && <Pill tone="warn">Terminé le {formatDay(sub.endDate)}</Pill>}
         </div>
-        <p className={styles.meta}>{[categoryLabel(sub.categoryId), summary.planLabel].filter(Boolean).join(" · ")}</p>
+        <p className={styles.meta}>{[categoryLabel(categories, sub.categoryId), summary.planLabel].filter(Boolean).join(" · ")}</p>
       </div>
       {summary.nextText && <p className={styles.next}>{summary.nextText}</p>}
       <div className={styles.actions}>

@@ -1,0 +1,5 @@
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line-soft); min-width: 0; }
+.amount { margin-left: auto; white-space: nowrap; }
+.remove { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.empty { color: var(--ink-2); font-size: 14px; margin: 0; }

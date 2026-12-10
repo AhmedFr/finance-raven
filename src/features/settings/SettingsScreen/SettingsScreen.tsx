@@ -3,6 +3,7 @@ import { useInstanceStatus } from "../../../instance";
 import { CaissesSection } from "../../caisses/CaissesSection";
 import { AboutSection } from "../AboutSection";
 import { BackupSection } from "../BackupSection";
+import { BudgetSection } from "../BudgetSection";
 import { DangerSection } from "../DangerSection";
 import { DataSection } from "../DataSection";
 import { InstanceSection } from "../InstanceSection";
@@ -20,6 +21,7 @@ export function SettingsScreen() {
       <InstanceSection />
       <DataSection />
       <CaissesSection />
+      <BudgetSection />
       <ProfileSection />
       <SourcesSection />
       <RatesSection />

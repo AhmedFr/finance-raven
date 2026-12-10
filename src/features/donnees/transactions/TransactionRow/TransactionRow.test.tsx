@@ -16,6 +16,10 @@ describe("TransactionRow", () => {
     await userEvent.click(row);
     expect(onOpen).toHaveBeenCalledOnce();
   });
+  it("shows the category badge when categorised", () => {
+    render(<TransactionRow transaction={{ ...TRANSACTION_FIXTURE, categoryId: "courses" }} accountLabel="Wise EUR" onOpen={vi.fn()} />);
+    expect(screen.getByTestId("category-badge")).toHaveTextContent("Courses");
+  });
   it("falls back to the raw label and shows badges", () => {
     render(
       <TransactionRow

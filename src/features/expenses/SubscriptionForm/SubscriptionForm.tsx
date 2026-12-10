@@ -3,10 +3,10 @@ import type { ExpenseScope } from "../../../domain/expenses/expenses.types";
 import type { SubscriptionFormProps } from "./SubscriptionForm.types";
 import { Button } from "../../../components/Button";
 import { Field } from "../../../components/Field";
-import { EXPENSE_CATEGORIES } from "../../../domain/expenses";
 import { EXPENSES_FR, SCOPES } from "../../../i18n/expenses";
 import { PriceFields } from "../PriceFields";
 import { PriceHistory } from "../PriceHistory";
+import { useCategoryOptions } from "../useCategoryOptions";
 import { useSubscriptionForm } from "./useSubscriptionForm";
 import styles from "./SubscriptionForm.module.css";
 
@@ -16,6 +16,7 @@ export function SubscriptionForm(props: SubscriptionFormProps) {
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
   const { draft } = f;
+  const categories = useCategoryOptions(draft.categoryId);
   return (
     <form className={styles.form} onSubmit={f.submit} noValidate>
       <Field label="Nom de l'abonnement" htmlFor={id("label")} className={styles.wide}>
@@ -28,7 +29,7 @@ export function SubscriptionForm(props: SubscriptionFormProps) {
       </Field>
       <Field label="Catégorie" htmlFor={id("category")}>
         <select id={id("category")} value={draft.categoryId} onChange={(e) => f.set("categoryId", e.target.value)}>
-          {EXPENSE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
       </Field>
       {initial ? (

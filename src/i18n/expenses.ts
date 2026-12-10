@@ -2,6 +2,9 @@ import type { ExpenseScope, PricePeriod, ScopeFilter } from "../domain/expenses/
 
 export const EXPENSES_FR = {
   tab: "Dépenses",
+  paidThisMonth: "Payé ce mois-ci",
+  linked: "Rapproché",
+  manageCategories: "Gérer les catégories",
   scopes: { pro: "Pro", perso: "Perso" } satisfies Record<ExpenseScope, string>,
   filters: { tout: "Tout", pro: "Pro", perso: "Perso" } satisfies Record<ScopeFilter, string>,
   periods: { mensuel: "Par mois", annuel: "Par an" } satisfies Record<PricePeriod, string>,

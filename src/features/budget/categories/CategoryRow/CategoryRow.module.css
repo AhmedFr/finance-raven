@@ -1,0 +1,5 @@
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 8px 14px; border-radius: var(--radius); background: var(--surface-2); min-width: 0; list-style: none; }
+.text { display: flex; flex-direction: column; min-width: 0; }
+.label { overflow-wrap: anywhere; }
+.target { font-size: 13px; color: var(--ink-2); }
+.edit { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink); cursor: pointer; }

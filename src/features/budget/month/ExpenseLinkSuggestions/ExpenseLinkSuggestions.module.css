@@ -1,0 +1,2 @@
+.section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.title { font-size: 18px; font-weight: 500; }

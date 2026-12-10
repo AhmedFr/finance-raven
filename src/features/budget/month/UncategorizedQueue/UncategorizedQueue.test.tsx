@@ -1,0 +1,73 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { makeTransaction } from "../../../../domain/statements/statements.fixtures";
+import { CATEGORIES } from "../budgetMonth.fixtures";
+import { UncategorizedQueue } from "./UncategorizedQueue";
+import type { UncategorizedQueueProps } from "./UncategorizedQueue.types";
+
+const item = { transaction: makeTransaction({ id: "t1", rawLabel: "BOULANGERIE PAUL", counterparty: "Boulangerie Paul", amount: -4.8, date: "2026-12-03" }), eur: -4.8 };
+
+function setup(patch: Partial<UncategorizedQueueProps> = {}) {
+  const props: UncategorizedQueueProps = {
+    count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, ruleOn: false, match: "BOULANGERIE PAUL", busy: false,
+    onPick: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(), ...patch,
+  };
+  render(<UncategorizedQueue {...props} />);
+  return props;
+}
+
+describe("UncategorizedQueue", () => {
+  it("shows the count and the current item", () => {
+    setup();
+    expect(screen.getByRole("region", { name: "À classer" })).toBeInTheDocument();
+    expect(screen.getByTestId("uncategorized-count")).toHaveTextContent("2 transactions à classer");
+    const current = screen.getByTestId("uncategorized-item");
+    expect(current).toHaveTextContent("Boulangerie Paul");
+    expect(current).toHaveTextContent("3 déc. 2026");
+    expect(current).toHaveTextContent("Revolut");
+    expect(current).toHaveTextContent("4,80");
+  });
+
+  it("picks a category with a chip and skips", async () => {
+    const p = setup();
+    await userEvent.click(screen.getByRole("button", { name: "Restaurants" }));
+    expect(p.onPick).toHaveBeenCalledWith("restaurants");
+    await userEvent.click(screen.getByRole("button", { name: "Passer" }));
+    expect(p.onSkip).toHaveBeenCalledOnce();
+  });
+
+  it("picks the chip matching keys 1 to 9 while focus is inside the queue", async () => {
+    const p = setup();
+    screen.getByRole("button", { name: "Passer" }).focus();
+    await userEvent.keyboard("2");
+    expect(p.onPick).toHaveBeenCalledWith("restaurants");
+    await userEvent.keyboard("9");
+    expect(p.onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hijack digits typed in the rule field", async () => {
+    const p = setup({ ruleOn: true });
+    await userEvent.type(screen.getByRole("textbox", { name: "Le libellé contient" }), "1");
+    expect(p.onPick).not.toHaveBeenCalled();
+    expect(p.onMatchChange).toHaveBeenCalled();
+  });
+
+  it("reveals the rule field only when the checkbox is on", async () => {
+    const p = setup();
+    expect(screen.queryByRole("textbox", { name: "Le libellé contient" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Toujours classer ainsi" }));
+    expect(p.onRuleToggle).toHaveBeenCalledWith(true);
+  });
+
+  it("blocks picking while the rule text is empty", () => {
+    setup({ ruleOn: true, match: "  " });
+    expect(screen.getByRole("button", { name: "Courses" })).toBeDisabled();
+  });
+
+  it("says when everything is classified", () => {
+    setup({ count: 0, item: null });
+    expect(screen.getByText("Tout est classé pour ce mois.")).toBeInTheDocument();
+    expect(screen.queryByTestId("uncategorized-queue")).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,5 @@
+.body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius-btn); background: var(--ink); color: var(--surface); text-decoration: none; font: 500 15px var(--font-body);
+}

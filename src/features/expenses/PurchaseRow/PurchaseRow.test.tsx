@@ -25,6 +25,12 @@ describe("PurchaseRow", () => {
     expect(row.textContent).toMatch(/100\s€/);
     expect(row.textContent).toContain("Perso");
   });
+  it("shows the linked pill only when linked", () => {
+    const { rerender } = render(<PurchaseRow purchase={purchase} fx={fx} onOpen={vi.fn()} />);
+    expect(screen.queryByTestId("purchase-linked")).toBeNull();
+    rerender(<PurchaseRow purchase={purchase} fx={fx} linked onOpen={vi.fn()} />);
+    expect(screen.getByTestId("purchase-linked")).toHaveTextContent("Rapproché");
+  });
   it("opens on click", async () => {
     const onOpen = vi.fn();
     render(<PurchaseRow purchase={purchase} fx={fx} onOpen={onOpen} />);
