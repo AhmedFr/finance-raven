@@ -11,6 +11,8 @@ The home screen at `/`: how much to keep aside on the bank account for URSSAF, i
 - `accueil-year`: year switch in the header.
 - `accueil-install`: "Installer finance-raven" hint with "Plus tard".
 
+- `accueil-budget`: card "Budget" (after the KPI row): the month spent against the target, "<n> transactions à classer", link "Voir le budget" (`/budget`, see `budget-mois.md`).
+
 ## How to get to it (user POV)
 
 - Dock link "Accueil", or `/`.

@@ -17,6 +17,7 @@
 - **À garder sur ton compte** : l'URSSAF, l'impôt sur le revenu et la CFE déjà dus sur l'argent encaissé.
 - **Encaissements** : reçus ou prévus, en EUR, USD, GBP ou CHF, convertis au taux du jour de réception (avant frais), comme il faut les déclarer.
 - **Dépenses** : achats et abonnements pro ou perso, avec les changements de tarif datés et les résiliations. Les dépenses pro alimentent les charges du simulateur Bascule et le dossier comptable.
+- **Budget** : tes catégories (avec un objectif mensuel), des règles « le libellé contient » qui classent tes transactions toutes seules, le budget perso du mois (dépensé, objectif, moyennes sur 3 et 12 mois), une file « à classer » en un geste, les dettes et leurs remboursements, et le rapprochement entre tes dépenses (achats, abonnements) et tes transactions. Accessible depuis l'accueil et Réglages.
 - **Calendrier URSSAF** : déclaration mensuelle ou trimestrielle, 1re déclaration après la création, échéances et cases « payé ».
 - **Impôt sur le revenu** : barème progressif ou versement libératoire, avec l'option la moins chère mise en avant.
 - **Seuils** : plafond micro (proratisé l'année de création) et franchise de TVA.

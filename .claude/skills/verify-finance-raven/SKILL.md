@@ -19,7 +19,7 @@ pnpm build && pnpm preview --port 4180 --strictPort
 
 Pick a free port yourself (`lsof -nP -iTCP:4180 -sTCP:LISTEN` must print nothing). Do not use 4173 for a manual run: `playwright.config.ts` (`E2E_PORT` changes it) starts its own server there with `reuseExistingServer` enabled locally, so a server of yours left on 4173 would be reused silently by `pnpm e2e` and could serve a stale build.
 
-The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 3 and a persisted version 1 or 2 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
+The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 4 and a persisted version 1 or 2 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
 
 Run it in the background and keep its process id: `pnpm preview ... & echo $! > .proof/preview.pid` (create `.proof/` first, it is git-ignored).
 
@@ -41,8 +41,9 @@ Worth driving when the port is owned by the process you started (compare with `.
 
 Two harnesses, both stable-handle based (ARIA role and name, `data-testid`, route paths, never coordinates):
 
-- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`, `releves.json` (backup v4 landing import, four statements, reconciliation; needs the fixtures in `fixtures/releves/`), `caisses.json` (envelopes, split rule, proposal sheet after the receipt and the URSSAF payment; same seed as `releves.json`), plus `instance.json` (instance mode, see below). The bascule and depenses scenarios each start at `/bienvenue`, click "Essayer avec des données de démo", then drives its section.
+- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`, `releves.json` (backup v4 landing import, four statements, reconciliation; needs the fixtures in `fixtures/releves/`), `caisses.json` (envelopes, split rule, proposal sheet after the receipt and the URSSAF payment; same seed as `releves.json`), `budget.json` (two November statements, queue and rule, categories, a debt, Accueil and Réglages cards; needs `fixtures/releves/`), plus `instance.json` (instance mode, see below). The bascule and depenses scenarios each start at `/bienvenue`, click "Essayer avec des données de démo", then drives its section.
 - Playwright for anything the proof CLI cannot do: `pnpm exec playwright test e2e/bascule.spec.ts --project=mobile` (it starts or reuses the server on 4173), dark mode, seeding a persisted state, downloads.
+- Budget specs: `pnpm exec playwright test e2e/budget.spec.ts --project=mobile` (clock fixed to 2026-12-15), `BUDGET_SHOTS_DIR=<dir> pnpm exec playwright test e2e/budget.captures.spec.ts --project=mobile` for the 360 px light and dark captures, and `e2e-instance/budget.spec.ts` on an instance. Budget figures depend on today, so always fix the clock.
 - Instance specs: `INSTANCE_URL=http://localhost:<port> pnpm e2e:instance` (`playwright.instance.config.ts`, specs in `e2e-instance/`), see "Instance mode".
 
 Dark mode: the design follows `prefers-color-scheme`. The proof CLI cannot emulate it, so dark captures go through Playwright `page.emulateMedia({ colorScheme: "dark" })` (see `e2e/screenshots.spec.ts`, which writes to `SHOTS_DIR`, default `docs/screenshots`, when `SCREENSHOTS=1`).
@@ -82,7 +83,7 @@ Drive (fresh volume, from the repo root):
 INSTANCE_URL=http://localhost:8090 pnpm e2e:instance
 ```
 
-`proofs/instance.json` sets up the owner (`owner@example.test` / `correct-horse-battery`), so rerun it only on a fresh volume (`down -v` first). `pnpm e2e:instance` sets up or logs in (`INSTANCE_EMAIL`, `INSTANCE_PASSWORD`, `INSTANCE_SETUP_TOKEN` override the defaults) and its specs replace the instance data. It also builds and serves the local app on 4175 (`LOCAL_URL`) for the parity comparison.
+`proofs/instance.json` sets up the owner (`owner@example.test` / `correct-horse-battery`), so rerun it only on a fresh volume (`down -v` first). `pnpm e2e:instance` sets up or logs in (`INSTANCE_EMAIL`, `INSTANCE_PASSWORD`, `INSTANCE_SETUP_TOKEN` override the defaults) and its specs replace the instance data. It also builds and serves the local app on 4175 for the parity comparison; `LOCAL_PORT` changes that port and `LOCAL_URL` the whole URL.
 
 Cleanup, only for the project you started, volumes included:
 

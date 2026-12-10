@@ -77,3 +77,13 @@ for (const width of [360, 390]) {
     });
   }
 }
+
+for (const route of ["/budget", "/budget/categories", "/budget/dettes"]) {
+  test(`${route} has no horizontal overflow at 360px`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(route);
+    await expect(page.getByRole("navigation", { name: "Sections Budget" })).toBeVisible();
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(360);
+  });
+}
