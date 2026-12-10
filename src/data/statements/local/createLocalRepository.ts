@@ -2,6 +2,7 @@ import type {
   Account, BalanceSnapshot, ColumnMapping, ImportBatch, ImportOutcome, Statement, StatementsData, Transaction, TransactionPatch,
 } from "../../../domain/statements/statements.types";
 import type { StatementsRepository } from "../statementsRepository.types";
+import { normalizeTransaction } from "./normalizeTransaction";
 import { request, transactionDone } from "./idb";
 import { ALL_STORES, INDEXES, STORES } from "./local.constants";
 import { openDatabase } from "./openDatabase";
@@ -24,7 +25,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
     kind: "local",
     listAccounts: () => all<Account>(STORES.accounts),
     listStatements: () => all<Statement>(STORES.statements),
-    listTransactions: () => all<Transaction>(STORES.transactions),
+    listTransactions: async () => (await all<Transaction>(STORES.transactions)).map(normalizeTransaction),
     listBalances: () => all<BalanceSnapshot>(STORES.balances),
     listMappings: () => all<ColumnMapping>(STORES.mappings),
     listRates: async () => [],
@@ -67,7 +68,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
       const store = tx.objectStore(STORES.transactions);
       for (const { id, patch } of patches) {
         const current = (await request(store.get(id))) as Transaction | undefined;
-        if (current) store.put({ ...current, ...patch });
+        if (current) store.put(normalizeTransaction({ ...current, ...patch }));
       }
       await done;
     },
@@ -86,7 +87,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
         all<Account>(STORES.accounts), all<Statement>(STORES.statements), all<Transaction>(STORES.transactions),
         all<BalanceSnapshot>(STORES.balances), all<ColumnMapping>(STORES.mappings),
       ]);
-      return { accounts, statements, transactions, balances, mappings };
+      return { accounts, statements, transactions: transactions.map(normalizeTransaction), balances, mappings };
     },
     async replaceAll(data) {
       await replaceAllData(await db(), data);
