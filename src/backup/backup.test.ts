@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EMPTY_STATEMENTS_DATA } from "../data/statements/emptyStatementsData";
 import { account, balance, statement, transaction } from "../data/statements/testing/statementsFixtures";
 import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/testing/fixtures";
+import { defaultPatrimoine } from "../domain/assets";
+import type { PatrimoineData } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { CaissesData } from "../domain/caisses";
 import { defaultBascule, defaultBudgetData, defaultExpenses } from "../store/defaults";
@@ -17,6 +20,7 @@ const data: AppData = {
   bascule: defaultBascule(),
   expenses: defaultExpenses(),
   caisses: defaultCaisses(),
+  patrimoine: defaultPatrimoine(),
   budget: defaultBudgetData(),
 };
 
@@ -46,10 +50,11 @@ describe("backup", () => {
     const broken = { ...data, entries: [makeEntry({ sourceId: "ghost" })] };
     expect(parseBackup(serializeBackup(broken, EMPTY_STATEMENTS_DATA, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphan });
   });
-  it("writes the current version including bascule, expenses, caisses and budget", () => {
+  it("writes the current version including bascule, expenses, caisses, budget and patrimoine", () => {
     const json = JSON.parse(serializeBackup({ ...data, expenses }, EMPTY_STATEMENTS_DATA, new Date()));
     expect(json.version).toBe(BACKUP_VERSION);
-    expect(json.version).toBe(6);
+    expect(json.version).toBe(7);
+    expect(json.data.patrimoine).toEqual(defaultPatrimoine());
     expect(json.data.caisses).toEqual(defaultCaisses());
     expect(json.data.budget).toEqual(data.budget);
     expect(json.data.bascule).toEqual(data.bascule);
@@ -238,5 +243,76 @@ describe("backup caisses", () => {
   it("rejects a percent out of range", () => {
     const broken = { ...caisses, rule: { steps: [{ kind: "percent_of_gross" as const, envelopeId: "e1", percent: 120 }] } };
     expect(parseBackup(encode(broken)).ok).toBe(false);
+  });
+});
+
+const patrimoine: PatrimoineData = {
+  assets: [
+    { id: "a1", label: "Appartement", kind: "immobilier", valueHistory: [{ id: "v1", date: "2026-01-01", amount: 185000 }] },
+    { id: "a2", label: "Assurance vie", kind: "placement", valueHistory: [{ id: "v2", date: "2026-06-01", amount: 12000 }, { id: "v3", date: "2026-12-01", amount: 13500.5 }] },
+  ],
+};
+
+const encodePatrimoine = (p: unknown) => serializeBackup({ ...data, patrimoine: p as PatrimoineData }, EMPTY_STATEMENTS_DATA, new Date());
+
+describe("backup patrimoine", () => {
+  it("round-trips a current backup with assets", () => {
+    expect(parseBackup(encodePatrimoine(patrimoine))).toMatchObject({ ok: true, data: { ...data, patrimoine } });
+  });
+  it.each([1, 2, 3, 4, 5, 6])("gives default patrimoine to a v%i backup", (version) => {
+    const { patrimoine: _p, ...v5data } = data;
+    const keep: Record<number, string[]> = {
+      1: ["profile", "sources", "entries", "paid"], 2: ["profile", "sources", "entries", "paid", "bascule"],
+      3: ["profile", "sources", "entries", "paid", "bascule", "expenses"],
+      4: ["profile", "sources", "entries", "paid", "bascule", "expenses", "statements"],
+      5: ["profile", "sources", "entries", "paid", "bascule", "expenses", "caisses", "statements"],
+      6: ["profile", "sources", "entries", "paid", "bascule", "expenses", "caisses", "budget", "statements"],
+    };
+    const full: Record<string, unknown> = { ...v5data, statements: EMPTY_STATEMENTS_DATA };
+    const picked = Object.fromEntries(keep[version].map((k) => [k, full[k]]));
+    const text = JSON.stringify({ app: "finance-raven", version, exportedAt: "2026-01-01T00:00:00.000Z", data: picked });
+    expect(parseBackup(text)).toMatchObject({ ok: true, data: { patrimoine: defaultPatrimoine() } });
+  });
+  it("writes patrimoine and budget in a version 7 backup", () => {
+    const json = JSON.parse(encodePatrimoine(patrimoine));
+    expect(json.version).toBe(7);
+    expect(json.data.patrimoine).toEqual(patrimoine);
+    expect(json.data.budget).toEqual(data.budget);
+  });
+  it("rejects an asset without a label, an empty history, a negative amount or a bad date", () => {
+    const asset = patrimoine.assets[0];
+    const broken = [
+      { ...asset, label: "" },
+      { ...asset, valueHistory: [] },
+      { ...asset, valueHistory: [{ id: "v1", date: "2026-01-01", amount: -1 }] },
+      { ...asset, valueHistory: [{ id: "v1", date: "01/01/2026", amount: 1 }] },
+      { ...asset, kind: "or" },
+      { ...asset, id: "" },
+    ];
+    for (const a of broken) expect(parseBackup(encodePatrimoine({ assets: [a] })).ok).toBe(false);
+  });
+  it("rejects calendar invalid value dates", () => {
+    const asset = patrimoine.assets[0];
+    for (const date of ["2026-02-31", "2026-13-45"]) {
+      const a = { ...asset, valueHistory: [{ id: "v1", date, amount: 1 }] };
+      expect(parseBackup(encodePatrimoine({ assets: [a] })).ok).toBe(false);
+    }
+  });
+  it("sorts a history and keeps the last value of a date", () => {
+    const asset = {
+      ...patrimoine.assets[0],
+      valueHistory: [
+        { id: "v1", date: "2026-06-01", amount: 3 }, { id: "v2", date: "2026-01-01", amount: 1 }, { id: "v3", date: "2026-06-01", amount: 4 },
+      ],
+    };
+    const result = parseBackup(encodePatrimoine({ assets: [asset] }));
+    expect(result.ok && result.data.patrimoine.assets[0].valueHistory).toEqual([
+      { id: "v2", date: "2026-01-01", amount: 1 }, { id: "v3", date: "2026-06-01", amount: 4 },
+    ]);
+  });
+  it("accepts the shipped fixture with assets", () => {
+    const text = readFileSync("fixtures/patrimoine/backup-with-assets.json", "utf8");
+    const result = parseBackup(text);
+    expect(result.ok && result.data.patrimoine.assets.map((a) => a.label)).toEqual(["Maison de campagne", "PEA"]);
   });
 });

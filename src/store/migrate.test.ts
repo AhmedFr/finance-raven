@@ -4,17 +4,19 @@ import { useAppStore } from "./appStore";
 import { defaultBascule, defaultBudgetData, defaultExpenses } from "./defaults";
 import { caissesSchema } from "../backup/backup.schema";
 import { defaultCaisses } from "../domain/caisses";
-import { fillBudget, fillCaisses, fillExpenses, migrateState } from "./migrate";
+import { defaultPatrimoine } from "../domain/assets";
+import { fillBudget, fillCaisses, fillPatrimoine, fillExpenses, migrateState } from "./migrate";
 import { PERSISTED_V1 } from "./persistedV1.fixture";
 
 describe("migrateState", () => {
   it("keeps every v1 field identical and adds default bascule", () => {
     const migrated = migrateState(structuredClone(PERSISTED_V1), 1);
-    const { bascule, expenses, caisses, budget, ...rest } = migrated;
+    const { bascule, expenses, caisses, patrimoine, budget, ...rest } = migrated;
     expect(rest).toEqual(PERSISTED_V1);
     expect(bascule).toEqual(defaultBascule());
     expect(expenses).toEqual(defaultExpenses());
     expect(caisses).toEqual(defaultCaisses());
+    expect(patrimoine).toEqual(defaultPatrimoine());
     expect(budget).toEqual(defaultBudgetData());
   });
 
@@ -117,6 +119,47 @@ describe("caisses migration", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { entries: [] }, version: 3 }));
     await useAppStore.persist.rehydrate();
     expect(useAppStore.getState().caisses).toEqual(defaultCaisses());
+  });
+});
+
+describe("patrimoine migration", () => {
+  const asset = { id: "a1", label: "Appart", kind: "immobilier", valueHistory: [{ id: "v1", date: "2026-01-01", amount: 1000 }] };
+
+  it("gives defaults to a persisted v4 state without patrimoine", () => {
+    expect(migrateState({ expenses: defaultExpenses() }, 4).patrimoine).toEqual(defaultPatrimoine());
+  });
+
+  it("keeps valid assets and drops invalid or empty ones", () => {
+    const filled = fillPatrimoine({
+      assets: [asset, { ...asset, id: "a2", valueHistory: [] }, { ...asset, id: "a3", label: "" }, { ...asset, id: "a4", kind: "or" }, "x"],
+    });
+    expect(filled.assets).toEqual([asset]);
+  });
+
+  it("drops an asset with a calendar invalid date", () => {
+    const bad = { ...asset, id: "a2", valueHistory: [{ id: "v1", date: "2026-02-31", amount: 1 }] };
+    expect(fillPatrimoine({ assets: [asset, bad] }).assets).toEqual([asset]);
+  });
+
+  it("sorts a history and keeps the last value of a date", () => {
+    const history = [
+      { id: "v1", date: "2026-06-01", amount: 3 }, { id: "v2", date: "2026-01-01", amount: 1 }, { id: "v3", date: "2026-06-01", amount: 4 },
+    ];
+    expect(fillPatrimoine({ assets: [{ ...asset, valueHistory: history }] }).assets[0].valueHistory).toEqual([
+      { id: "v2", date: "2026-01-01", amount: 1 }, { id: "v3", date: "2026-06-01", amount: 4 },
+    ]);
+  });
+
+  it("defaults invalid input", () => {
+    expect(fillPatrimoine(null)).toEqual(defaultPatrimoine());
+    expect(fillPatrimoine({ assets: 3 })).toEqual(defaultPatrimoine());
+  });
+
+  it("fills patrimoine on rehydrate of a v4 payload", async () => {
+    localStorage.clear();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { entries: [], patrimoine: { assets: [asset] } }, version: 4 }));
+    await useAppStore.persist.rehydrate();
+    expect(useAppStore.getState().patrimoine.assets).toEqual([asset]);
   });
 });
 

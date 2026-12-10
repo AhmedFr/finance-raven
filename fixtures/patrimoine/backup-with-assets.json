@@ -1,0 +1,398 @@
+{
+  "app": "finance-raven",
+  "version": 7,
+  "exportedAt": "2026-12-10T09:00:00.000Z",
+  "data": {
+    "profile": {
+      "activity": "bnc_ssi",
+      "creationDate": "2025-03-01",
+      "urssafFrequency": "mensuelle",
+      "acre": false,
+      "versementLiberatoire": false,
+      "fiscalParts": 1,
+      "otherIncomeByYear": {},
+      "monthlyBudget": 2000,
+      "cfePerYear": 500,
+      "fxToEur": {
+        "USD": 0.87,
+        "GBP": 1.17,
+        "CHF": 1.07
+      },
+      "rateOverrides": {}
+    },
+    "sources": [
+      {
+        "id": "src-client-nord",
+        "name": "Client Nord",
+        "currency": "EUR",
+        "zone": "FR"
+      },
+      {
+        "id": "src-acme",
+        "name": "Acme Inc.",
+        "currency": "USD",
+        "zone": "HORS_UE"
+      }
+    ],
+    "entries": [
+      {
+        "id": "entry-2025-03",
+        "date": "2025-03-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 03/2025",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-04",
+        "date": "2025-04-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 04/2025",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-05",
+        "date": "2025-05-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 05/2025",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-06",
+        "date": "2025-06-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 06/2025",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-07",
+        "date": "2025-07-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 07/2025",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-08",
+        "date": "2025-08-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 08/2025",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-09",
+        "date": "2025-09-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 09/2025",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-10",
+        "date": "2025-10-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 10/2025",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-11",
+        "date": "2025-11-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 11/2025",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2025-12",
+        "date": "2025-12-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 12/2025",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-01",
+        "date": "2026-01-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 01/2026",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-02",
+        "date": "2026-02-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 02/2026",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-03",
+        "date": "2026-03-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 03/2026",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-04",
+        "date": "2026-04-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 04/2026",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-05",
+        "date": "2026-05-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 05/2026",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-06",
+        "date": "2026-06-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 06/2026",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-07",
+        "date": "2026-07-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 07/2026",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-08",
+        "date": "2026-08-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 08/2026",
+        "amount": 2600,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-09",
+        "date": "2026-09-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 09/2026",
+        "amount": 2400,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-10",
+        "date": "2026-10-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission 10/2026",
+        "amount": 2500,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "recu",
+        "zone": "FR"
+      },
+      {
+        "id": "entry-2026-11-prevu",
+        "date": "2026-11-05",
+        "sourceId": "src-client-nord",
+        "label": "Mission novembre",
+        "amount": 3000,
+        "currency": "EUR",
+        "eurReceived": null,
+        "status": "prevu",
+        "zone": "FR"
+      }
+    ],
+    "paid": {
+      "urssaf": {
+        "m24302-24305": true,
+        "m24306-24306": true,
+        "m24307-24307": true,
+        "m24308-24308": true,
+        "m24309-24309": true,
+        "m24310-24310": true,
+        "m24311-24311": true,
+        "m24312-24312": true,
+        "m24313-24313": true,
+        "m24314-24314": true,
+        "m24315-24315": true,
+        "m24316-24316": true,
+        "m24317-24317": true,
+        "m24318-24318": true,
+        "m24319-24319": true,
+        "m24320-24320": true
+      },
+      "ir": {},
+      "cfe": {}
+    },
+    "bascule": {
+      "activities": [],
+      "projections": [],
+      "scenarios": [],
+      "questions": [
+        {
+          "id": "default-question-1",
+          "text": "Le seuil de TVA s'applique-t-il à mes prestations pour un client hors UE ?",
+          "answer": null
+        },
+        {
+          "id": "default-question-2",
+          "text": "À quel moment créer la société pour que la bascule se passe bien ?",
+          "answer": null
+        },
+        {
+          "id": "default-question-3",
+          "text": "Quel partage entre rémunération et dividendes me conviendrait ?",
+          "answer": null
+        },
+        {
+          "id": "default-question-4",
+          "text": "Une holding a-t-elle du sens dans ma situation ?",
+          "answer": null
+        },
+        {
+          "id": "default-question-5",
+          "text": "Quelle mutuelle et quelle prévoyance prévoir selon le statut ?",
+          "answer": null
+        },
+        {
+          "id": "default-question-6",
+          "text": "Comment me préparer à la facturation électronique ?",
+          "answer": null
+        }
+      ],
+      "charges": [],
+      "accountantMeetingDate": null,
+      "goals": ""
+    },
+    "expenses": {
+      "purchases": [],
+      "subscriptions": []
+    },
+    "statements": {
+      "accounts": [],
+      "statements": [],
+      "transactions": [],
+      "balances": [],
+      "mappings": []
+    },
+    "caisses": {
+      "setupAt": null,
+      "trackFrom": null,
+      "envelopes": [],
+      "allocations": [],
+      "rule": {
+        "steps": []
+      },
+      "dismissed": []
+    },
+    "budget": {
+      "categories": [],
+      "rules": [],
+      "totalTarget": null,
+      "debts": []
+    },
+    "patrimoine": {
+      "assets": [
+        {
+          "id": "fx-asset-maison",
+          "label": "Maison de campagne",
+          "kind": "immobilier",
+          "valueHistory": [
+            {
+              "id": "fx-asset-maison-1",
+              "date": "2025-01-01",
+              "amount": 210000
+            },
+            {
+              "id": "fx-asset-maison-2",
+              "date": "2026-01-01",
+              "amount": 218000
+            }
+          ]
+        },
+        {
+          "id": "fx-asset-pea",
+          "label": "PEA",
+          "kind": "placement",
+          "valueHistory": [
+            {
+              "id": "fx-asset-pea-1",
+              "date": "2026-06-01",
+              "amount": 9000
+            },
+            {
+              "id": "fx-asset-pea-2",
+              "date": "2026-11-01",
+              "amount": 9800
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

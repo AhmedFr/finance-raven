@@ -5,6 +5,7 @@ import { MONTHS_SHORT } from "../domain/format/format";
 import { defaultCaisses } from "../domain/caisses";
 import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
+import { buildDemoPatrimoine } from "./demoPatrimoine";
 import { buildDemoBascule } from "./demoBascule";
 import { buildDemoBudget } from "./demoBudget";
 import { buildDemoExpenses } from "./demoExpenses";
@@ -41,6 +42,7 @@ export function buildDemoData(today: string): AppData {
     profile, sources: DEMO_SOURCES.map((s) => ({ ...s })), entries, paid, bascule: buildDemoBascule(today),
     expenses: buildDemoExpenses(today),
     caisses: defaultCaisses(),
+    patrimoine: buildDemoPatrimoine(today),
     budget: buildDemoBudget(today),
   };
 }

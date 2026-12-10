@@ -1,9 +1,11 @@
 import type { AppState, AppStore } from "./appStore.types";
 import { todayIso } from "../domain/dates/dates";
 import { z } from "zod";
-import { allocationSchema, envelopeSchema, splitStepSchema } from "../backup/backup.schema";
+import { allocationSchema, assetSchema, envelopeSchema, splitStepSchema } from "../backup/backup.schema";
+import type { PatrimoineData } from "../domain/assets/assets.types";
 import type { CaissesData, SplitStep } from "../domain/caisses/caisses.types";
 import type { ExpensesData } from "../domain/expenses/expenses.types";
+import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { BudgetData } from "../domain/budget/budget.types";
 import { defaultBascule, defaultBudgetData, defaultExpenses, initialState } from "./defaults";
@@ -67,6 +69,12 @@ export function fillCaisses(partial: unknown): CaissesData {
   };
 }
 
+export function fillPatrimoine(partial: unknown): PatrimoineData {
+  const base = defaultPatrimoine();
+  if (typeof partial !== "object" || partial === null) return base;
+  return { assets: validItems((partial as { assets?: unknown }).assets, assetSchema, base.assets) };
+}
+
 export function fillBudget(partial: unknown): BudgetData {
   const base = defaultBudgetData();
   if (typeof partial !== "object" || partial === null) return base;
@@ -81,10 +89,10 @@ export function fillBudget(partial: unknown): BudgetData {
 
 export function mergePersisted(persisted: unknown, current: AppStore): AppStore {
   const raw = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<AppStore>;
-  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), budget: fillBudget(raw.budget) };
+  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget) };
 }
 
 export function migrateState(persisted: unknown, _version: number): AppState {
   const raw = (persisted ?? {}) as Partial<AppState>;
-  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), budget: fillBudget(raw.budget) };
+  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget) };
 }

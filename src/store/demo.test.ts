@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { undeclaredActivities } from "../domain/activities/activities";
 import { defaultCaisses } from "../domain/caisses";
 import { buildDemoData } from "./demo";
+import { buildDemoPatrimoine } from "./demoPatrimoine";
 import { buildDemoExpenses } from "./demoExpenses";
 
 describe("buildDemoData", () => {
@@ -29,6 +30,13 @@ describe("buildDemoData", () => {
 
   it("starts with default caisses", () => {
     expect(data.caisses).toEqual(defaultCaisses());
+  });
+
+  it("includes two demo assets with their history", () => {
+    expect(data.patrimoine).toEqual(buildDemoPatrimoine("2026-10-09"));
+    expect(data.patrimoine.assets.map((a) => [a.label, a.kind])).toEqual([["Appartement", "immobilier"], ["Assurance vie", "placement"]]);
+    expect(data.patrimoine.assets[0].valueHistory.map((v) => [v.date, v.amount])).toEqual([["2025-01-01", 180000], ["2026-01-01", 185000]]);
+    expect(data.patrimoine.assets[1].valueHistory.map((v) => [v.date, v.amount])).toEqual([["2026-04-01", 12000], ["2026-10-01", 13500]]);
   });
 
   it("includes demo expenses", () => {

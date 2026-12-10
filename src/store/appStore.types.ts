@@ -2,6 +2,7 @@ import type {
   AccountantQuestion, Activity, ActivityRates, AnnualCharge, BasculeData, Entry, PaidFlags, PaymentLag, Profile,
   ProjectionSegment, Source, StatusScenario,
 } from "../domain/model.types";
+import type { Asset, AssetInput, AssetPatch, AssetValue, AssetValueInput, PatrimoineData } from "../domain/assets/assets.types";
 import type { Allocation, CaissesData, Envelope, SplitRule } from "../domain/caisses/caisses.types";
 import type { ExpensesData, Purchase, Subscription, SubscriptionPrice } from "../domain/expenses/expenses.types";
 import type {
@@ -17,6 +18,7 @@ export interface AppData {
   bascule: BasculeData;
   expenses: ExpensesData;
   caisses: CaissesData;
+  patrimoine: PatrimoineData;
   budget: BudgetData;
 }
 
@@ -91,6 +93,11 @@ export interface AppActions {
   addAllocations(inputs: AllocationInput[]): Allocation[];
   removeAllocation(id: string): void;
   dismissProposal(key: string): void;
+  addAsset(input: AssetInput): Asset | null;
+  updateAsset(id: string, patch: AssetPatch): void;
+  removeAsset(id: string): void;
+  setAssetValue(assetId: string, input: AssetValueInput): AssetValue | null;
+  removeAssetValue(assetId: string, valueId: string): boolean;
   addCategory(input: CategoryInput): Category;
   updateCategory(id: string, patch: CategoryPatch): void;
   setCategoryArchived(id: string, archived: boolean): void;
