@@ -59,3 +59,21 @@ test("depenses has no horizontal overflow and six dock links fit at 360px", asyn
   const ys = boxes.map((b) => b.y);
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(2);
 });
+
+for (const width of [360, 390]) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`no dock label is truncated at ${width}px in ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/depenses");
+      await expect(page.getByRole("heading", { name: "Dépenses", level: 1 })).toBeVisible();
+      const links = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link");
+      await expect(links).toHaveCount(6);
+      for (let i = 0; i < 6; i++) {
+        const label = links.nth(i).locator("span");
+        const m = await label.evaluate((el) => ({ text: el.textContent, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+        expect(m.scrollWidth, `dock label "${m.text}" is truncated at ${width}px in ${colorScheme}`).toBeLessThanOrEqual(m.clientWidth);
+      }
+    });
+  }
+}

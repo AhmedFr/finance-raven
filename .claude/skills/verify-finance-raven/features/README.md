@@ -11,7 +11,7 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 ## Driving conventions
 
 - Handles first: `role=...[name="..."]`, `data-testid`, route paths. Never coordinates.
-- Dock: `role=link[name="Accueil"]`, "Encaissements", "Dépenses", "Impôts", "Bascule", "Réglages" in `nav[aria-label="Navigation principale"]`.
+- Dock: `role=link[name="Accueil"]`, "Encaissements" (visible text "Entrées", accessible name "Encaissements"), "Dépenses", "Impôts", "Bascule", "Réglages" in `nav[aria-label="Navigation principale"]`.
 - Bascule sub-nav: `nav[aria-label="Sections Bascule"]` with links "Calendrier", "Simulateur", "Activités", "Dossier".
 - Drawers are `role=dialog`; the date field is an `input[type=date]` filled with `YYYY-MM-DD`.
 - Wait with `expectVisible` or `waitFor`, not fixed delays. The simulator engine loads lazily: wait for `[data-testid="status-result-micro"]`.
