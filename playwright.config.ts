@@ -12,13 +12,13 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["iPhone 13"], browserName: "chromium" },
-      testIgnore: [/layout\.spec\.ts/, /navigation\.desktop\.spec\.ts/],
+      testIgnore: [/layout\.spec\.ts/, /navigation\.desktop\.spec\.ts/, /sidebar\.captures\.spec\.ts/],
     },
     { name: "mobile-webkit", use: { ...devices["iPhone 13"] }, testMatch: /layout\.spec\.ts/ },
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
-      testMatch: /navigation\.desktop\.spec\.ts/,
+      testMatch: [/navigation\.desktop\.spec\.ts/, /sidebar\.captures\.spec\.ts/],
     },
   ],
   webServer: {
