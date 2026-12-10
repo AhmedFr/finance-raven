@@ -18,12 +18,16 @@ function emptyStatement(currency: string | null): OfxStatement {
   };
 }
 
-function emptyTransaction(): OfxTransaction & { valid: boolean } {
-  return { date: "", amount: 0, name: "", memo: "", fitid: "", valid: false };
+type PendingTransaction = OfxTransaction & { hasDate: boolean; hasAmount: boolean };
+
+function emptyTransaction(): PendingTransaction {
+  return { date: "", amount: 0, name: "", memo: "", fitid: "", hasDate: false, hasAmount: false };
 }
 
 function readAmount(value: string): number | null {
-  const decimal = value.includes(",") && !value.includes(".") ? "," : ".";
+  const lastComma = value.lastIndexOf(",");
+  const lastDot = value.lastIndexOf(".");
+  const decimal = lastComma > lastDot ? "," : ".";
   return parseAmount(value, decimal);
 }
 
@@ -32,10 +36,11 @@ export function isOfx(text: string): boolean {
 }
 
 export function parseOfx(text: string): OfxDocument {
-  const doc: OfxDocument = { org: null, statements: [] };
+  const doc: OfxDocument = { org: null, statements: [], skipped: 0 };
   const body = text.slice(Math.max(0, text.search(/<OFX[\s>]/i)));
   let statement = emptyStatement(null);
-  let tx: (OfxTransaction & { valid: boolean }) | null = null;
+  let tx: PendingTransaction | null = null;
+  let skipped = 0;
   let inLedger = false;
   let ledgerAmount: number | null = null;
   let ledgerDate: string | null = null;
@@ -43,7 +48,11 @@ export function parseOfx(text: string): OfxDocument {
   const statements: OfxStatement[] = [];
 
   const commit = () => {
-    if (!tx?.valid) return;
+    if (!tx) return;
+    if (!tx.hasDate || !tx.hasAmount) {
+      skipped += 1;
+      return;
+    }
     const { date, amount, name, memo, fitid } = tx;
     statement.transactions.push({ date, amount, name, memo, fitid });
   };
@@ -90,11 +99,14 @@ export function parseOfx(text: string): OfxDocument {
       const date = parseOfxDate(value);
       if (date) {
         tx.date = date;
-        tx.valid = true;
+        tx.hasDate = true;
       }
     } else if (tx && name === "TRNAMT") {
       const amount = readAmount(value);
-      if (amount !== null) tx.amount = amount;
+      if (amount !== null) {
+        tx.amount = amount;
+        tx.hasAmount = true;
+      }
     } else if (tx && name === "NAME") tx.name = value;
     else if (tx && name === "MEMO") tx.memo = value;
     else if (tx && name === "FITID") tx.fitid = value;
@@ -112,5 +124,6 @@ export function parseOfx(text: string): OfxDocument {
   commit();
   flush();
   doc.statements = statements;
+  doc.skipped = skipped;
   return doc;
 }

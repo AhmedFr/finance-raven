@@ -24,4 +24,5 @@ export interface OfxStatement {
 export interface OfxDocument {
   org: string | null;
   statements: OfxStatement[];
+  skipped: number;
 }

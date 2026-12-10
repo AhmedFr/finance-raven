@@ -1,5 +1,6 @@
 import type { Currency } from "../../model.types";
 import type { EndBalance, ParsedRow, ReadResult, ReaderId } from "../statements.types";
+import { isNewestFirst } from "./isNewestFirst";
 import { SAMPLE_SIZE } from "./sniffCsv";
 import type { RowsDraft } from "./readers.types";
 
@@ -11,8 +12,7 @@ export interface FailureContext {
 const NO_CONTEXT: FailureContext = { headers: [], sample: [] };
 
 export function chronological(rows: ParsedRow[]): ParsedRow[] {
-  const descending = rows.length > 1 && rows[0].date > rows[rows.length - 1].date;
-  const ordered = descending ? [...rows].reverse() : [...rows];
+  const ordered = isNewestFirst(rows) ? [...rows].reverse() : [...rows];
   return ordered.sort((a, b) => a.date.localeCompare(b.date));
 }
 

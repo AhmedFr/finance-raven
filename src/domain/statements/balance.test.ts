@@ -25,6 +25,12 @@ describe("accountBalance", () => {
   it("ignores snapshots after asOf and falls back to the opening balance", () => {
     expect(accountBalance(account, [snapshot({})], txs, "2026-11-10")).toEqual({ amount: 3492, date: "2026-11-06", source: "calcul" });
   });
+  it("takes the snapshot that appears later in the array when two share a date", () => {
+    const first = snapshot({ id: "first", date: "2026-11-28", amount: 100 });
+    const second = snapshot({ id: "second", date: "2026-11-28", amount: 90 });
+    expect(accountBalance(account, [first, second], [])?.amount).toBe(90);
+    expect(accountBalance(account, [second, first], [])?.amount).toBe(100);
+  });
   it("recomputes from the opening balance without snapshot", () => {
     expect(accountBalance(account, [], txs)).toEqual({ amount: 3482, date: "2026-12-02", source: "calcul" });
   });

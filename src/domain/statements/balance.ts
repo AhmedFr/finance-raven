@@ -18,7 +18,7 @@ function sumAfter(transactions: Transaction[], accountId: string, from: string, 
 export function accountBalance(account: Account, balances: BalanceSnapshot[], transactions: Transaction[], asOf?: string): AccountBalance | null {
   const snapshot = balances
     .filter((b) => b.accountId === account.id && (asOf === undefined || b.date <= asOf))
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
+    .reduce<BalanceSnapshot | undefined>((best, b) => (best === undefined || b.date >= best.date ? b : best), undefined);
   if (snapshot) {
     const { total, last } = sumAfter(transactions, account.id, snapshot.date, false, asOf);
     return { amount: cents(snapshot.amount + total), date: last ?? snapshot.date, source: "releve" };

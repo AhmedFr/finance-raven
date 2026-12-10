@@ -2,7 +2,7 @@ import type { Currency } from "../../model.types";
 import { cleanLabel, parseOfx } from "../text";
 import type { OfxStatement, OfxTransaction } from "../text";
 import type { EndBalance, ParsedRow, ReaderId } from "../statements.types";
-import { emptyDraft, unsupportedWarning } from "./collect";
+import { emptyDraft, unreadableWarning, unsupportedWarning } from "./collect";
 import { toCurrency } from "./currency";
 import type { RowsDraft } from "./readers.types";
 
@@ -72,6 +72,7 @@ export function readOfx(text: string): OfxRead | null {
   for (const [code, count] of unsupported) {
     if (count > 0) draft.warnings.push(unsupportedWarning(code, count));
   }
+  if (doc.skipped > 0) draft.warnings.push(unreadableWarning(doc.skipped));
   draft.endBalances = endBalances;
   draft.periodStart = earliest(doc.statements.map((statement) => statement.periodStart));
   draft.periodEnd = latest(doc.statements.map((statement) => statement.periodEnd));

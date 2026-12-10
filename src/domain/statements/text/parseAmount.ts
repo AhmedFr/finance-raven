@@ -5,6 +5,13 @@ const SPACES = /[\s   ']/g;
 const NOISE = /[^\d.,\-+()]/g;
 const NUMBER = /^(\d+(\.\d*)?|\.\d+)$/;
 
+const LONE_DOT_DECIMAL = /^\d*\.\d{1,2}$/;
+
+function normalizeCommaDecimal(value: string): string {
+  if (LONE_DOT_DECIMAL.test(value)) return value;
+  return value.replace(/\./g, "").replace(",", ".");
+}
+
 export function parseAmount(text: string, decimal: DecimalSeparator): number | null {
   let value = text.replace(MINUS_SIGNS, "-").replace(SPACES, "");
   let negative = false;
@@ -23,8 +30,7 @@ export function parseAmount(text: string, decimal: DecimalSeparator): number | n
     negative = !negative;
     value = value.slice(0, -1);
   }
-  const normalized =
-    decimal === "," ? value.replace(/\./g, "").replace(",", ".") : value.replace(/,/g, "");
+  const normalized = decimal === "," ? normalizeCommaDecimal(value) : value.replace(/,/g, "");
   if (!NUMBER.test(normalized)) return null;
   const parsed = Number(normalized);
   if (!Number.isFinite(parsed)) return null;
