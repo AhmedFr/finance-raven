@@ -61,12 +61,68 @@ describe("createPurchaseFromTransaction", () => {
 
 describe("confirmRepayment", () => {
   it("records the repayment on the debt", async () => {
-    const debt = app().addDebt({ creditor: "Banque Exemple", amount: 3000, startDate: "2026-01-01", schedule: null });
+    const debt = app().addDebt({ creditor: "Banque Exemple", amount: 3000, startDate: "2026-01-01", schedule: null })!;
     await confirmRepayment({ id: "debt:t3", debtId: debt.id, transactionId: "t3", date: "2026-11-09", amount: 150, score: 3 });
     expect(app().budget.debts[0].repayments).toMatchObject([{ date: "2026-11-09", amount: 150, transactionId: "t3" }]);
   });
 
   it("throws when the debt is missing", async () => {
     await expect(confirmRepayment({ id: "debt:t3", debtId: "none", transactionId: "t3", date: "2026-11-09", amount: 150, score: 3 })).rejects.toThrow();
+  });
+});
+
+describe("link guards", () => {
+  const suggestion = (transactionId: string, targetId: string) =>
+    ({ id: "x", kind: "purchase", transactionId, targetId, targetLabel: "x", month: "2026-11", score: 2 }) as const;
+
+  it("falls back to an existing category when the chosen one is unknown", async () => {
+    app().removeCategory("autre");
+    const purchase = await createPurchaseFromTransaction("t1", "ghost");
+    expect(app().budget.categories.some((c) => c.id === purchase.categoryId)).toBe(true);
+  });
+
+  it("refuses to create or link twice, and refuses transfers and inflows", async () => {
+    await createPurchaseFromTransaction("t1", null);
+    await expect(createPurchaseFromTransaction("t1", null)).rejects.toThrow("déjà liée");
+    const other = app().addPurchase({ label: "A", scope: "perso", categoryId: "loisirs", date: "2026-11-05", amount: 5, currency: "EUR", note: null } as never);
+    await expect(confirmExpenseLink(suggestion("t1", other.id))).rejects.toThrow("déjà liée");
+    seedBudgetWorld([
+      transaction({ id: "tr", amount: -5, transferPairId: "p" }),
+      transaction({ id: "in", amount: 5 }),
+    ]);
+    await expect(createPurchaseFromTransaction("tr", null)).rejects.toThrow("virement");
+    await expect(confirmExpenseLink(suggestion("in", "z"))).rejects.toThrow("sortie");
+  });
+
+  it("allows relinking when the previous target no longer exists", async () => {
+    seedBudgetWorld([transaction({ id: "t9", amount: -5, expenseRef: "purchase:gone" })]);
+    const purchase = await createPurchaseFromTransaction("t9", "loisirs");
+    expect(stored("t9")?.expenseRef).toBe(`purchase:${purchase.id}`);
+  });
+});
+
+describe("debt validation", () => {
+  const debt = { creditor: "B", amount: 100, startDate: "2026-01-01", schedule: null };
+
+  it("ignores non positive or non finite amounts", () => {
+    expect(app().addDebt({ ...debt, amount: 0 })).toBeNull();
+    expect(app().addDebt({ ...debt, amount: Number.NaN })).toBeNull();
+    const d = app().addDebt(debt);
+    expect(d).not.toBeNull();
+    app().updateDebt(d!.id, { amount: -5 });
+    expect(app().budget.debts[0].amount).toBe(100);
+    for (const amount of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(app().addRepayment(d!.id, { date: "2026-02-01", amount, transactionId: null })).toBeNull();
+    }
+    expect(app().budget.debts[0].repayments).toEqual([]);
+  });
+
+  it("turns invalid targets into null", () => {
+    app().setTotalTarget(-3);
+    expect(app().budget.totalTarget).toBeNull();
+    app().updateCategory("loisirs", { monthlyTarget: Number.NaN });
+    expect(app().budget.categories.find((c) => c.id === "loisirs")?.monthlyTarget).toBeNull();
+    app().setTotalTarget(200);
+    expect(app().budget.totalTarget).toBe(200);
   });
 });

@@ -5,7 +5,7 @@ import type { CategoryActionsProps } from "./CategoryActions.types";
 import { isUnused, useCategoryActions } from "./useCategoryActions";
 import styles from "./CategoryActions.module.css";
 
-export function CategoryActions({ category, others, usage, error, onToggleArchive, onMerge, onDelete }: CategoryActionsProps) {
+export function CategoryActions({ category, others, usage, loaded = true, error, onToggleArchive, onMerge, onDelete }: CategoryActionsProps) {
   const a = useCategoryActions(onMerge, onDelete);
   const mergeId = useId();
   return (
@@ -24,7 +24,7 @@ export function CategoryActions({ category, others, usage, error, onToggleArchiv
           </Button>
         </div>
       )}
-      {isUnused(usage) && (
+      {loaded && isUnused(usage) && (
         <Button variant="danger" onClick={a.requestDelete}>{a.pending === "delete" ? "Confirmer la suppression" : "Supprimer"}</Button>
       )}
       {error && <p role="alert" className={styles.error}>{error}</p>}

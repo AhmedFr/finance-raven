@@ -154,3 +154,15 @@ describe("ruleDraftFromTransaction", () => {
     expect(ruleDraftFromTransaction(makeTransaction({ rawLabel: "Zero", amount: 0 }), "x").sign).toBeNull();
   });
 });
+
+describe("previewRules scoped to one rule", () => {
+  it("keeps only patches whose picked rule is the scoped one, respecting priority", () => {
+    const high = makeRule({ id: "high", match: "CASINO", categoryId: "courses", priority: 5 });
+    const low = makeRule({ id: "low", match: "CASINO", categoryId: "loisirs", priority: 1 });
+    const other = makeRule({ id: "other", match: "LECLERC", categoryId: "loisirs", priority: 1 });
+    const txs = [makeTransaction({ id: "a", rawLabel: "Casino" }), makeTransaction({ id: "b", rawLabel: "Leclerc" })];
+    expect(previewRules(txs, [high, low, other], cats, "low")).toEqual({ patches: [], byCategory: {} });
+    expect(previewRules(txs, [high, low, other], cats, "high").patches.map((p) => p.id)).toEqual(["a"]);
+    expect(previewRules(txs, [high, low, other], cats, "other").patches.map((p) => p.id)).toEqual(["b"]);
+  });
+});

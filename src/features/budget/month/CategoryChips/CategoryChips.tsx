@@ -10,9 +10,9 @@ export function CategoryChips({ categories, disabled = false, onPick }: Category
           key={c.id}
           type="button"
           className={styles.chip}
-          disabled={disabled}
+          aria-disabled={disabled || undefined}
           aria-keyshortcuts={i < SHORTCUT_COUNT ? String(i + 1) : undefined}
-          onClick={() => onPick(c.id)}
+          onClick={() => { if (!disabled) onPick(c.id); }}
         >
           {i < SHORTCUT_COUNT && <kbd className={styles.key} aria-hidden="true">{i + 1}</kbd>}
           {c.label}

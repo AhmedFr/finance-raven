@@ -3,7 +3,7 @@ import { matchText } from "../budget/matchText";
 import { isFreeOutflow } from "../expenseLinks/candidates";
 import { normalizeLabel } from "../statements/normalizeLabel";
 import type { Transaction } from "../statements/statements.types";
-import { debtRepaid } from "./debtSummary";
+import { debtRemaining } from "./debtSummary";
 import type { Debt, RepaymentInputData, RepaymentSuggestion } from "./debts.types";
 import { repaymentTransactionIds } from "./repaymentIds";
 
@@ -21,7 +21,7 @@ function amountMatches(debt: Debt, eur: number): boolean {
 
 export function suggestRepayments(input: RepaymentInputData): RepaymentSuggestion[] {
   const used = new Set([...input.excludedTransactionIds, ...repaymentTransactionIds(input.debts)]);
-  const open = input.debts.filter((d) => debtRepaid(d) < d.amount);
+  const open = input.debts.filter((d) => debtRemaining(d) > 0);
   const pairs: RepaymentSuggestion[] = [];
   const candidates: Transaction[] = input.transactions.filter((tx) => isFreeOutflow(tx) && !used.has(tx.id));
   for (const tx of candidates) {

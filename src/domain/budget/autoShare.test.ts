@@ -33,3 +33,10 @@ describe("autoCategorizedShare", () => {
     expect(AUTO_SHARE_TARGET).toBe(0.9);
   });
 });
+
+describe("autoCategorizedShare rule id without category", () => {
+  it("counts a transaction with a rule id but no category only as uncategorised", () => {
+    const res = autoCategorizedShare([t({ categoryId: null, categoryRuleId: "r" })], [perso], "2026-12");
+    expect(res).toMatchObject({ total: 1, auto: 0, manual: 0, uncategorized: 1, share: 0 });
+  });
+});

@@ -175,6 +175,22 @@ describe("TransactionsScreen", () => {
     expect(within(screen.getByRole("dialog")).queryByRole("region", { name: "Dépenses" })).toBeNull();
   });
 
+  it("hides the Dépenses actions for a transfer, entry or tax outflow", async () => {
+    seedStatements({ accounts, transactions: [{ ...out, transferPairId: "pair-1" }] });
+    renderScreen();
+    await userEvent.click(screen.getByText("Sent money"));
+    expect(within(screen.getByRole("dialog")).queryByRole("region", { name: "Dépenses" })).toBeNull();
+  });
+
+  it("shows a deleted expense label with Dissocier when the target is gone", async () => {
+    seedStatements({ accounts, transactions: [{ ...out, expenseRef: "purchase:gone" }] });
+    renderScreen();
+    await userEvent.click(screen.getByText("Sent money"));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Rapprochée d'une dépense supprimée")).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Dissocier" })).toBeInTheDocument();
+  });
+
   it("unlinks a linked expense", async () => {
     useAppStore.setState({
       expenses: { subscriptions: [], purchases: [{ id: "p1", date: "2026-11-12", label: "Casque", amount: 15, currency: "EUR", scope: "pro", categoryId: "materiel", notes: "" }] },

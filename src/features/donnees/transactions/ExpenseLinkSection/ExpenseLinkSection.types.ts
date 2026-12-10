@@ -5,6 +5,7 @@ export interface ExpenseLinkOption {
 
 export interface ExpenseLinkSectionProps {
   linkedLabel: string | null;
+  linkedMissing?: boolean;
   suggestions: ExpenseLinkOption[];
   busy?: boolean;
   onUnlink: () => void;

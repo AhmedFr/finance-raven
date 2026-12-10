@@ -16,6 +16,6 @@ describe("CategoryChips", () => {
 
   it("disables every chip when asked", () => {
     render(<CategoryChips categories={CATEGORIES} disabled onPick={() => {}} />);
-    expect(screen.getByRole("button", { name: "Courses" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Courses" })).toHaveAttribute("aria-disabled", "true");
   });
 });

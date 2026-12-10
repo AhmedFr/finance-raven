@@ -17,6 +17,13 @@ describe("ExpenseLinkSection", () => {
     expect(onUnlink).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: "Créer un achat" })).toBeNull();
   });
+  it("says when the linked expense was deleted and still unlinks", async () => {
+    const onUnlink = vi.fn();
+    render(<ExpenseLinkSection {...base} linkedMissing onUnlink={onUnlink} />);
+    expect(screen.getByText("Rapprochée d'une dépense supprimée")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Dissocier" }));
+    expect(onUnlink).toHaveBeenCalledOnce();
+  });
   it("links a suggestion", async () => {
     const onLink = vi.fn();
     render(<ExpenseLinkSection {...base} onLink={onLink} />);

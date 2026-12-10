@@ -237,3 +237,51 @@ describe("agreement between Dépenses and the budget", () => {
     expect(budgetMonth(base).total).toBe(50);
   });
 });
+
+describe("subscription date closeness", () => {
+  const sub = (prices: ReturnType<typeof makePrice>[]) => makeSub({ id: "x", label: "Salle", scope: "perso", prices });
+  const tx = (o = {}) => makeTransaction({ accountId: "acc1", amount: -20, rawLabel: "Salle", ...o });
+  const score = (t: ReturnType<typeof tx>, s: ReturnType<typeof sub>) =>
+    suggestExpenseLinks(input({ transactions: [t], expenses: { purchases: [], subscriptions: [s] } }))[0].score;
+
+  it("wraps the day of month distance, 31 versus 1 is close", () => {
+    const wrapped = score(tx({ id: "t1", date: "2026-12-01" }), sub([makePrice({ amount: 20, from: "2026-01-31" })]));
+    const far = score(tx({ id: "t1", date: "2026-12-16" }), sub([makePrice({ amount: 20, from: "2026-01-31" })]));
+    expect(wrapped - far).toBeCloseTo(1);
+  });
+
+  it("uses the price active at the transaction date, not the first one", () => {
+    const prices = [makePrice({ id: "a", amount: 20, from: "2026-01-02" }), makePrice({ id: "b", amount: 20, from: "2026-06-20" })];
+    const onSecond = score(tx({ id: "t1", date: "2026-12-20" }), sub(prices));
+    const onFirstOnly = score(tx({ id: "t1", date: "2026-12-20" }), sub([prices[0]]));
+    expect(onSecond).toBeGreaterThan(onFirstOnly);
+  });
+});
+
+describe("dangling expense refs", () => {
+  const tx = (o = {}) => makeTransaction({ id: "t1", accountId: "acc1", date: "2026-12-05", amount: -11.99, rawLabel: "PRLV Spotify", ...o });
+  const run = (txs: ReturnType<typeof tx>[], expenses: ExpensesData) => suggestExpenseLinks(input({ transactions: txs, expenses }));
+
+  it("treats a transaction pointing to a deleted subscription as free", () => {
+    expect(run([tx({ expenseRef: "subscription:gone" })], { purchases: [], subscriptions: [spotify] })).toHaveLength(1);
+  });
+
+  it("treats a transaction pointing to a deleted purchase as free", () => {
+    const p = makePurchase({ id: "pa", label: "Clavier", amount: 50, date: "2026-12-04", scope: "perso" });
+    const out = run([tx({ rawLabel: "Clavier", amount: -50, expenseRef: "purchase:gone" })], { purchases: [p], subscriptions: [] });
+    expect(out).toHaveLength(1);
+  });
+
+  it("keeps a live ref blocking its transaction, purchase and subscription month", () => {
+    expect(run([tx({ expenseRef: "subscription:sp" })], { purchases: [], subscriptions: [spotify] })).toHaveLength(0);
+    const p = makePurchase({ id: "pa", label: "Clavier", amount: 50, date: "2026-12-04", scope: "perso" });
+    const other = tx({ id: "t2", rawLabel: "Clavier", amount: -50 });
+    expect(run([tx({ rawLabel: "x", expenseRef: "purchase:pa" }), other], { purchases: [p], subscriptions: [] })).toHaveLength(0);
+  });
+
+  it("leaves linkedPurchaseIds and paidSubscriptionIds untouched", () => {
+    const txs = [tx({ expenseRef: "purchase:gone" }), tx({ id: "t2", expenseRef: "subscription:gone" })];
+    expect([...linkedPurchaseIds(txs)]).toEqual(["gone"]);
+    expect([...paidSubscriptionIds(txs, "2026-12")]).toEqual(["gone"]);
+  });
+});

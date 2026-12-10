@@ -19,7 +19,7 @@ const t2 = makeTransaction({ id: "t2", rawLabel: "CINEMA", amount: -10 });
 const items = [{ transaction: t1, eur: -40 }, { transaction: t2, eur: -10 }];
 
 function setup(onNotice = vi.fn()) {
-  const view = renderHook(() => useUncategorizedQueue({ items, accounts: [], transactions: [], onNotice }));
+  const view = renderHook(({ month }) => useUncategorizedQueue({ items, accounts: [], transactions: [], month, onNotice }), { initialProps: { month: "2026-11" } });
   return { ...view, onNotice };
 }
 
@@ -42,6 +42,15 @@ describe("useUncategorizedQueue", () => {
     expect(result.current.queue.item?.transaction.id).toBe("t2");
     act(() => result.current.queue.onSkip());
     expect(result.current.queue.item?.transaction.id).toBe("t1");
+  });
+
+  it("resets the skip offset and the rule checkbox when the month changes", () => {
+    const { result, rerender } = setup();
+    act(() => { result.current.queue.onSkip(); result.current.queue.onRuleToggle(true); });
+    expect(result.current.queue.item?.transaction.id).toBe("t2");
+    rerender({ month: "2026-12" });
+    expect(result.current.queue.item?.transaction.id).toBe("t1");
+    expect(result.current.queue.ruleOn).toBe(false);
   });
 
   it("sets a manual category without rule", async () => {

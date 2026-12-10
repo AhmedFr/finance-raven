@@ -62,12 +62,35 @@ describe("UncategorizedQueue", () => {
 
   it("blocks picking while the rule text is empty", () => {
     setup({ ruleOn: true, match: "  " });
-    expect(screen.getByRole("button", { name: "Courses" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Courses" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("says when everything is classified", () => {
     setup({ count: 0, item: null });
     expect(screen.getByText("Tout est classé pour ce mois.")).toBeInTheDocument();
     expect(screen.queryByTestId("uncategorized-queue")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Tout est classé");
+  });
+
+  it("keeps chips focusable while busy and ignores their clicks", async () => {
+    const p = setup({ busy: true });
+    const chip = screen.getByRole("button", { name: "Courses" });
+    expect(chip).not.toBeDisabled();
+    await userEvent.click(chip);
+    expect(p.onPick).not.toHaveBeenCalled();
+  });
+
+  it("keeps focus in the queue after the item changes and moves it to the status when empty", () => {
+    const next = { transaction: makeTransaction({ id: "t2", rawLabel: "CINEMA", amount: -10 }), eur: -10 };
+    const props: UncategorizedQueueProps = {
+      count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, ruleOn: false, match: "", busy: false,
+      onPick: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(),
+    };
+    const view = render(<UncategorizedQueue {...props} />);
+    screen.getByRole("button", { name: "Courses" }).focus();
+    view.rerender(<UncategorizedQueue {...props} item={next} />);
+    expect(screen.getByTestId("uncategorized-queue").contains(document.activeElement)).toBe(true);
+    view.rerender(<UncategorizedQueue {...props} item={null} count={0} />);
+    expect(screen.getByRole("status")).toHaveFocus();
   });
 });

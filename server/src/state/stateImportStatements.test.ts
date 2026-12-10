@@ -116,3 +116,26 @@ describe("state import and statements data", () => {
     expect(await exportData()).toEqual(backupData);
   });
 });
+
+describe("state import without a budget", () => {
+  const custom = { ...demo.budget, totalTarget: 777 };
+  const empty: StatementsData = { accounts: [], statements: [], transactions: [], balances: [], mappings: [] };
+  const withoutBudget = (text: string, version: number, keepStatements: boolean) => {
+    const json = JSON.parse(text);
+    const { budget: _b, statements, ...rest } = json.data;
+    return JSON.stringify({ ...json, version, data: keepStatements ? { ...rest, statements } : rest });
+  };
+
+  it("keeps the current budget with a v3 backup, which leaves the statements untouched", async () => {
+    expect((await importText(serializeBackup({ ...demo, budget: custom }, empty, NOW))).status).toBe(200);
+    const res = await importText(withoutBudget(serializeBackup(demo, empty, NOW), 3, false));
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.budget.totalTarget).toBe(777);
+  });
+
+  it("gives the default budget to a v4 backup that replaces the statements", async () => {
+    const res = await importText(withoutBudget(serializeBackup(demo, empty, NOW), 4, true));
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.budget.totalTarget).toBeNull();
+  });
+});

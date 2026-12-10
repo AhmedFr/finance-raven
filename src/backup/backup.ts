@@ -18,7 +18,7 @@ export const BACKUP_ERRORS = {
 } as const;
 
 export type ParseResult =
-  | { ok: true; data: AppData; statements: StatementsData | null; exportedAt: string }
+  | { ok: true; data: AppData; statements: StatementsData | null; hasBudget: boolean; exportedAt: string }
   | { ok: false; error: string };
 
 export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
@@ -53,5 +53,5 @@ export function parseBackup(text: string): ParseResult {
   if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
   if ("budget" in data && hasOrphanBudget(budget, expenses, statements)) return { ok: false, error: BACKUP_ERRORS.orphanBudget };
   const { profile, sources, entries, paid } = data;
-  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget }, statements, exportedAt };
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget }, statements, hasBudget: "budget" in data, exportedAt };
 }

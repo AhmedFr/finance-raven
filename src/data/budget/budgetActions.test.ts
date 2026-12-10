@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStatementsStore } from "../statements/statementsStore";
 import { useAppStore } from "../../store/appStore";
 import { transaction } from "../statements/testing/statementsFixtures";
 import { applyRulesToPast } from "./applyRulesToPast";
@@ -52,8 +53,9 @@ describe("applyRulesToPast", () => {
   });
 
   it("applies a single rule when an id is given", async () => {
+    const lower = useAppStore.getState().addRule({ match: "casino", categoryId: "maison", accountId: null, sign: null });
     const a = useAppStore.getState().addRule({ match: "supermarche", categoryId: "courses", accountId: null, sign: null });
-    useAppStore.getState().addRule({ match: "casino", categoryId: "maison", accountId: null, sign: null });
+    expect(await applyRulesToPast(lower.id)).toBe(0);
     expect(await applyRulesToPast(a.id)).toBe(2);
     expect(stored("t1")?.categoryId).toBe("courses");
   });
@@ -83,5 +85,27 @@ describe("removeCategoryIfUnused", () => {
   it("removes an unused category", () => {
     expect(removeCategoryIfUnused("sante")).toBe(true);
     expect(useAppStore.getState().budget.categories.some((c) => c.id === "sante")).toBe(false);
+  });
+});
+
+describe("categories with transactions not ready", () => {
+  const notReady = () => useStatementsStore.setState({ status: "error", transactions: [] });
+
+  it("refuses to merge, remove or apply rules", async () => {
+    notReady();
+    expect(await mergeCategories("loisirs", "courses")).toBe(false);
+    expect(removeCategoryIfUnused("sante")).toBe(false);
+    await expect(applyRulesToPast()).rejects.toThrow();
+    const ids = useAppStore.getState().budget.categories.map((c) => c.id);
+    expect(ids).toEqual(expect.arrayContaining(["loisirs", "sante"]));
+  });
+
+  it("waits for the load before reading the transactions", async () => {
+    useStatementsStore.setState({
+      status: "loading",
+      ensureLoaded: vi.fn(async () => { useStatementsStore.setState({ status: "ready" }); }),
+    });
+    expect(await mergeCategories("loisirs", "courses")).toBe(true);
+    expect(stored("t3")?.categoryId).toBe("courses");
   });
 });

@@ -112,6 +112,27 @@ describe("ImportBackupButton", () => {
     expect(replaceAll).not.toHaveBeenCalled();
   });
 
+  it("keeps the current budget when a v3 backup has none and statements are not replaced", async () => {
+    useAppStore.setState({ budget: { ...defaultBudget(), totalTarget: 640 } });
+    const data = JSON.parse(backupText()).data;
+    delete data.budget;
+    delete data.statements;
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "x", data })));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(useAppStore.getState().budget.totalTarget).toBe(640);
+  });
+
+  it("gives the default budget to a v4 backup that replaces the statements", async () => {
+    useAppStore.setState({ budget: { ...defaultBudget(), totalTarget: 640 } });
+    const data = JSON.parse(backupText()).data;
+    delete data.budget;
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(JSON.stringify({ app: "finance-raven", version: 4, exportedAt: "x", data })));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(useAppStore.getState().budget.totalTarget).toBeNull();
+  });
+
   it("reloads the statements after an instance import", async () => {
     setStatus({ mode: "instance" });
     instanceModule.importBackupToInstance.mockResolvedValue(undefined);
