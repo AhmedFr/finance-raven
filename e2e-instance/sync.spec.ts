@@ -9,6 +9,7 @@ import { ensureSession, waitForReady } from "./helpers/instanceSession";
 import { exportLocalBackup, loadLocalDemo } from "./helpers/localDemo";
 
 const STATEMENT_TILES = ["dashboard-networth", "dashboard-available"];
+const STATEMENT_DEPENDENT = [...STATEMENT_TILES, "check-control"];
 
 async function demoFile(browser: Parameters<typeof newLocalContext>[0], testInfo: Parameters<typeof exportLocalBackup>[1]) {
   const context = await newLocalContext(browser);
@@ -76,13 +77,13 @@ test("offline after a first load shows the banner and the last figures", async (
   await page.reload();
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
   await readFigure(page, "", "/");
-  const online = await readMainTextWithout(page, STATEMENT_TILES);
+  const online = await readMainTextWithout(page, STATEMENT_DEPENDENT);
 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByTestId("offline-banner")).toHaveText(TEXTS.offlineBanner);
   await waitForReady(page);
-  const offline = await readMainTextWithout(page, STATEMENT_TILES);
+  const offline = await readMainTextWithout(page, STATEMENT_DEPENDENT);
   expect(offline).toBe(online);
   for (const id of STATEMENT_TILES) await expect(page.getByTestId(id)).toContainText("Soldes indisponibles hors ligne.");
 

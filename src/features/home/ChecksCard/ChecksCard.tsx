@@ -18,7 +18,7 @@ export function ChecksCard({ year, checks }: ChecksCardProps) {
             const Icon = CHECK_ICONS[c.id];
             const link = CHECK_LINKS[c.id];
             return (
-              <li key={c.id} className={styles.item}>
+              <li key={c.id} className={styles.item} data-testid={`check-${c.id}`}>
                 <span className={styles.badge}><Icon size={16} aria-hidden="true" /></span>
                 <div>
                   <div className={styles.head}><strong>{c.title}</strong><Pill tone={c.tone}>{TONE_LABEL[c.tone]}</Pill></div>

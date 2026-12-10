@@ -34,7 +34,10 @@
       "expectText": "À garder sur ton compte"
     },
     {
-      "click": "role=link[name=\"Réglages\"]"
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Réglages\"]"
     },
     {
       "expectVisible": "role=link[name=\"Importer un relevé\"]"
@@ -287,6 +290,30 @@
     },
     {
       "shot": "resume-indy"
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "expectText": "de contrôle à traiter"
+    },
+    {
+      "shot": "accueil-a-verifier"
+    },
+    {
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "expectVisible": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Contrôle\"]"
+    },
+    {
+      "shot": "plus-section-pro"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Contrôle\"]"
+    },
+    {
+      "expectUrl": "/controle"
     },
     {
       "goto": "/reglages"
