@@ -49,3 +49,22 @@ describe("statements migration", () => {
     await expect(t.pool.query(insert, ["t2"])).rejects.toThrow();
   });
 });
+
+describe("budget migration", () => {
+  it("adds nullable category_rule_id and expense_ref columns to transactions", async () => {
+    const { rows } = await t.pool.query<{ column_name: string; data_type: string; is_nullable: string }>(
+      `select column_name, data_type, is_nullable from information_schema.columns
+       where table_schema = 'public' and table_name = 'transactions' and column_name in ('category_rule_id', 'expense_ref')`,
+    );
+    expect(rows.map((r) => r.column_name).sort()).toEqual(["category_rule_id", "expense_ref"]);
+    for (const r of rows) {
+      expect(r.data_type).toBe("text");
+      expect(r.is_nullable).toBe("YES");
+    }
+  });
+
+  it("leaves existing rows with null values", async () => {
+    const { rows } = await t.pool.query("select category_rule_id, expense_ref from transactions where id = 't1'");
+    expect(rows[0]).toEqual({ category_rule_id: null, expense_ref: null });
+  });
+});

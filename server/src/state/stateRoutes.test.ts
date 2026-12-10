@@ -7,6 +7,7 @@ import { loginAs } from "../../test/loginAs";
 import { STORE_VERSION, initialState } from "../shared";
 import type { AppState } from "../shared";
 import { appState } from "../db/schema/appState";
+import { defaultBudget } from "../../../src/domain/budget";
 
 let h: Harness;
 let cookie = "";
@@ -99,6 +100,45 @@ describe("state routes", () => {
       expect(doc.schemaVersion).toBe(STORE_VERSION);
       expect(doc.data.expenses).toEqual({ purchases: [], subscriptions: [] });
       expect(doc.data.bascule.activities).toEqual([]);
+    } finally {
+      await t.t.close();
+    }
+  });
+});
+
+describe("state budget", () => {
+  it("reads a stored schema version 3 back with the default budget", async () => {
+    const t = await createHarness();
+    try {
+      const { cookie: c } = await loginAs(t.deps);
+      const { budget: _b, ...legacy } = state("a");
+      await t.t.db.insert(appState).values({ revision: 2, schemaVersion: 3, data: legacy as unknown as AppState });
+      const doc = await (await t.app.request("/api/state", { headers: { cookie: c } })).json();
+      expect(doc.schemaVersion).toBe(STORE_VERSION);
+      expect(doc.data.budget).toEqual(defaultBudget());
+    } finally {
+      await t.t.close();
+    }
+  });
+
+  it("accepts and returns a budget through PUT /api/state", async () => {
+    const t = await createHarness();
+    try {
+      const { cookie: c } = await loginAs(t.deps);
+      const s = state("a");
+      const budget = {
+        ...s.budget,
+        totalTarget: 1500,
+        categories: [...s.budget.categories, { id: "c-custom", label: "Sport", scope: "perso" as const, monthlyTarget: 40, archived: false }],
+      };
+      const res = await t.app.request("/api/state", {
+        method: "PUT",
+        headers: { cookie: c, "content-type": "application/json" },
+        body: JSON.stringify({ baseRevision: 0, schemaVersion: STORE_VERSION, data: { ...s, budget } }),
+      });
+      expect(res.status).toBe(200);
+      const doc = await (await t.app.request("/api/state", { headers: { cookie: c } })).json();
+      expect(doc.data.budget).toEqual(budget);
     } finally {
       await t.t.close();
     }
