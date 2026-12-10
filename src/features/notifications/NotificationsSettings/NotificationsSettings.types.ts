@@ -20,6 +20,7 @@ export interface NotificationSettingsModel {
   toast: string | null;
   dirty: boolean;
   patch: (change: PrefsChange) => void;
+  commit: (change: PrefsChange) => void;
   retry: () => void;
   save: () => void;
   sendTest: () => void;

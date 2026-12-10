@@ -2,3 +2,4 @@
 .title { margin: 0; font: 500 18px var(--font-display); color: var(--ink); }
 .line { margin: 0; font-size: 14px; color: var(--ink-2); }
 .count { margin: 0; font-size: 14px; color: var(--ink-3); }
+.error { margin: 0; font-size: 14px; color: var(--ink-2); }

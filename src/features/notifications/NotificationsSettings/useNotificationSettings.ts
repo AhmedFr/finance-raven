@@ -50,6 +50,34 @@ export function useNotificationSettings(): NotificationSettingsModel {
     );
   }, [data]);
 
+  const commit = useCallback(
+    (change: PrefsChange) => {
+      if (!data) return;
+      const next = { ...data.saved, ...(typeof change === "function" ? change(data.saved) : change) };
+      patch(change);
+      setBusy("saving");
+      setError(null);
+      notificationsApi.saveNotificationPrefs(next).then(
+        (settings) => {
+          setData((current) =>
+            current && {
+              server: settings.server,
+              saved: settings.prefs,
+              draft: { ...current.draft, channels: { ...current.draft.channels, push: settings.prefs.channels.push } },
+            },
+          );
+          setToast(MESSAGES.saved);
+          setBusy("idle");
+        },
+        () => {
+          setError(MESSAGES.saveFailed);
+          setBusy("idle");
+        },
+      );
+    },
+    [data, patch],
+  );
+
   const sendTest = useCallback(() => {
     setBusy("testing");
     setError(null);
@@ -65,7 +93,7 @@ export function useNotificationSettings(): NotificationSettingsModel {
   const dirty = data ? JSON.stringify(data.draft) !== JSON.stringify(data.saved) : false;
 
   return {
-    status, data, history, testResult, busy, error, toast, dirty, patch,
+    status, data, history, testResult, busy, error, toast, dirty, patch, commit,
     retry: () => {
       setStatus("loading");
       setAttempt((n) => n + 1);

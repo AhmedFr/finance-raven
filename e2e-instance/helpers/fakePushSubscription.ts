@@ -27,6 +27,8 @@ export async function installFakePushSubscription(page: Page, init: FakeSubscrip
         return true;
       },
     };
+    Object.defineProperty(Notification, "permission", { configurable: true, get: () => "granted" });
+    Notification.requestPermission = async () => "granted";
     const proto = window.PushManager.prototype as unknown as Record<string, unknown>;
     proto.subscribe = async () => {
       localStorage.setItem(STORAGE_KEY, "1");

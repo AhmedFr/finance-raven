@@ -415,7 +415,7 @@
       "expectVisible": "[data-testid=\"journal-list\"]"
     },
     {
-      "expectText": "Déclaration enregistrée"
+      "expectText": "Déclaration enregistrée : oct. 2026"
     },
     {
       "expectVisible": "role=button[name=\"Exporter le journal\"]"

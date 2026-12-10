@@ -135,8 +135,25 @@ describe("NotificationsSettings push toggle", () => {
     await userEvent.click(screen.getByRole("switch", { name: "Notifications push" }));
     await waitFor(() => expect(screen.getByRole("switch", { name: "Notifications push" })).toBeChecked());
     expect(push.subscribePush).toHaveBeenCalledWith("BPublicKeyExample", "Mac");
-    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => expect(api.saveNotificationPrefs).toHaveBeenCalledWith(expect.objectContaining({ channels: { push: true, email: false } })));
+    expect(await screen.findByText("Réglages enregistrés")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+  });
+
+  it("keeps other unsaved edits when the subscription saves the account flag", async () => {
+    await ready();
+    await userEvent.click(screen.getByRole("switch", { name: "E-mail" }));
+    await userEvent.click(screen.getByRole("switch", { name: "Notifications push" }));
+    await waitFor(() => expect(api.saveNotificationPrefs).toHaveBeenCalledWith(expect.objectContaining({ channels: { push: true, email: false } })));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Enregistrer" })).toBeEnabled());
+    expect(screen.getByRole("switch", { name: "E-mail" })).toBeChecked();
+  });
+
+  it("explains a subscribed device whose account channel is off", async () => {
+    push.currentPushState.mockResolvedValue("subscribed");
+    await ready();
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Notifications push" })).toBeChecked());
+    expect(screen.getByText(/coupées pour ton compte/)).toBeInTheDocument();
   });
 
   it("unsubscribes when switched off", async () => {

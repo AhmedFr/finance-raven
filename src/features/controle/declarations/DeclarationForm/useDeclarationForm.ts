@@ -26,8 +26,13 @@ export function useDeclarationForm({ row, today, onSubmit, onDelete }: Pick<Decl
     if (!declaration) return;
     if (!armedDelete) { setArmedDelete(true); return; }
     setBusy(true);
-    await onDelete(declaration);
+    setError(null);
+    const failure = await onDelete(declaration);
     setBusy(false);
+    if (failure) {
+      setArmedDelete(false);
+      setError(failure);
+    }
   };
   return { draft, set, submit, error, busy, armedDelete, requestDelete };
 }
