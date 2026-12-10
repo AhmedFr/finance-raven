@@ -1,0 +1,33 @@
+{
+  "name": "depenses",
+  "baseUrl": "http://localhost:4180",
+  "viewport": { "width": 390, "height": 844 },
+  "steps": [
+    { "goto": "/bienvenue" },
+    { "click": "role=button[name=\"Essayer avec des données de démo\"]" },
+    { "expectVisible": "text=À garder sur ton compte" },
+    { "goto": "/depenses" },
+    { "expectVisible": "[data-testid=\"kpi-spent-month\"]" },
+    { "expectVisible": "[data-testid=\"kpi-subs-now\"]" },
+    { "expectVisible": "[data-testid=\"kpi-subs-next\"]" },
+    { "expectVisible": "text=Changements à venir" },
+    { "expectVisible": "[data-testid=\"upcoming-change\"]" },
+    { "expectVisible": "[data-testid=\"subscription-row\"]" },
+    { "expectVisible": "[data-testid=\"purchase-row\"]" },
+    { "aria": "depenses" },
+    { "shot": "depenses" },
+    { "click": "role=button[name=\"Ajouter un achat\"]" },
+    { "expectVisible": "role=dialog" },
+    { "fill": ["role=dialog >> role=textbox[name=\"Libellé\"]", "Micro de test"] },
+    { "fill": ["role=dialog >> role=textbox[name=\"Montant\"]", "89"] },
+    { "shot": "achat-formulaire" },
+    { "click": "role=dialog >> role=button[name=\"Ajouter\"]" },
+    { "expectText": "Micro de test" },
+    { "shot": "achat-ajoute" },
+    { "click": "role=button[name=\"Changer de formule pour Stockage cloud\"]" },
+    { "expectVisible": "role=dialog" },
+    { "expectText": "Changer de formule" },
+    { "aria": "changement-formule" },
+    { "shot": "changement-formule" }
+  ]
+}

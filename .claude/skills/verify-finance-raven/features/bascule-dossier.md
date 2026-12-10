@@ -5,10 +5,10 @@ Fourth section (`/bascule/dossier`): a document-like page "Dossier pour le RDV c
 ## Sub-features
 
 - `dossier-print`: button "Imprimer ou enregistrer en PDF" calls `window.print()`; the print stylesheet hides the dock, the Bascule sub-nav and the buttons, prints on white and breaks pages between parts.
-- `dossier-zip`: button "Télécharger les CSV (zip)" downloads `dossier-comptable-<date>.zip` with `situation.csv`, `ca-par-annee.csv`, `charges.csv`, `simulateur.csv`, `simulateur-hypotheses.csv`, `questions.csv` (semicolon separated, UTF-8 with BOM, opens in Excel FR).
+- `dossier-zip`: button "Télécharger les CSV (zip)" downloads `dossier-comptable-<date>.zip` with `situation.csv`, `ca-par-annee.csv`, `charges.csv`, `depenses-pro.csv`, `simulateur.csv`, `simulateur-hypotheses.csv`, `questions.csv` (`depenses-pro.csv` lists pro purchases and the yearly cost of pro subscriptions; semicolon separated, UTF-8 with BOM, opens in Excel FR).
 - `dossier-situation`: part 1.
 - `dossier-ca`: part 2, tables per year with the tags Réel, Prévu, Projeté.
-- `dossier-charges`: part 3, "Ajouter une charge" (year, label, amount), edit in place, delete.
+- `dossier-charges`: part 3, "Ajouter une charge" (year, label, amount), edit in place, delete. Below, a read-only list `role=list[name="Dépenses pro"]` with one `data-testid="pro-expense-year"` per year with pro expenses ("<year> · Dépenses pro : <total> (achats ..., abonnements ...)") and the note "Calculé depuis l'onglet Dépenses." The "Total saisi" stays the manual total.
 - `dossier-simulation`: part 4, select "Année du simulateur", four result blocks `data-testid="dossier-result-<option>"`, heading "Hypothèses retenues".
 - `dossier-goals`: part 5, textarea "Objectifs perso".
 - `dossier-questions`: part 6, "Ajouter une question", text "Question N" and answer "Réponse à la question N" per row, "Supprimer la question N".
@@ -23,7 +23,7 @@ Preconditions: demo data loaded.
 
 - `dossier-situation`, `dossier-ca`, `dossier-simulation`: scenario `proofs/bascule-dossier.json`: goto `/bascule/dossier`, `expectVisible` `role=heading[name="Dossier pour le RDV comptable"]`, `expectVisible` `[data-testid="dossier-result-micro"]`, `aria`, `shot` (full page).
 - `dossier-questions`: `expectVisible` `role=textbox[name="Question 1"]`; add one with `fill` on `role=textbox[name="Nouvelle question"]` then click `role=button[name="Ajouter une question"]`.
-- `dossier-zip`: Playwright `waitForEvent("download")` around the click; before the click run `navigator.canShare = undefined` so the browser download path is used instead of the share sheet. Unzip and check the six file names.
+- `dossier-zip`: Playwright `waitForEvent("download")` around the click; before the click run `navigator.canShare = undefined` so the browser download path is used instead of the share sheet. Unzip and check the seven file names.
 - `dossier-print`: not captured by the harness. Use `page.emulateMedia({ media: "print" })` in Playwright to inspect the print layout, or print to PDF by hand.
 - Seeded version 1 migration: `e2e/bascule.spec.ts` writes `{"state": {...}, "version": 1}` under `finance-raven:v1` on a page, reloads, then checks Encaissements still shows the old entries.
 
