@@ -1,0 +1,53 @@
+import { z } from "zod";
+import type { AppConfig } from "../app.types";
+import { SOURCE_MIGRATIONS_DIR } from "../db/migrationsDir";
+import {
+  DEFAULT_PORT,
+  DEFAULT_RP_NAME,
+  DEFAULT_SESSION_TTL_DAYS,
+  DEFAULT_VERSION,
+} from "./config.constants";
+
+const flag = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
+const optional = (value: unknown) => (value === "" ? undefined : value);
+
+const envSchema = z.object({
+  DATABASE_URL: z.string({ error: "variable obligatoire" }).min(1, "variable obligatoire"),
+  PORT: z.preprocess(optional, z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT)),
+  PUBLIC_URL: z.preprocess(optional, z.url().optional()),
+  RP_NAME: z.preprocess(optional, z.string().default(DEFAULT_RP_NAME)),
+  COOKIE_SECURE: z.preprocess(optional, flag.optional()),
+  SESSION_TTL_DAYS: z.preprocess(optional, z.coerce.number().int().min(1).default(DEFAULT_SESSION_TTL_DAYS)),
+  SETUP_TOKEN: z.preprocess(optional, z.string().optional()),
+  TRUST_PROXY: z.preprocess(optional, flag.default(false)),
+  WEB_DIST: z.preprocess(optional, z.string().optional()),
+  MIGRATIONS_DIR: z.preprocess(optional, z.string().default(SOURCE_MIGRATIONS_DIR)),
+  APP_VERSION: z.preprocess(optional, z.string().default(DEFAULT_VERSION)),
+});
+
+export class ConfigError extends Error {}
+
+export function loadConfig(env: Record<string, string | undefined>): AppConfig {
+  const parsed = envSchema.safeParse(env);
+  if (!parsed.success) {
+    const details = parsed.error.issues.map((i) => `${i.path.join(".") || "env"}: ${i.message}`).join("; ");
+    throw new ConfigError(`Configuration invalide (${details})`);
+  }
+  const e = parsed.data;
+  const publicUrl = new URL(e.PUBLIC_URL ?? `http://localhost:${e.PORT}`);
+  return {
+    port: e.PORT,
+    databaseUrl: e.DATABASE_URL,
+    publicUrl,
+    origin: publicUrl.origin,
+    rpId: publicUrl.hostname,
+    rpName: e.RP_NAME,
+    cookieSecure: e.COOKIE_SECURE ?? publicUrl.protocol === "https:",
+    sessionTtlDays: e.SESSION_TTL_DAYS,
+    setupToken: e.SETUP_TOKEN ?? null,
+    trustProxy: e.TRUST_PROXY,
+    webDist: e.WEB_DIST ?? null,
+    migrationsDir: e.MIGRATIONS_DIR,
+    version: e.APP_VERSION,
+  };
+}
