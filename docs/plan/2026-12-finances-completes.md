@@ -1,6 +1,6 @@
 # Plan : de la caisse micro à toutes les finances
 
-Date : 2026-12-08 · Statut : à valider · Suit le lot Bascule (PR #1).
+Date : 2026-12-08 · Statut : validé le 2026-12-10 · Suit le lot Bascule (PR #1).
 
 ## 1. Objectif
 
@@ -211,9 +211,11 @@ Ordre : M0 → M1 → M2 → M3 → M4 → M5 → M6. M3 et M4 peuvent avancer e
 - **Périmètre** : chaque lot doit servir seul. Pas de lot suivant tant que le précédent n'est pas utilisé avec de vraies données pendant au moins une semaine.
 - **Règles fiscales** : chaque taux avec sa source et sa date de vérification, comme dans Bascule.
 
-## 14. Questions ouvertes
+## 14. Choix retenus (2026-12-10)
 
-1. Factures : un outil de facturation externe (par exemple Indy) suffit-il, avec un import de ses factures pour le livre des recettes, ou faut-il émettre les factures dans finance-raven ? Recommandation : importer, ne pas refaire la facturation (la facturation électronique obligatoire passera par une plateforme agréée).
-2. Hébergeur du M1 : un hébergeur managé en attendant le VPS ?
-3. Notifications : Web Push et e-mail, ou aussi Discord ?
-4. Biens et placements : saisie à la main pour commencer (valeur datée) ?
+1. **Factures** : pas de facturation dans finance-raven. L'import des factures d'un outil externe viendra plus tard, hors de ces lots.
+2. **Hébergement** : le mode instance tourne d'abord en local avec Docker Compose (serveur, Postgres, boîte mail de test). Le déploiement sur un hébergeur ou sur le VPS avec Dokploy se fait quand l'hébergeur est choisi, avec la même image.
+3. **Notifications** : Web Push et e-mail (SMTP configurable). Pas de Discord.
+4. **Biens et placements** : saisie à la main, valeur datée.
+5. **Rythme** : les lots s'enchaînent sans attendre une semaine d'usage réel entre deux ; l'utilisateur teste l'app complète à la fin, puis on itère.
+6. **Lecteurs de relevés** : construits d'après les formats d'export publics des banques et marqués « à confirmer » tant qu'ils n'ont pas été testés sur un vrai fichier ; l'écran de correspondance des colonnes couvre les écarts.
