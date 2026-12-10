@@ -1,0 +1,5 @@
+"TransferWise ID","Date","Amount","Currency","Description","Payment Reference","Running Balance","Exchange From","Exchange To","Exchange Rate","Payer Name","Payee Name","Payee Account Number","Merchant","Card Last Four Digits","Card Holder Full Name","Attachment","Note","Total fees"
+"CARD-1003004005","25-11-2026","-4.50","EUR","Card transaction of 4.50 EUR issued by Café","","1987.50","","","","","","","Café","1234","Alex Exemple","","","0.00"
+"TRANSFER-1003004004","12-11-2026","-1500.00","EUR","Sent money to Compte courant perso","Virement","1992.00","","","","","Compte courant perso","FR7630002000000000000000000","","","","","","0.00"
+"TRANSFER-1003004003","06-11-2026","3000.00","EUR","Received money from Client Nord with reference FACT-2026-11","FACT-2026-11","3492.00","","","","Client Nord","","","","","","","","0.00"
+"CARD-1003004002","03-11-2026","-8.00","EUR","Card transaction of 8.00 EUR issued by Hébergement web","","492.00","","","","","","","Hébergement web","1234","Alex Exemple","","","0.00"
