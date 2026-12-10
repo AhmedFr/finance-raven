@@ -59,7 +59,7 @@ Ton état local ne passe pas tout seul sur l'instance. Dans l'app locale, ouvre 
 - à la première ouverture, choisis « J'ai une sauvegarde » sur la page d'accueil ;
 - sinon, ouvre Réglages, « Importer une sauvegarde », puis « Remplacer ».
 
-Les sauvegardes des versions 1, 2, 3, 4 et 5 sont acceptées. L'import remplace l'état de l'instance, et tes chiffres sont les mêmes que dans l'app locale. Une sauvegarde version 4 ou 5 contient aussi tes comptes, relevés et transactions et remplace ceux de l'instance. Une sauvegarde version 5 porte en plus le budget, stocké dans le document d'état de l'instance (catégories, règles, dettes). Les versions 1 à 4 reçoivent les catégories par défaut, sans règle ni dette. Une sauvegarde version 1, 2 ou 3 ne touche pas aux relevés déjà importés.
+Les sauvegardes des versions 1 à 6 sont acceptées. L'import remplace l'état de l'instance, et tes chiffres sont les mêmes que dans l'app locale. Une sauvegarde version 4, 5 ou 6 contient aussi tes comptes, relevés et transactions et remplace ceux de l'instance. La version 5 ajoute les caisses ; la version 6 porte en plus le budget, stocké dans le document d'état de l'instance (catégories, règles, dettes). Les versions 4 et 5 reçoivent les catégories par défaut, sans règle ni dette ; les versions 1 à 3 gardent le budget déjà présent. Une sauvegarde version 1, 2 ou 3 ne touche pas aux relevés déjà importés.
 
 ## Relevés bancaires
 
@@ -79,7 +79,7 @@ Le fichier d'origine de chaque relevé est conservé tel quel dans Postgres (5 M
 
 Les taux de change viennent de la Banque centrale européenne. Au démarrage puis toutes les 6 heures, le serveur charge l'historique complet la première fois, puis les 90 derniers jours ou le fichier du jour, et ne garde que l'USD, la GBP et le CHF. Mets `ECB_SYNC=false` pour désactiver cette synchronisation, et `ECB_BASE_URL` pour pointer vers un autre dossier. Le serveur ne contacte que la BCE, et rien d'autre. Si elle est injoignable, le serveur continue de fonctionner : les virements internes et les encaissements utilisent alors le taux du profil.
 
-La sauvegarde JSON exportée est en version 5 : elle contient le budget (catégories, règles, dettes), les relevés, sans les fichiers d'origine. Importe-la sur l'instance avec « Remplacer » pour retrouver tes comptes et tes transactions. Les formats de relevés lus sont marqués « Format à confirmer » tant qu'ils n'ont pas été vérifiés sur un vrai fichier de ta banque.
+La sauvegarde JSON exportée est en version 6 : elle contient les caisses, le budget (catégories, règles, dettes), les relevés, sans les fichiers d'origine. Importe-la sur l'instance avec « Remplacer » pour retrouver tes comptes et tes transactions. Les formats de relevés lus sont marqués « Format à confirmer » tant qu'ils n'ont pas été vérifiés sur un vrai fichier de ta banque.
 
 ## Budget
 

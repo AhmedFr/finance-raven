@@ -6,7 +6,7 @@ import { pendingRows } from "./pendingRows";
 const entry: Entry = { id: "e1", date: "2026-11-06", sourceId: "s", label: "Mission novembre", amount: 3000, currency: "EUR", eurReceived: 2950, status: "recu", zone: "FR" };
 const tx = (over: Partial<Transaction> = {}): Transaction => ({
   id: "t1", accountId: "a", statementId: null, date: "2026-11-06", amount: 3000, currency: "EUR", rawLabel: "VIR", counterparty: null,
-  fingerprint: "f", categoryId: null, transferPairId: null, entryId: "e1", taxPaymentRef: null, ...over,
+  fingerprint: "f", categoryId: null, categoryRuleId: null, transferPairId: null, entryId: "e1", taxPaymentRef: null, expenseRef: null, ...over,
 });
 const base = { entries: [entry], transactions: [tx()], eurOf: (e: Entry) => e.eurReceived ?? e.amount, lookup: () => 1 };
 

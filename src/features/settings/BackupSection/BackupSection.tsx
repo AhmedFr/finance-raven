@@ -16,7 +16,7 @@ import styles from "./BackupSection.module.css";
 export function BackupSection() {
   const instance = useInstanceStatus((s) => s.mode === "instance");
   const { profile, sources, entries, paid, bascule, expenses, caisses, budget, lastExportAt, markExported } = useAppStore(
-    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, budget: s.budget, budget, lastExportAt: s.lastExportAt, markExported: s.markExported })),
+    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, budget: s.budget, lastExportAt: s.lastExportAt, markExported: s.markExported })),
   );
   const [error, setError] = useState<string | null>(null);
   const exportNow = async () => {

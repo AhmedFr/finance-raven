@@ -38,5 +38,5 @@ Preconditions: demo data loaded (it has a pro "Stockage cloud" at 10 € / mois 
 - Cancelling before a scheduled price change drops that change from "Changements à venir" (it falls after the last day).
 - Amounts use `Intl` spaces (narrow no-break): match with `\s` or `toContainText` on a regex.
 - Scope the fields to `role=dialog`: labels such as "Montant" and "Usage" exist in several drawers.
-- Data is in `localStorage` (store version 3); the backup export includes `expenses` and the `budget` (categories, rules, debts).
+- Data is in `localStorage` (store version 5); the backup export includes `expenses` and the `budget` (categories, rules, debts).
 - The dock shows "Entrées" for Encaissements; its accessible name stays "Encaissements".

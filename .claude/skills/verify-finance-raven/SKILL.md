@@ -19,7 +19,7 @@ pnpm build && pnpm preview --port 4180 --strictPort
 
 Pick a free port yourself (`lsof -nP -iTCP:4180 -sTCP:LISTEN` must print nothing). Do not use 4173 for a manual run: `playwright.config.ts` (`E2E_PORT` changes it) starts its own server there with `reuseExistingServer` enabled locally, so a server of yours left on 4173 would be reused silently by `pnpm e2e` and could serve a stale build.
 
-The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 4 and a persisted version 1 or 2 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
+The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 5 and a persisted version 1 or 2 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
 
 Run it in the background and keep its process id: `pnpm preview ... & echo $! > .proof/preview.pid` (create `.proof/` first, it is git-ignored).
 
