@@ -8,10 +8,15 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && pnpm --filter finance-raven-server test",
+    "test:web": "vitest run",
+    "test:server": "pnpm --filter finance-raven-server test",
     "test:watch": "vitest",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && pnpm --filter finance-raven-server typecheck",
     "e2e": "playwright test",
+    "e2e:instance": "playwright test -c playwright.instance.config.ts",
+    "server:build": "pnpm --filter finance-raven-server build",
+    "demo-backup": "pnpm --filter finance-raven-server exec tsx ../scripts/demo-backup.ts",
     "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -19,13 +24,14 @@
   "dependencies": {
     "@fontsource/geist-sans": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@simplewebauthn/browser": "^14.2.0",
     "lucide-react": "^1.53.0",
     "modele-social": "^11.1.0",
     "publicodes": "^1.10.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router": "^8.4.0",
-    "zod": "^4.6.5",
+    "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

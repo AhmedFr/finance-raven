@@ -120,10 +120,12 @@ const baseData = z.object({
   paid: z.object({ urssaf: flags, ir: flags, cfe: flags }),
 });
 
+export const appDataSchema = baseData.extend({ bascule: basculeSchema, expenses: expensesSchema });
+
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
 export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(1), data: baseData }),
   z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
-  z.object({ ...header, version: z.literal(3), data: baseData.extend({ bascule: basculeSchema, expenses: expensesSchema }) }),
+  z.object({ ...header, version: z.literal(3), data: appDataSchema }),
 ]);
