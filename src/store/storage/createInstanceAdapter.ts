@@ -2,6 +2,7 @@ import type { StateDocument } from "../../instance/api/contract";
 import { clearCache, readCache, writeCache } from "../../instance/cache/instanceCache";
 import { SAVE_DEBOUNCE_MS } from "../../instance/instance.constants";
 import { notice } from "../../instance/status/notices.constants";
+import { clearPending } from "../../instance/cache/pendingCache";
 import { listenToBrowser } from "./adapterEvents";
 import { canonicalJson } from "./canonicalJson";
 import { createErrorHandler } from "./errorHandler";
@@ -19,6 +20,7 @@ export function createInstanceAdapter(deps: InstanceAdapterDeps): InstanceAdapte
   const applyDocument = (doc: StateDocument) => {
     state.epoch += 1;
     queue.discard();
+    clearPending(deps.cache);
     state.revision = doc.revision;
     if (doc.data) {
       state.lastSynced = canonicalJson(doc.data);
@@ -65,7 +67,18 @@ export function createInstanceAdapter(deps: InstanceAdapterDeps): InstanceAdapte
 
   const recovery = createOfflineRecovery(() => void reloadAfterOffline());
 
-  const { loadRemote, reloadAfterOffline } = createRemoteLoader({ deps, state, recovery, applyDocument, goOffline, unauthorized });
+  const { loadRemote, reloadAfterOffline } = createRemoteLoader({
+    deps,
+    state,
+    recovery,
+    applyDocument,
+    goOffline,
+    unauthorized,
+    reapply: (pending, doc) => {
+      writeCache(deps.cache, { revision: doc.revision, schemaVersion: pending.schemaVersion, state: pending.state, savedAt: pending.savedAt });
+      queue.submit({ state: pending.state, version: pending.schemaVersion });
+    },
+  });
 
   const stopListening = listenToBrowser({
     onLeave: () => {
@@ -105,6 +118,7 @@ export function createInstanceAdapter(deps: InstanceAdapterDeps): InstanceAdapte
       state.offline = false;
       state.blocked = false;
       clearCache(deps.cache);
+      clearPending(deps.cache);
     },
     setOffline: goOffline,
     hasCache: () => readCache(deps.cache) !== null,

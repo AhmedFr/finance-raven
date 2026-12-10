@@ -3,7 +3,7 @@ import { INSTANCE_CACHE_KEY } from "../instance.constants";
 
 export type CacheStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-const cachedDocumentSchema = z.object({
+export const cachedDocumentSchema = z.object({
   revision: z.number().int().min(0),
   schemaVersion: z.number().int().min(1),
   state: z.record(z.string(), z.unknown()),

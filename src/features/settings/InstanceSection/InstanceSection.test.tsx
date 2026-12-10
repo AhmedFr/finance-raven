@@ -39,6 +39,14 @@ describe("InstanceSection", () => {
     expect(await screen.findByText("1 passkey")).toBeInTheDocument();
   });
 
+  it("lays out the passkey button like its sibling action", () => {
+    render(<InstanceSection />);
+    const add = screen.getByRole("button", { name: "Ajouter une passkey" });
+    const out = screen.getByRole("button", { name: "Se déconnecter" });
+    expect(add.parentElement).toBe(out.parentElement);
+    expect(add.className).toBe(out.className);
+  });
+
   it("logs out", async () => {
     instanceModule.logout.mockResolvedValue(undefined);
     render(<InstanceSection />);

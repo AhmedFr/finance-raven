@@ -1,5 +1,8 @@
 import { isApiError } from "../../instance/api/apiError";
+import { readPending, type PendingEdit } from "../../instance/cache/pendingCache";
 import type { StateDocument } from "../../instance/api/contract";
+import { notice } from "../../instance/status/notices.constants";
+import { canonicalJson } from "./canonicalJson";
 import type { InstanceAdapterDeps, LoadResult } from "./instanceAdapter.types";
 import type { createOfflineRecovery } from "./offlineRecovery";
 import type { SyncState } from "./syncState";
@@ -11,15 +14,25 @@ export interface RemoteLoaderOptions {
   applyDocument: (doc: StateDocument) => void;
   goOffline: () => void;
   unauthorized: () => void;
+  reapply: (pending: PendingEdit, doc: StateDocument) => void;
 }
 
-export function createRemoteLoader({ deps, state, recovery, applyDocument, goOffline, unauthorized }: RemoteLoaderOptions) {
+export function createRemoteLoader({ deps, state, recovery, applyDocument, goOffline, unauthorized, reapply }: RemoteLoaderOptions) {
   let reloading = false;
+
+  const settlePending = (pending: PendingEdit, doc: StateDocument) => {
+    if (doc.data && canonicalJson(pending.state) === canonicalJson(doc.data)) return;
+    if (doc.revision === pending.baseRevision && doc.schemaVersion === pending.schemaVersion) return reapply(pending, doc);
+    deps.onStatus({ notice: notice("pending_lost") });
+  };
 
   const loadRemote = async (): Promise<LoadResult> => {
     try {
-      applyDocument(await deps.api.getState());
+      const doc = await deps.api.getState();
+      const pending = readPending(deps.cache);
+      applyDocument(doc);
       state.offline = false;
+      if (pending) settlePending(pending, doc);
       recovery.stop();
       deps.onStatus({ sync: "idle" });
       return "ok";

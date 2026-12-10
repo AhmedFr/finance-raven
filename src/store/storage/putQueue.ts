@@ -1,5 +1,6 @@
 import type { PutStateRequest, StateDocument } from "../../instance/api/contract";
 import { writeCache } from "../../instance/cache/instanceCache";
+import { clearPending, writePending } from "../../instance/cache/pendingCache";
 import { KEEPALIVE_MAX_BYTES } from "../../instance/instance.constants";
 import { canonicalJson } from "./canonicalJson";
 import type { InstanceAdapterDeps } from "./instanceAdapter.types";
@@ -25,6 +26,7 @@ export function createPutQueue({ deps, state, debounceMs, now, onConflict, onErr
   let pending: Job | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let chain: Promise<void> = Promise.resolve();
+  let inFlight = false;
 
   const stopTimer = () => {
     if (timer !== null) clearTimeout(timer);
@@ -40,15 +42,22 @@ export function createPutQueue({ deps, state, debounceMs, now, onConflict, onErr
     const keepalive = byteLength(JSON.stringify(body)) < KEEPALIVE_MAX_BYTES;
     const startedAt = state.epoch;
     deps.onStatus({ sync: "saving" });
+    inFlight = true;
     try {
       const result = await deps.api.putState(body, { keepalive });
+      inFlight = false;
       if (state.epoch !== startedAt) return;
-      if (result.kind === "conflict") return onConflict(result.current);
+      if (result.kind === "conflict") {
+        clearPending(deps.cache);
+        return onConflict(result.current);
+      }
       state.revision = result.revision;
       state.lastSynced = job.json;
       writeCache(deps.cache, { revision: state.revision, schemaVersion: job.version, state: job.state, savedAt: now().toISOString() });
+      if (!pending && timer === null) clearPending(deps.cache);
       deps.onStatus({ sync: pending || timer !== null ? "saving" : "saved", lastSavedAt: result.updatedAt });
     } catch (error) {
+      inFlight = false;
       if (state.epoch === startedAt) onError(error);
     }
   }
@@ -64,9 +73,16 @@ export function createPutQueue({ deps, state, debounceMs, now, onConflict, onErr
       const json = canonicalJson(parsed.state);
       if (json === state.lastSynced) {
         pending = null;
+        clearPending(deps.cache);
         return stopTimer();
       }
       pending = { ...parsed, json };
+      writePending(deps.cache, {
+        baseRevision: state.revision + (inFlight ? 1 : 0),
+        schemaVersion: parsed.version,
+        state: parsed.state as Record<string, unknown>,
+        savedAt: now().toISOString(),
+      });
       stopTimer();
       timer = setTimeout(() => {
         timer = null;
