@@ -1,0 +1,88 @@
+{
+  "name": "sidebar",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "steps": [
+    {
+      "goto": "/bienvenue"
+    },
+    {
+      "click": "role=button[name=\"Essayer avec des données de démo\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"keep-total\"]"
+    },
+    {
+      "expectVisible": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Replier la navigation\"s]"
+    },
+    {
+      "expectText": "finance-raven"
+    },
+    {
+      "aria": "accueil"
+    },
+    {
+      "shot": "accueil"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Bascule\"s]"
+    },
+    {
+      "expectUrl": "/bascule/calendrier"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Simulateur\"s]"
+    },
+    {
+      "expectUrl": "/bascule/simulateur"
+    },
+    {
+      "expectVisible": "[data-testid=\"status-result-micro\"]"
+    },
+    {
+      "aria": "simulateur"
+    },
+    {
+      "shot": "simulateur"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Replier la navigation\"s]"
+    },
+    {
+      "expectVisible": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Déplier la navigation\"s]"
+    },
+    {
+      "hover": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Échéances\"s]"
+    },
+    {
+      "expectVisible": "role=tooltip"
+    },
+    {
+      "shot": "replie"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Déplier la navigation\"s]"
+    },
+    {
+      "expectVisible": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Replier la navigation\"s]"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Réglages\"s]"
+    },
+    {
+      "expectUrl": "/reglages"
+    },
+    {
+      "expectVisible": "role=navigation[name=\"Navigation principale\"] >> role=link[name=\"Notifications\"s]"
+    },
+    {
+      "aria": "reglages"
+    },
+    {
+      "shot": "reglages"
+    }
+  ]
+}

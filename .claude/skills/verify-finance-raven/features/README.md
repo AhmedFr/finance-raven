@@ -17,9 +17,9 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 - Handles first: `role=...[name="..."]`, `data-testid`, route paths. Never coordinates.
 - Réglages card "Budget" (right after "Données") has links "Budget du mois", "Catégories et règles", "Dettes"; sub-nav `nav[aria-label="Sections Budget"]` with "Mois", "Catégories", "Dettes".
 - Réglages card "Données" (after "Instance") has links "Importer un relevé", "Comptes", "Transactions"; sub-nav `nav[aria-label="Sections Données"]`.
-- Navigation (see `navigation.md`): `nav[aria-label="Navigation principale"]` is the dock below 1024 px (links "Accueil", "Pro", "Perso", "Caisses" and button "Plus") and the sidebar from 1024 px (every page). Every other page on mobile: `role=button[name="Plus"]`, then `role=dialog[name="Toutes les pages"] >> role=link[name="Réglages"]` (also "Encaissements", "Dépenses", "Impôts", "Bascule", "Patrimoine", "Biens", "Échéances", "Caisses"...). Playwright: `goToPage(page, name)` from `e2e/support/nav.ts` (copy in `e2e-instance/helpers/nav.ts`) does both. Prefer `goto` for deep pages in proofs.
+- Navigation (see `navigation.md`): `nav[aria-label="Navigation principale"]` is the dock below 1024 px (links "Accueil", "Pro", "Perso", "Caisses" and button "Plus") and the sidebar from 1024 px (every page, groups with children, counts, collapsible to icons, footer with Réglages, Notifications and Guide). The mobile sheet ends with an "Application" group (Réglages, Notifications, Guide). Every other page on mobile: `role=button[name="Plus"]`, then `role=dialog[name="Toutes les pages"] >> role=link[name="Réglages"]` (also "Encaissements", "Dépenses", "Impôts", "Bascule", "Patrimoine", "Biens", "Échéances", "Caisses"...). Playwright: `goToPage(page, name)` from `e2e/support/nav.ts` (copy in `e2e-instance/helpers/nav.ts`) does both. Prefer `goto` for deep pages in proofs.
 - Euro amounts: read a `data-testid` and parse (`parseEuros` in `e2e/support/money.ts`), never compare raw strings (narrow no-break spaces, comma decimals).
-- Playwright projects: `mobile` (iPhone 13 on chromium, 390 px), `mobile-webkit` (only `layout.spec.ts`), `desktop` (Desktop Chrome 1280x800, only `navigation.desktop.spec.ts`).
+- Playwright projects: `mobile` (iPhone 13 on chromium, 390 px), `mobile-webkit` (only `layout.spec.ts`), `desktop` (Desktop Chrome 1280x800, only `navigation.desktop.spec.ts` and `sidebar.captures.spec.ts`).
 - Bascule sub-nav: `nav[aria-label="Sections Bascule"]` with links "Calendrier", "Simulateur", "Activités", "Dossier".
 - Drawers are `role=dialog`; the date field is an `input[type=date]` filled with `YYYY-MM-DD`.
 - Wait with `expectVisible` or `waitFor`, not fixed delays. The simulator engine loads lazily: wait for `[data-testid="status-result-micro"]`.
@@ -36,7 +36,7 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 | --- | --- | --- |
 | landing | [landing.md](landing.md) | Public page with the figure and "Commencer" |
 | onboarding | [onboarding.md](onboarding.md) | Three steps to create the profile, or load demo data |
-| navigation | [navigation.md](navigation.md) | Sidebar on desktop, dock of four tabs and the "Plus" sheet on mobile |
+| navigation | [navigation.md](navigation.md) | Sidebar on desktop (groups, children, counts, icon mode, footer), dock of four tabs and the "Plus" sheet on mobile; proof `proofs/sidebar.json` |
 | accueil | [accueil.md](accueil.md) | Dashboard: keep aside, net worth, available money, deadlines, "À vérifier", KPIs, chart |
 | echeances | [echeances.md](echeances.md) | Next deadlines tile and the `/echeances` page |
 | patrimoine | [patrimoine.md](patrimoine.md) | Net worth, monthly curve, assets (biens) CRUD |
