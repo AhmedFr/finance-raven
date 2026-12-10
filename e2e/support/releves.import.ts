@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { fixturePath } from "./releves.fixtures";
 import { readCount, readOptionalCount } from "./releves.counts";
+import { goToPage } from "./nav";
 import { TEXTS } from "./releves.constants";
 import type { MonthImport } from "./releves.constants";
 
@@ -12,7 +13,7 @@ export interface PreviewCounts {
 }
 
 export async function openImportScreen(page: Page): Promise<void> {
-  await page.getByRole("link", { name: TEXTS.settingsLink, exact: true }).click();
+  await goToPage(page, TEXTS.settingsLink);
   await expect(page.getByText(TEXTS.dataCard, { exact: true }).first()).toBeVisible();
   await page.getByRole("link", { name: TEXTS.importLink, exact: true }).click();
   await expect(page).toHaveURL(/\/donnees\/import/);

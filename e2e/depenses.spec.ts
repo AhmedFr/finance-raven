@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { goToPage } from "./support/nav";
 
 const y = new Date().getFullYear();
 const STORAGE_KEY = "finance-raven:v1";
@@ -57,7 +58,7 @@ test("Dépenses: log a purchase and a subscription, change its price, filter, ca
   const expectedCharges = PURCHASE_AMOUNT + SUBSCRIPTION_AMOUNT;
   await seedV1(page);
 
-  await page.getByRole("link", { name: "Dépenses", exact: true }).click();
+  await goToPage(page, "Dépenses");
   await expect(page).toHaveURL(/\/depenses/);
   await expect(page.getByRole("heading", { name: "Dépenses", level: 1 })).toBeVisible();
   await expect(page.getByText("Aucun achat pour l'instant.")).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { goToPage } from "./support/nav";
 
 const y = new Date().getFullYear();
 
@@ -26,7 +27,7 @@ test("setup, add an entry, data survives a reload", async ({ page }) => {
   await page.getByRole("button", { name: "Terminer" }).click();
   await expect(page.getByText("À garder sur ton compte")).toBeVisible();
 
-  await page.getByRole("link", { name: "Encaissements" }).click();
+  await goToPage(page, "Encaissements");
   await page.getByRole("button", { name: "Ajouter un encaissement" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Date d'encaissement").fill(`${y}-02-10`);
@@ -36,7 +37,7 @@ test("setup, add an entry, data survives a reload", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByText("Client Test")).toBeVisible();
-  await page.getByRole("link", { name: "Accueil" }).click();
+  await goToPage(page, "Accueil");
   await expect(page.getByTestId("keep-total")).toHaveText(/[1-9]/);
 });
 

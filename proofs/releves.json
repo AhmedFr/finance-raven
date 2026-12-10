@@ -34,7 +34,10 @@
       "expectText": "À garder sur ton compte"
     },
     {
-      "click": "role=link[name=\"Réglages\"]"
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Réglages\"]"
     },
     {
       "expectVisible": "role=link[name=\"Importer un relevé\"]"

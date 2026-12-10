@@ -11,7 +11,7 @@ The taxes screen at `/impots`: URSSAF periods with "payé" checkboxes, the incom
 
 ## How to get to it (user POV)
 
-- Dock link "Impôts", or `/impots`.
+- Mobile: "Plus" sheet, link "Impôts". Desktop: sidebar link "Impôts". Or `/impots`.
 
 ## Driving it with proof CLI and Playwright
 

@@ -17,7 +17,7 @@ The expenses screen at `/depenses`: purchases and subscriptions, pro and perso, 
 
 ## How to get to it (user POV)
 
-- Dock link "Dépenses" (between "Entrées" and "Impôts"; "Entrées" is the visible text of the Encaissements link), or `/depenses`.
+- Mobile: dock tab "Perso" (it opens `/depenses` until Budget exists) or "Plus" sheet, link "Dépenses". Desktop: sidebar section "Perso", link "Dépenses". Or `/depenses`.
 
 ## Driving it with proof CLI and Playwright
 
@@ -28,8 +28,7 @@ Preconditions: demo data loaded (it has a pro "Stockage cloud" at 10 € / mois 
 - `depenses-price-change`: click `role=button[name="Changer de formule pour Stockage cloud"]`, `expectVisible` `role=dialog`.
 - `depenses-price-change` (after end): close with `role=dialog >> role=button[name="Annuler"]`, click `role=button[name="Changer de formule pour Streaming vidéo"]` (ends next month), fill `role=dialog >> role=textbox[name="Montant"]` with `15` and `role=dialog >> input[type=date]` with `2099-01-01`, `expectVisible` `[data-testid="price-change-after-end"]`, click `role=dialog >> role=button[name="Programmer le changement"]`, `expectVisible` `role=alert`, `aria` and `shot` `formule-apres-fin`.
 - Exact amounts and dates (price change, cancel, link to the simulator): Playwright from a seeded v1 state, see `e2e/depenses.spec.ts` (dates computed from `new Date()`, amounts matched with `Intl.NumberFormat("fr-FR")` and `\s` for the narrow no-break space).
-- Bank links: `e2e/budget.spec.ts` adds the subscription "Spotify" (Perso, 11,99, "Par mois", from 2026-01-01), confirms the suggestion on `/budget?mois=2026-12`, then expects `subscription-paid` on its row.
-- Layout: `e2e/layout.spec.ts` checks `/depenses` at 360 px (no overflow, six dock links on one row inside the dock); it also checks that no dock label is truncated at 360 and 390 px, light and dark.
+- Layout: `e2e/layout.spec.ts` checks `/depenses` at 360 px (no overflow, four dock links and the "Plus" button on one row inside the dock); it also checks that no dock label is truncated at 360 and 390 px, light and dark.
 
 ## Gotchas
 
@@ -38,5 +37,6 @@ Preconditions: demo data loaded (it has a pro "Stockage cloud" at 10 € / mois 
 - Cancelling before a scheduled price change drops that change from "Changements à venir" (it falls after the last day).
 - Amounts use `Intl` spaces (narrow no-break): match with `\s` or `toContainText` on a regex.
 - Scope the fields to `role=dialog`: labels such as "Montant" and "Usage" exist in several drawers.
-- Data is in `localStorage` (store version 5); the backup export includes `expenses` and the `budget` (categories, rules, debts).
+- Data is in `localStorage` (store version 6); the backup export includes `expenses`, the `budget` (categories, rules, debts) and the `patrimoine`.
 - The dock shows "Entrées" for Encaissements; its accessible name stays "Encaissements".
+- Drive navigation with `goToPage(page, "Dépenses")` from `e2e/support/nav.ts` or the "Plus" sheet in proofs.

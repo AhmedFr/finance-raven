@@ -4,11 +4,12 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 
 ## Baseline
 
-- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`, `/donnees/comptes`, `/donnees/import`, `/donnees/transactions`, `/caisses`, `/caisses/regle`, `/caisses/<id>` (an envelope), `/budget`, `/budget/categories`, `/budget/dettes` (no dock tab), Réglages cards "Caisses" and "Budget", Accueil cards "Caisses" and "Budget" (`/donnees` redirects to `/donnees/comptes`). `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
+- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil, the dashboard), `/echeances`, `/patrimoine`, `/patrimoine/biens`, `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`, `/donnees/comptes`, `/donnees/import`, `/donnees/transactions`, `/caisses`, `/caisses/regle`, `/caisses/<id>` (an envelope), `/budget`, `/budget/categories`, `/budget/dettes`, Réglages cards "Caisses" and "Budget", Accueil cards "Caisses" and "Budget" (`/donnees` redirects to `/donnees/comptes`). `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
 - Seed data: on `/bienvenue`, click "Essayer avec des données de démo". It loads three invented clients (Acme Inc., Studio Nord, Atelier Lumen), entries for the previous and current year, demo expenses (pro and perso purchases, four subscriptions, one pro price change scheduled for the first day of next month) and a Bascule demo (three activities, two projections, one charge, a meeting date next March).
 - Instance mode: same app served by the self-hosted server (URL from `SKILL.md` "Instance mode", for example `http://localhost:8090`). Behind a gate: a fresh instance shows the setup screen (`h1` "Créer ton compte"), then an optional passkey step, then the landing; an instance with an owner shows "Connexion" until you sign in. Seed by importing the backup file made with `pnpm demo-backup .proof/demo-backup.json` (landing "J'ai une sauvegarde", or Réglages "Importer une sauvegarde", then "Remplacer"). Local mode (static preview) has no gate and no instance UI.
-- Budget seed: the statements seed, plus `fixtures/budget/revolut-2026-12.csv` imported into the existing "Revolut" account. The demo data already carries budget targets and one debt. Budget screens depend on today: in Playwright call `page.clock.setFixedTime(new Date("2026-12-15T10:00:00"))` before the first navigation.
-- Statements seed: import `fixtures/releves/base-backup.json` (backup version 4, invented; Caisses data is backup version 5, budget data version 6) from the landing, then import the four files of `fixtures/releves/` with `donnees-import.md`. Local statements live in the IndexedDB database `finance-raven-releves`, not in `localStorage`.
+- Net worth seed: the statements seed below, with the clock fixed at 2026-12-15 (`page.clock.setFixedTime`) so deadlines, balances and the missing statement alert are stable. The demo data also carries two assets, "Appartement" and "Assurance vie".
+- Budget seed: the statements seed, plus `fixtures/budget/revolut-2026-12.csv` imported into the existing "Revolut" account. The demo data already carries budget targets and one debt, which is subtracted from the net worth. Budget screens depend on today: in Playwright call `page.clock.setFixedTime(new Date("2026-12-15T10:00:00"))` before the first navigation.
+- Statements seed: import `fixtures/releves/base-backup.json` (backup version 4, invented; Caisses data is backup version 5, budget data version 6, assets backup version 7) from the landing, then import the four files of `fixtures/releves/` with `donnees-import.md`. Local statements live in the IndexedDB database `finance-raven-releves`, not in `localStorage`.
 - Doctor: the commands in `SKILL.md` (port owned by your process, HTTP 200 on `/bienvenue`, `dist/` newer than the sources).
 
 ## Driving conventions
@@ -16,7 +17,9 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 - Handles first: `role=...[name="..."]`, `data-testid`, route paths. Never coordinates.
 - Réglages card "Budget" (right after "Données") has links "Budget du mois", "Catégories et règles", "Dettes"; sub-nav `nav[aria-label="Sections Budget"]` with "Mois", "Catégories", "Dettes".
 - Réglages card "Données" (after "Instance") has links "Importer un relevé", "Comptes", "Transactions"; sub-nav `nav[aria-label="Sections Données"]`.
-- Dock: `role=link[name="Accueil"]`, "Encaissements" (visible text "Entrées", accessible name "Encaissements"), "Dépenses", "Impôts", "Bascule", "Réglages" in `nav[aria-label="Navigation principale"]`.
+- Navigation (see `navigation.md`): `nav[aria-label="Navigation principale"]` is the dock below 1024 px (links "Accueil", "Pro", "Perso", "Caisses" and button "Plus") and the sidebar from 1024 px (every page). Every other page on mobile: `role=button[name="Plus"]`, then `role=dialog[name="Toutes les pages"] >> role=link[name="Réglages"]` (also "Encaissements", "Dépenses", "Impôts", "Bascule", "Patrimoine", "Biens", "Échéances", "Caisses"...). Playwright: `goToPage(page, name)` from `e2e/support/nav.ts` (copy in `e2e-instance/helpers/nav.ts`) does both. Prefer `goto` for deep pages in proofs.
+- Euro amounts: read a `data-testid` and parse (`parseEuros` in `e2e/support/money.ts`), never compare raw strings (narrow no-break spaces, comma decimals).
+- Playwright projects: `mobile` (iPhone 13 on chromium, 390 px), `mobile-webkit` (only `layout.spec.ts`), `desktop` (Desktop Chrome 1280x800, only `navigation.desktop.spec.ts`).
 - Bascule sub-nav: `nav[aria-label="Sections Bascule"]` with links "Calendrier", "Simulateur", "Activités", "Dossier".
 - Drawers are `role=dialog`; the date field is an `input[type=date]` filled with `YYYY-MM-DD`.
 - Wait with `expectVisible` or `waitFor`, not fixed delays. The simulator engine loads lazily: wait for `[data-testid="status-result-micro"]`.
@@ -33,7 +36,10 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 | --- | --- | --- |
 | landing | [landing.md](landing.md) | Public page with the figure and "Commencer" |
 | onboarding | [onboarding.md](onboarding.md) | Three steps to create the profile, or load demo data |
-| accueil | [accueil.md](accueil.md) | What to keep aside, KPIs, chart, "À vérifier" checks |
+| navigation | [navigation.md](navigation.md) | Sidebar on desktop, dock of four tabs and the "Plus" sheet on mobile |
+| accueil | [accueil.md](accueil.md) | Dashboard: keep aside, net worth, available money, deadlines, "À vérifier", KPIs, chart |
+| echeances | [echeances.md](echeances.md) | Next deadlines tile and the `/echeances` page |
+| patrimoine | [patrimoine.md](patrimoine.md) | Net worth, monthly curve, assets (biens) CRUD |
 | encaissements | [encaissements.md](encaissements.md) | Entries by month, add and edit, net cumulé |
 | depenses | [depenses.md](depenses.md) | Purchases, subscriptions with dated prices, pro and perso |
 | impots | [impots.md](impots.md) | URSSAF periods, income tax comparison, thresholds |

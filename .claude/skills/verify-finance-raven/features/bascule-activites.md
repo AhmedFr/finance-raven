@@ -14,7 +14,7 @@ Third section (`/bascule/activites`): the registry of the activities you run or 
 
 ## How to get to it (user POV)
 
-- Dock "Bascule", then sub-nav link "Activités", or `/bascule/activites`.
+- Mobile: "Plus" sheet, link "Bascule", then sub-nav link "Activités". Desktop: sidebar link "Activités". Or `/bascule/activites`.
 
 ## Driving it with proof CLI and Playwright
 
