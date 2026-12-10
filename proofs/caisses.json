@@ -320,37 +320,37 @@
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Pourcentage du brut\"]",
+        "role=textbox[name=\"Pourcentage du brut\"]",
         "25"
       ]
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Montant fixe\"]",
+        "role=textbox[name=\"Montant fixe\"]",
         "1000"
       ]
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Pourcentage pour Précaution\"]",
+        "role=textbox[name=\"Pourcentage pour Précaution\"]",
         "60"
       ]
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Pourcentage pour Projets\"]",
+        "role=textbox[name=\"Pourcentage pour Projets\"]",
         "40"
       ]
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Pourcentage pour Achat immobilier\"]",
+        "role=textbox[name=\"Pourcentage pour Achat immobilier\"]",
         "0"
       ]
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Exemple sur un encaissement de\"]",
+        "role=textbox[name=\"Exemple sur un encaissement de\"]",
         "3000"
       ]
     },
@@ -392,7 +392,7 @@
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Objectif\"]",
+        "role=textbox[name=\"Objectif\"]",
         "500"
       ]
     },
@@ -449,7 +449,7 @@
     },
     {
       "fill": [
-        "role=spinbutton[name=\"Montant\"]",
+        "role=textbox[name=\"Montant\"]",
         "1000"
       ]
     },
