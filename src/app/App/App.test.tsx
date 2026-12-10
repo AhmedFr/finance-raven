@@ -59,6 +59,12 @@ describe("App routing", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Importer un relevé" }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByTestId("statement-file-input")).toBeInTheDocument();
   }, 15000);
+  it("keeps the main navigation landmark on every onboarded screen", () => {
+    useAppStore.setState({ onboarded: true });
+    renderAt("/depenses");
+    expect(screen.getAllByRole("navigation", { name: "Navigation principale" })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Plus" })).toBeInTheDocument();
+  });
   it("redirects unknown paths home", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/nope");

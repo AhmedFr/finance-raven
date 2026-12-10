@@ -27,6 +27,9 @@
   --section-gap: 32px;
   --card-pad: 20px;
   --dock-h: 64px;
+  --sidebar-w: 0px;
+  --content-max: 1080px;
+  --content-pad: var(--gutter);
   --shadow-float: 0 8px 24px rgba(12, 10, 8, 0.12);
   --shadow-tab: 0 1px 2px rgba(12, 10, 8, 0.12);
   --tag-dash: var(--ink-3);
@@ -37,6 +40,8 @@
 }
 
 @media (min-width: 820px) { :root { --section-gap: 40px; --card-pad: 24px; } }
+
+@media (min-width: 1024px) { :root { --dock-h: 0px; --sidebar-w: 248px; --content-max: 1200px; --content-pad: 40px; } }
 
 @media (prefers-color-scheme: dark) {
   :root {
