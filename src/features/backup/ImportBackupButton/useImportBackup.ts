@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { parseBackup } from "../../../backup/backup";
+import { importKeeps } from "../../../backup/importKeeps";
+import type { ImportKeeps } from "../../../backup/importKeeps";
 import { resolveRepository } from "../../../data/statements/resolveRepository";
 import { useStatementsStore } from "../../../data/statements/statementsStore";
 import type { StatementsData } from "../../../domain/statements/statements.types";
@@ -11,7 +13,7 @@ import { describeImportError } from "../../instance/authErrors";
 interface Pending {
   data: AppData;
   statements: StatementsData | null;
-  keepBudget: boolean;
+  keeps: ImportKeeps;
   text: string;
 }
 
@@ -28,7 +30,7 @@ export function useImportBackup(onImported?: () => void) {
     const result = parseBackup(text);
     if (inputRef.current) inputRef.current.value = "";
     setError(result.ok ? null : result.error);
-    setPending(result.ok ? { data: result.data, statements: result.statements, keepBudget: !result.hasBudget && result.statements === null, text } : null);
+    setPending(result.ok ? { data: result.data, statements: result.statements, keeps: importKeeps(result), text } : null);
   };
 
   const confirm = async () => {
@@ -47,7 +49,7 @@ export function useImportBackup(onImported?: () => void) {
         setError(describeImportError(e));
         return;
       }
-      importData(pending.keepBudget ? { ...pending.data, budget: useAppStore.getState().budget } : pending.data);
+      importData(pending.data, pending.keeps);
     }
     if (instance || pending.statements) {
       try {

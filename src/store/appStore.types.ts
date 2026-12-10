@@ -10,6 +10,7 @@ import type {
 } from "../domain/budget/budget.types";
 import type { ControlData, Declaration, DeclarationInput } from "../domain/control/control.types";
 import type { JournalEvent } from "../domain/journal/journal.types";
+import type { ImportKeeps } from "../backup/importKeeps";
 import type { Debt, DebtInput, DebtPatch, DebtRepayment, RepaymentInput } from "../domain/debts/debts.types";
 
 export interface AppData {
@@ -58,7 +59,7 @@ export interface AppActions {
   removeEntry(id: string): void;
   setPaid(kind: PaidKind, key: string, value: boolean): void;
   setYear(year: number): void;
-  importData(data: AppData): void;
+  importData(data: AppData, keeps?: ImportKeeps): void;
   markExported(at: string): void;
   resetAll(): void;
   addActivity(input: ActivityInput): Activity;

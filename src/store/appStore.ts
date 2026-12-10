@@ -64,7 +64,7 @@ export const useAppStore = create<AppStore>()(
         }),
       setPaid: (kind, key, value) => set((s) => ({ paid: { ...s.paid, [kind]: { ...s.paid[kind], [key]: value } } })),
       setYear: (year) => set({ ui: { year } }),
-      importData: (data) => set((s) => importedWithJournal(importedState(data, s))),
+      importData: (data, keeps) => set((s) => importedWithJournal(importedState(data, s, keeps))),
       markExported: (at) => set({ lastExportAt: at }),
       resetAll: () => set(initialState(todayIso())),
       ...createBasculeActions(set),

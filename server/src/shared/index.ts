@@ -3,6 +3,7 @@ export { STORE_VERSION } from "../../../src/store/appStore.constants";
 export { migrateState } from "../../../src/store/migrate";
 export { initialState } from "../../../src/store/defaults";
 export { importedState } from "../../../src/store/importedState";
+export { importKeeps } from "../../../src/backup/importKeeps";
 export { todayIso } from "../../../src/domain/dates/dates";
 export {
   API_PATHS,

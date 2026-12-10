@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import type { AppDeps, AppEnv } from "../app.types";
 import { isUniqueViolation } from "../auth/isUniqueViolation";
 import { jsonError } from "../http";
-import { importedState, initialState, parseBackup, todayIso } from "../shared";
+import { importKeeps, importedState, initialState, parseBackup, todayIso } from "../shared";
 import { hasDanglingReferences } from "../statements/references";
 import { replaceStatementsData } from "../statements/dataRepository";
 import { appendJournal, backupImportedEvent } from "../../../src/domain/journal";
@@ -21,7 +21,7 @@ export function createImportHandler(deps: AppDeps) {
         const result = await deps.db.transaction(async (tx) => {
           const current = await readState(tx);
           const base = current.data ?? initialState(todayIso());
-          const imported = importedState(parsed.data, base, !parsed.hasBudget && parsed.statements === null);
+          const imported = importedState(parsed.data, base, importKeeps(parsed));
           const event = backupImportedEvent({ id: randomUUID(), at: deps.now().toISOString() }, { entries: imported.entries.length, sources: imported.sources.length });
           const recorded = { ...imported, control: { ...imported.control, journal: appendJournal(imported.control.journal, [event]) } };
           const written = await writeState(tx, current.revision, recorded, deps.now());
