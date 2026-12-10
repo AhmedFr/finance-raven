@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { draftEntryFromTransaction } from "../../../../domain/reconciliation";
 import { transferCandidates } from "../../../../domain/statements";
+import { requestProposal } from "../../../caisses/proposal";
 import { useAppStore } from "../../../../store/appStore";
 import { createEntryFromTransaction, useRates, useStatementsData, useStatementsStore } from "../../data";
 
@@ -46,6 +47,9 @@ export function useTransactionSheet(transactionId: string | null, onClose: () =>
     unpair: () => transaction?.transferPairId && run(() => unpairTransfer(transaction.transferPairId as string)),
     pair: (otherId: string) => transaction && run(() => pairTransfer(transaction.id, otherId)),
     create: (sourceId: string, label: string) =>
-      transaction && draft && run(() => createEntryFromTransaction(transaction.id, { ...draft, label, sourceId })),
+      transaction && draft && run(async () => {
+        const entry = await createEntryFromTransaction(transaction.id, { ...draft, label, sourceId });
+        requestProposal({ kind: "receipt", entryId: entry.id, transactionId: transaction.id });
+      }),
   };
 }
