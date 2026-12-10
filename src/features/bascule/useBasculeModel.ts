@@ -14,6 +14,7 @@ export function useBasculeModel(): BasculeModel {
   const sources = useAppStore((s) => s.sources);
   const entries = useAppStore((s) => s.entries);
   const bascule = useAppStore((s) => s.bascule);
+  const expenses = useAppStore((s) => s.expenses);
 
   return useMemo(() => {
     const first = yearOf(profile.creationDate);
@@ -26,6 +27,6 @@ export function useBasculeModel(): BasculeModel {
       profile, sources, entries, activities: bascule.activities, receipts,
       accountantMeetingDate: bascule.accountantMeetingDate, today,
     });
-    return { today, profile, sources, entries, bascule, years, receipts, calendar };
-  }, [today, profile, sources, entries, bascule]);
+    return { today, profile, sources, entries, bascule, expenses, years, receipts, calendar };
+  }, [today, profile, sources, entries, bascule, expenses]);
 }

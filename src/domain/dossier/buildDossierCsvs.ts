@@ -2,12 +2,13 @@ import { toCsv } from "../../lib/csv";
 import type { CsvCell } from "../../lib/csv";
 import { yearOf } from "../dates/dates";
 import { BASCULE_FR } from "../../i18n/bascule";
+import { proExpenseRows } from "./proExpenseRows";
 import { CSV_FILENAMES, CSV_HEADERS, CSV_KIND_LABELS } from "./dossier.constants";
 import type { DossierCsv, DossierCsvInput } from "./dossier.types";
 import { buildSituation } from "./situation";
 
 export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
-  const { today, profile, activities, entries, caRows, charges, questions, goals, simulation } = input;
+  const { today, profile, activities, entries, caRows, charges, expenses, years, questions, goals, simulation } = input;
   const year = yearOf(today);
   const situation: CsvCell[][] = [
     [...CSV_HEADERS.situation],
@@ -22,6 +23,7 @@ export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
     [...CSV_HEADERS.charges],
     ...[...charges].sort((a, b) => a.year - b.year).map((c): CsvCell[] => [c.year, c.label, c.amount]),
   ];
+  const proExpenseCsv: CsvCell[][] = [[...CSV_HEADERS.proExpenses], ...proExpenseRows(expenses, years, profile.fxToEur)];
   const simulator: CsvCell[][] = [[...CSV_HEADERS.simulator]];
   const assumptions: CsvCell[][] = [[...CSV_HEADERS.assumptions]];
   for (const r of simulation?.results ?? []) {
@@ -38,6 +40,7 @@ export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
     { filename: CSV_FILENAMES.situation, content: toCsv(situation) },
     { filename: CSV_FILENAMES.ca, content: toCsv(ca) },
     { filename: CSV_FILENAMES.charges, content: toCsv(chargeRows) },
+    { filename: CSV_FILENAMES.proExpenses, content: toCsv(proExpenseCsv) },
     { filename: CSV_FILENAMES.simulator, content: toCsv(simulator) },
     { filename: CSV_FILENAMES.assumptions, content: toCsv(assumptions) },
     { filename: CSV_FILENAMES.questions, content: toCsv(questionRows) },

@@ -6,6 +6,7 @@ export interface SimulatorControlsProps {
   year: number;
   values: SimulationInput;
   revenueHint: string;
+  chargesHint: string;
   onYearChange: (year: number) => void;
   onChange: (patch: ScenarioPatch) => void;
   onReset: () => void;

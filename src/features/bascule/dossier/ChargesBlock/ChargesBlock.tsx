@@ -8,7 +8,7 @@ import type { ChargesBlockProps } from "./ChargesBlock.types";
 import { useChargeDraft } from "./useChargeDraft";
 import styles from "./ChargesBlock.module.css";
 
-export function ChargesBlock({ charges, defaultYear, onAdd, onChange, onRemove }: ChargesBlockProps) {
+export function ChargesBlock({ charges, proExpenses, defaultYear, onAdd, onChange, onRemove }: ChargesBlockProps) {
   const draft = useChargeDraft(defaultYear, onAdd);
   const total = charges.reduce((sum, c) => sum + c.amount, 0);
   return (
@@ -22,6 +22,18 @@ export function ChargesBlock({ charges, defaultYear, onAdd, onChange, onRemove }
         </ul>
       )}
       {charges.length > 0 && <p className={`num ${styles.total}`}>Total saisi : {formatEur(total)}</p>}
+      {proExpenses.length > 0 && (
+        <>
+          <ul className={styles.list} aria-label="Dépenses pro">
+            {proExpenses.map((e) => (
+              <li key={e.year} data-testid="pro-expense-year" className={`num ${styles.pro}`}>
+                {e.year} · Dépenses pro : {formatEur(e.total)} (achats {formatEur(e.purchases)}, abonnements {formatEur(e.subscriptions)})
+              </li>
+            ))}
+          </ul>
+          <p className={styles.empty}>Calculé depuis l'onglet Dépenses.</p>
+        </>
+      )}
       <form className={styles.form} onSubmit={draft.submit} data-print-hide noValidate>
         <Field label="Année de la charge" htmlFor="charge-year"><input id="charge-year" inputMode="numeric" value={draft.year} onChange={(e) => draft.setYear(e.target.value)} /></Field>
         <Field label="Libellé de la charge" htmlFor="charge-label" className={styles.wide}><input id="charge-label" value={draft.label} placeholder="Ex. Logiciels" onChange={(e) => draft.setLabel(e.target.value)} /></Field>

@@ -1,4 +1,5 @@
 import type { Activity, AccountantQuestion, AnnualCharge, Currency, Entry, Profile, Source } from "../model.types";
+import type { ExpensesData } from "../expenses/expenses.types";
 import type { ProjectedReceipt } from "../projection/projection.types";
 import type { SimulationInput, StatusResult } from "../statuses/statuses.types";
 
@@ -38,6 +39,8 @@ export interface DossierCsvInput {
   entries: Entry[];
   caRows: CaRow[];
   charges: AnnualCharge[];
+  expenses: ExpensesData;
+  years: number[];
   questions: AccountantQuestion[];
   goals: string;
   simulation: SimulationSnapshot | null;

@@ -20,6 +20,17 @@ const input: DossierCsvInput = {
   entries: [],
   caRows: [{ year: 2026, sourceId: "a", sourceName: "Acme Inc.", currency: "USD", kind: "real", amount: 1000.5, eur: 870 }],
   charges: [{ id: "c", year: 2026, label: "Logiciels; licences", amount: 600 }],
+  expenses: {
+    purchases: [
+      { id: "p2", date: "2026-05-02", label: "Casque", amount: 100, currency: "USD", scope: "pro", categoryId: "materiel", notes: "" },
+      { id: "p1", date: "2026-03-01", label: "Clavier", amount: 80, currency: "EUR", scope: "pro", categoryId: "materiel", notes: "" },
+      { id: "p3", date: "2026-03-01", label: "Cinéma", amount: 20, currency: "EUR", scope: "perso", categoryId: "loisirs", notes: "" },
+    ],
+    subscriptions: [
+      { id: "s1", label: "Stockage", scope: "pro", categoryId: "logiciels-services", endDate: null, prices: [{ id: "x", from: "2026-01-01", amount: 10, currency: "EUR", period: "mensuel", planLabel: null }] },
+    ],
+  },
+  years: [2026],
   questions: [{ id: "q", text: "Une holding ?", answer: null }],
   goals: "Acheter un local",
   simulation: { input: { year: 2026, revenue: 50000, annualCharges: 0, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi" }, results: [result] },
@@ -31,7 +42,7 @@ describe("buildDossierCsvs", () => {
   it("returns one file per topic, each starting with a BOM", () => {
     const csvs = buildDossierCsvs(input);
     expect(csvs.map((c) => c.filename)).toEqual([
-      "situation.csv", "ca-par-annee.csv", "charges.csv", "simulateur.csv", "simulateur-hypotheses.csv", "questions.csv",
+      "situation.csv", "ca-par-annee.csv", "charges.csv", "depenses-pro.csv", "simulateur.csv", "simulateur-hypotheses.csv", "questions.csv",
     ]);
     for (const c of csvs) expect(c.content.charCodeAt(0)).toBe(0xfeff);
   });
@@ -44,6 +55,15 @@ describe("buildDossierCsvs", () => {
 
   it("quotes labels that contain the separator", () => {
     expect(byName(buildDossierCsvs(input))["charges.csv"]).toContain('2026;"Logiciels; licences";600');
+  });
+
+  it("lists pro purchases then pro subscriptions, ignoring perso ones", () => {
+    expect(byName(buildDossierCsvs(input))["depenses-pro.csv"]).toBe(
+      "Année;Type;Date;Libellé;Catégorie;Montant en devise;Devise;Montant en EUR\r\n" +
+        "2026;Achat;2026-03-01;Clavier;Matériel;80;EUR;80\r\n" +
+        "2026;Achat;2026-05-02;Casque;Matériel;100;USD;87\r\n" +
+        "2026;Abonnement;;Stockage;Logiciels et services;;;120\r\n",
+    );
   });
 
   it("lists the simulator results and their assumptions", () => {

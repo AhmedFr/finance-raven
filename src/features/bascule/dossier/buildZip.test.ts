@@ -5,10 +5,10 @@ import { buildDossierZip, zipFilename } from "./buildZip";
 describe("buildDossierZip", () => {
   it("bundles every CSV in one archive", () => {
     const zip = buildDossierZip({
-      today: "2026-12-08", profile: makeProfile(), activities: [], entries: [], caRows: [], charges: [], questions: [], goals: "", simulation: null,
+      today: "2026-12-08", profile: makeProfile(), activities: [], entries: [], caRows: [], charges: [], expenses: { purchases: [], subscriptions: [] }, years: [2026], questions: [], goals: "", simulation: null,
     });
     const view = new DataView(zip.buffer);
-    expect(view.getUint16(zip.length - 22 + 10, true)).toBe(6);
+    expect(view.getUint16(zip.length - 22 + 10, true)).toBe(7);
   });
 
   it("names the archive after the day", () => {
