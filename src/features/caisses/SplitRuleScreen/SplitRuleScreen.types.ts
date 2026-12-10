@@ -12,6 +12,7 @@ export interface RuleDraft {
   fixedEnvelopeId: string;
   fixedAmount: string;
   shares: ShareDraft[];
+  trackFrom: string;
 }
 
 export interface ExampleLine {
@@ -30,4 +31,5 @@ export interface ExampleResult {
 export interface SplitRuleEditorInput {
   envelopes: Envelope[];
   balances: Record<string, number>;
+  trackFrom: string | null;
 }

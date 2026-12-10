@@ -114,44 +114,46 @@ const subscription = z.object({
 
 export const expensesSchema = z.object({ purchases: z.array(purchase), subscriptions: z.array(subscription) });
 
-const envelope = z.object({
+export const envelopeSchema = z.object({
   id: z.string().min(1),
-  label: z.string(),
-  goal: z.number().nullable(),
+  label: z.string().min(1),
+  goal: z.number().finite().min(0).nullable(),
   targetDate: isoDate.nullable(),
   accountId: z.string().nullable(),
   priority: z.number().int(),
   kind: z.enum(["reserve_fiscale", "vie_courante", "epargne"]),
 });
 
-const allocation = z.object({
+export const allocationSchema = z.object({
   id: z.string().min(1),
   envelopeId: z.string(),
   date: isoDate,
-  amount: z.number(),
+  amount: z.number().finite(),
   origin: z.enum(["split", "tax_payment", "manual", "opening"]),
   transactionId: z.string().nullable(),
   entryId: z.string().nullable(),
   taxPaymentRef: z.string().nullable(),
 });
 
-const percent = z.number().min(0).max(100);
+const percent = z.number().finite().min(0).max(100);
 
-const splitStep = z.discriminatedUnion("kind", [
+export const splitStepSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("percent_of_gross"), envelopeId: z.string(), percent }),
-  z.object({ kind: z.literal("fixed"), envelopeId: z.string(), amount: z.number() }),
+  z.object({ kind: z.literal("fixed"), envelopeId: z.string(), amount: z.number().finite().min(0) }),
   z.object({
     kind: z.literal("remainder"),
     shares: z.array(z.object({ envelopeId: z.string(), percent, capAtGoal: z.boolean() })),
   }),
 ]);
 
+export const ruleSchema = z.object({ steps: z.array(splitStepSchema) });
+
 export const caissesSchema = z.object({
   setupAt: isoDate.nullable(),
   trackFrom: isoDate.nullable(),
-  envelopes: z.array(envelope),
-  allocations: z.array(allocation),
-  rule: z.object({ steps: z.array(splitStep) }),
+  envelopes: z.array(envelopeSchema),
+  allocations: z.array(allocationSchema),
+  rule: ruleSchema,
   dismissed: z.array(z.string()),
 });
 

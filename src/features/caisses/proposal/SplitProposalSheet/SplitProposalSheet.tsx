@@ -54,7 +54,7 @@ export function SplitProposalSheet(props: SplitProposalSheetProps) {
         <TransferList transfers={s.transfers} accountLabel={s.accountLabel} />
         {s.error && <p role="alert" className={styles.error}>{s.error}</p>}
         <div className={styles.actions}>
-          <Button variant="primary" block onClick={s.validate}>{texts.validate}</Button>
+          <Button variant="primary" block disabled={s.validated} onClick={s.validate}>{texts.validate}</Button>
           <Button variant="ghost" block onClick={onClose}>Plus tard</Button>
         </div>
       </div>

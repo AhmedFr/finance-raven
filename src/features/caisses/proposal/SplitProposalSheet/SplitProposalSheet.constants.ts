@@ -4,3 +4,4 @@ export const SHEET_TEXTS = {
 } as const;
 
 export const INVALID_AMOUNTS = "Indique des montants valides.";
+export const EMPTY_AMOUNTS = "Indique au moins un montant.";

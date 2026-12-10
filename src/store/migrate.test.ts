@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { STORAGE_KEY } from "./appStore.constants";
 import { useAppStore } from "./appStore";
 import { defaultBascule, defaultExpenses } from "./defaults";
+import { caissesSchema } from "../backup/backup.schema";
 import { defaultCaisses } from "../domain/caisses";
 import { fillCaisses, fillExpenses, migrateState } from "./migrate";
 import { PERSISTED_V1 } from "./persistedV1.fixture";
@@ -77,6 +78,32 @@ describe("caisses migration", () => {
     expect(filled.allocations).toEqual([]);
     expect(filled.rule).toEqual(caisses.rule);
     expect(filled.dismissed).toEqual(["k"]);
+  });
+
+  it("drops corrupted items and references to unknown envelopes", () => {
+    const filled = fillCaisses({
+      setupAt: "garbage",
+      envelopes: [...caisses.envelopes, { id: "bad" }, null, { ...caisses.envelopes[0], id: "e2", label: "" }],
+      allocations: [
+        { id: "a1", envelopeId: "e1", date: "2026-11-01", amount: 5, origin: "manual", transactionId: null, entryId: null, taxPaymentRef: null },
+        { id: "a2", envelopeId: "ghost", date: "2026-11-01", amount: 5, origin: "manual", transactionId: null, entryId: null, taxPaymentRef: null },
+        { id: "a3", envelopeId: "e1", date: "x", amount: 5, origin: "manual", transactionId: null, entryId: null, taxPaymentRef: null },
+      ],
+      rule: {
+        steps: [
+          { kind: "fixed", envelopeId: "ghost", amount: 5 },
+          { kind: "percent_of_gross", envelopeId: "e1", percent: 500 },
+          { kind: "remainder", shares: [{ envelopeId: "e1", percent: 50, capAtGoal: false }, { envelopeId: "ghost", percent: 50, capAtGoal: false }] },
+        ],
+      },
+      dismissed: ["k", 3],
+    });
+    expect(filled.setupAt).toBeNull();
+    expect(filled.envelopes.map((e) => e.id)).toEqual(["e1"]);
+    expect(filled.allocations.map((a) => a.id)).toEqual(["a1"]);
+    expect(filled.rule.steps).toEqual([{ kind: "remainder", shares: [{ envelopeId: "e1", percent: 50, capAtGoal: false }] }]);
+    expect(filled.dismissed).toEqual(["k"]);
+    expect(caissesSchema.safeParse(filled).success).toBe(true);
   });
 
   it("defaults invalid input", () => {

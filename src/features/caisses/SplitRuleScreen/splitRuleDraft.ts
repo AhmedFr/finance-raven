@@ -2,9 +2,10 @@ import type { SplitRule } from "../../../domain/caisses";
 import { parseDecimal } from "../numbers";
 import type { RuleDraft, ShareDraft } from "./SplitRuleScreen.types";
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const text = (value: number) => String(value);
 
-export function ruleToDraft(rule: SplitRule): RuleDraft {
+export function ruleToDraft(rule: SplitRule, trackFrom: string | null = null): RuleDraft {
   const percent = rule.steps.find((s) => s.kind === "percent_of_gross");
   const fixed = rule.steps.find((s) => s.kind === "fixed");
   const remainder = rule.steps.find((s) => s.kind === "remainder");
@@ -13,6 +14,7 @@ export function ruleToDraft(rule: SplitRule): RuleDraft {
     reservePercent: percent?.kind === "percent_of_gross" ? text(percent.percent) : "0",
     fixedEnvelopeId: fixed?.kind === "fixed" ? fixed.envelopeId : "",
     fixedAmount: fixed?.kind === "fixed" ? text(fixed.amount) : "0",
+    trackFrom: trackFrom ?? "",
     shares: remainder?.kind === "remainder"
       ? remainder.shares.map((s) => ({ envelopeId: s.envelopeId, percent: text(s.percent), capAtGoal: s.capAtGoal }))
       : [],
@@ -36,6 +38,7 @@ export function unreadableFields(draft: RuleDraft): string[] {
   if (draft.reserveEnvelopeId !== "" && parseDecimal(draft.reservePercent) === null) issues.push("Le pourcentage du brut n'est pas un nombre.");
   if (draft.fixedEnvelopeId !== "" && parseDecimal(draft.fixedAmount) === null) issues.push("Le montant fixe n'est pas un nombre.");
   if (draft.shares.some((s) => parseDecimal(s.percent) === null)) issues.push("Un pourcentage du reste n'est pas un nombre.");
+  if (draft.trackFrom !== "" && !ISO_DATE.test(draft.trackFrom)) issues.push("La date de départ de la répartition n'est pas valide.");
   return issues;
 }
 

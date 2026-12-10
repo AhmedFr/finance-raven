@@ -1,6 +1,8 @@
 import type { AppState, AppStore } from "./appStore.types";
 import { todayIso } from "../domain/dates/dates";
-import type { CaissesData } from "../domain/caisses/caisses.types";
+import { z } from "zod";
+import { allocationSchema, envelopeSchema, splitStepSchema } from "../backup/backup.schema";
+import type { CaissesData, SplitStep } from "../domain/caisses/caisses.types";
 import type { ExpensesData } from "../domain/expenses/expenses.types";
 import { defaultCaisses } from "../domain/caisses";
 import { defaultBascule, defaultExpenses, initialState } from "./defaults";
@@ -30,18 +32,37 @@ export function fillExpenses(partial: unknown): ExpensesData {
   };
 }
 
+function validItems<T>(value: unknown, schema: z.ZodType<T>, fallback: T[]): T[] {
+  if (!Array.isArray(value)) return fallback;
+  return value.flatMap((item) => {
+    const parsed = schema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+function validDate(value: unknown): string | null {
+  const parsed = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
 export function fillCaisses(partial: unknown): CaissesData {
   const base = defaultCaisses();
   if (typeof partial !== "object" || partial === null) return base;
-  const given = partial as Partial<CaissesData>;
-  const rule = given.rule as Partial<CaissesData["rule"]> | undefined;
+  const given = partial as Partial<Record<keyof CaissesData, unknown>>;
+  const envelopes = validItems(given.envelopes, envelopeSchema, base.envelopes);
+  const known = new Set(envelopes.map((e) => e.id));
+  const rule = given.rule as { steps?: unknown } | null | undefined;
+  const steps = validItems(rule?.steps, splitStepSchema, base.rule.steps).flatMap((step): SplitStep[] => {
+    if (step.kind === "remainder") return [{ ...step, shares: step.shares.filter((s) => known.has(s.envelopeId)) }];
+    return known.has(step.envelopeId) ? [step] : [];
+  });
   return {
-    setupAt: typeof given.setupAt === "string" ? given.setupAt : null,
-    trackFrom: typeof given.trackFrom === "string" ? given.trackFrom : null,
-    envelopes: Array.isArray(given.envelopes) ? given.envelopes : base.envelopes,
-    allocations: Array.isArray(given.allocations) ? given.allocations : base.allocations,
-    rule: rule && Array.isArray(rule.steps) ? { steps: rule.steps } : base.rule,
-    dismissed: Array.isArray(given.dismissed) ? given.dismissed : base.dismissed,
+    setupAt: validDate(given.setupAt),
+    trackFrom: validDate(given.trackFrom),
+    envelopes,
+    allocations: validItems(given.allocations, allocationSchema, base.allocations).filter((a) => known.has(a.envelopeId)),
+    rule: { steps },
+    dismissed: Array.isArray(given.dismissed) ? given.dismissed.filter((k): k is string => typeof k === "string") : base.dismissed,
   };
 }
 

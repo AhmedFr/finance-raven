@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { pendingProposals } from "../../../domain/caisses";
 import { useStatementsData, useRates } from "../../../data/statements";
+import { useLedger } from "../../../hooks/useLedger";
 import { useAppStore } from "../../../store/appStore";
 import { pendingRows } from "./pendingRows";
 import type { PendingRow } from "./useCaissesModel.types";
@@ -10,6 +11,7 @@ export function usePendingRows(): PendingRow[] {
   const entries = useAppStore((s) => s.entries);
   const data = useStatementsData();
   const { lookup } = useRates();
+  const { eurOf } = useLedger();
   return useMemo(() => {
     const requests = pendingProposals({
       caisses,
@@ -17,6 +19,6 @@ export function usePendingRows(): PendingRow[] {
       transactions: data.transactions,
       accounts: data.accounts,
     });
-    return pendingRows(requests, entries, data.transactions, lookup);
-  }, [caisses, entries, data.transactions, data.accounts, lookup]);
+    return pendingRows(requests, { entries, transactions: data.transactions, eurOf, lookup });
+  }, [caisses, entries, data.transactions, data.accounts, lookup, eurOf]);
 }

@@ -15,7 +15,7 @@ const rule: SplitRule = {
     { kind: "remainder", shares: [{ envelopeId: "p", percent: 100, capAtGoal: true }] },
   ],
 };
-const setup = () => renderHook(() => useSplitRuleEditor(rule, { envelopes, balances: {} }));
+const setup = () => renderHook(() => useSplitRuleEditor(rule, { envelopes, balances: {}, trackFrom: "2026-11-01" }));
 
 describe("useSplitRuleEditor", () => {
   it("starts valid with the stored rule and a zero example", () => {
@@ -23,6 +23,13 @@ describe("useSplitRuleEditor", () => {
     expect(result.current.issues).toEqual([]);
     expect(result.current.rule).toEqual(rule);
     expect(result.current.example.unallocated).toBe(0);
+  });
+
+  it("keeps the start date in the draft and flags an invalid one", () => {
+    const { result } = setup();
+    expect(result.current.draft.trackFrom).toBe("2026-11-01");
+    act(() => result.current.patch({ trackFrom: "demain" }));
+    expect(result.current.issues).toContain("La date de départ de la répartition n'est pas valide.");
   });
 
   it("recomputes the example from the draft rule", () => {

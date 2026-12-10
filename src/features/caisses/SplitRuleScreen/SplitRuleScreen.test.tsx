@@ -89,12 +89,14 @@ describe("SplitRuleScreen", () => {
     expect(screen.getByRole("checkbox", { name: "S'arrête à l'objectif pour Projets" })).toBeChecked();
   });
 
-  it("stores the date from which receipts are split", async () => {
+  it("stores the date from which receipts are split only when saving the rule", async () => {
     renderScreen();
     const field = screen.getByLabelText("Répartir les encaissements à partir du");
     expect(field).toHaveValue("2026-11-01");
     await userEvent.clear(field);
     await userEvent.type(field, "2026-11-15");
+    expect(useAppStore.getState().caisses.trackFrom).toBe("2026-11-01");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer la règle" }));
     expect(useAppStore.getState().caisses.trackFrom).toBe("2026-11-15");
   });
 });

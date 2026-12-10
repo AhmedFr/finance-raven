@@ -61,6 +61,22 @@ describe("SplitProposalSheet", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Indique des montants valides.");
     expect(addAllocations).not.toHaveBeenCalled();
   });
+  it("refuses to record when every amount is 0", async () => {
+    const { addAllocations, onClose, onDone } = setup({ ...tax, amount: 0 });
+    await userEvent.click(screen.getByRole("button", { name: "Valider la sortie" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Indique au moins un montant.");
+    expect(addAllocations).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+  it("records only once on a second click", async () => {
+    const { addAllocations } = setup(receipt);
+    const button = screen.getByRole("button", { name: "Valider la répartition" });
+    await userEvent.click(button);
+    await userEvent.click(button);
+    expect(addAllocations).toHaveBeenCalledTimes(1);
+    expect(button).toBeDisabled();
+  });
   it("closes on Plus tard without recording", async () => {
     const { addAllocations, onClose } = setup(receipt);
     await userEvent.click(screen.getByRole("button", { name: "Plus tard" }));

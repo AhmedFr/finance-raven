@@ -10,10 +10,10 @@ export function hasAllocationFor(request: ProposalRequest, allocations: Allocati
   if (request.kind === "tax_payment") {
     return allocations.some((a) => a.transactionId === request.transactionId && a.origin === "tax_payment");
   }
-  if (request.transactionId !== null) {
-    return allocations.some((a) => a.transactionId === request.transactionId && a.origin === "split");
-  }
-  return allocations.some((a) => a.entryId === request.entryId && a.origin === "split");
+  const { entryId, transactionId } = request;
+  return allocations.some(
+    (a) => a.origin === "split" && (a.entryId === entryId || (transactionId !== null && a.transactionId === transactionId)),
+  );
 }
 
 export function pendingProposals({ caisses, entries, transactions }: PendingInput): ProposalRequest[] {
