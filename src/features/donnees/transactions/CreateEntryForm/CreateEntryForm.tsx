@@ -6,7 +6,7 @@ import styles from "./CreateEntryForm.module.css";
 
 export function CreateEntryForm({ draft, sources, busy = false, onSubmit }: CreateEntryFormProps) {
   const uid = useId();
-  const [sourceId, setSourceId] = useState(draft.sourceId ?? sources[0]?.id ?? "");
+  const [sourceId, setSourceId] = useState(draft.sourceId ?? "");
   const [label, setLabel] = useState(draft.label);
   const [error, setError] = useState<string | null>(null);
 

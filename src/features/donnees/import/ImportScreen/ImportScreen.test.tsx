@@ -87,6 +87,30 @@ describe("ImportScreen", () => {
     expect(useStatementsStore.getState().ensureRates).toHaveBeenCalledWith("2026-11-03", "2026-11-25");
   });
 
+  it("imports with the fallback rates when ensureRates fails", async () => {
+    seedStatements({ repositoryKind: "instance" }, { ensureRates: vi.fn().mockRejectedValue(new Error("ecb down")) });
+    renderScreen();
+    await upload(wise, "wise-eur-2026-11.csv");
+    await screen.findByTestId("import-preview");
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer l'import" }));
+    expect(await screen.findByTestId("import-summary")).toHaveTextContent("4 transactions ajoutées");
+    expect(useStatementsStore.getState().commitImport).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the preview cards visible while committing", async () => {
+    let release: (v: { inserted: number; skipped: number }) => void = () => undefined;
+    seedStatements({}, { commitImport: vi.fn(() => new Promise<{ inserted: number; skipped: number }>((resolve) => { release = resolve; })) });
+    renderScreen();
+    await upload(wise, "wise-eur-2026-11.csv");
+    await screen.findByTestId("import-preview");
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer l'import" }));
+    expect(await screen.findByRole("button", { name: "Import en cours" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Annuler" })).toBeDisabled();
+    expect(screen.getByTestId("import-preview")).toBeInTheDocument();
+    release({ inserted: 4, skipped: 0 });
+    await screen.findByTestId("import-summary");
+  });
+
   it("cancels back to the drop zone", async () => {
     renderScreen();
     await upload(wise, "wise-eur-2026-11.csv");

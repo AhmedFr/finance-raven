@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftToMapping, emptyDraft, guessColumn, guessDateFormat, guessDecimal, validateDraft } from "./mappingDraft";
+import { resetMissingColumns, draftToMapping, emptyDraft, guessColumn, guessDateFormat, guessDecimal, validateDraft } from "./mappingDraft";
 
 const headers = ["Jour", "Opération", "Débit", "Crédit", "Solde"];
 
@@ -34,5 +34,20 @@ describe("mappingDraft", () => {
   it("builds a mapping with null for empty optional columns", () => {
     const m = draftToMapping({ ...emptyDraft(), bank: " Autre ", date: "Jour", label: "Op", debit: "D", credit: "C" }, "m1", new Date("2026-12-10T10:00:00Z"));
     expect(m).toMatchObject({ id: "m1", bank: "Autre", columns: { amount: null, debit: "D", credit: "C", balance: null, counterparty: null, currency: null }, updatedAt: "2026-12-10T10:00:00.000Z" });
+  });
+});
+
+describe("columns versus headers", () => {
+  it("rejects a column that is not in the headers", () => {
+    const d = { ...emptyDraft(), bank: "X", date: "Vieux", label: "Opération", amount: "Montant" };
+    expect(validateDraft(d, ["Jour", "Opération", "Montant"])).toBe("Choisis des colonnes présentes dans le fichier.");
+    expect(validateDraft({ ...d, date: "Jour" }, ["Jour", "Opération", "Montant"])).toBeNull();
+  });
+  it("resets columns that left the headers and keeps the others", () => {
+    const d = { ...emptyDraft(), date: "Vieux", label: "Opération", amount: "Montant" };
+    const next = resetMissingColumns(d, ["Jour", "Opération", "Montant"], [["2026-11-01", "CB", "1"]]);
+    expect(next.date).toBe("Jour");
+    expect(next.label).toBe("Opération");
+    expect(next.dateFormat).toBe("YYYY-MM-DD");
   });
 });

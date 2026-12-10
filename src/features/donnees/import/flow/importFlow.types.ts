@@ -39,6 +39,5 @@ export type ImportState =
   | { step: "idle"; error: string | null }
   | { step: "reading" }
   | { step: "mapping"; file: LoadedFile; message: string | null }
-  | { step: "ready"; file: LoadedFile; result: ReadSuccess; choices: GroupChoice[]; importedAt: string; error: string | null }
-  | { step: "committing" }
+  | { step: "ready"; file: LoadedFile; result: ReadSuccess; choices: GroupChoice[]; importedAt: string; error: string | null; committing: boolean }
   | { step: "summary"; totals: ImportTotals };
