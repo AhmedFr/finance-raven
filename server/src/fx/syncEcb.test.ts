@@ -4,7 +4,7 @@ import type { Harness } from "../../test/appHarness";
 import { testConfig, testDeps } from "../../test/testConfig";
 import { ecbRates } from "../db/schema";
 import { ecbXml, stubFetch } from "./ecbFixtures";
-import { listRates } from "./ecbRepository";
+import { insertRates, listRates } from "./ecbRepository";
 import { startEcbScheduler } from "./scheduler";
 import { syncEcbRates } from "./syncEcb";
 
@@ -53,6 +53,23 @@ describe("ECB sync", () => {
     const later = { ...deps(), now: () => new Date("2026-12-20T12:00:00Z") };
     await syncEcbRates(later, { fetchImpl: stub.fetchImpl, log });
     expect(stub.urls).toEqual([`${BASE}/eurofxref-hist-90d.xml`]);
+  });
+
+  it("fetches the historical file when the latest date is older than 85 days", async () => {
+    const stub = stubFetch(() => new Response(ecbXml({ "2027-03-30": { USD: 1.1 } })));
+    const later = { ...deps(), now: () => new Date("2027-03-30T12:00:00Z") };
+    await syncEcbRates(later, { fetchImpl: stub.fetchImpl, log });
+    expect(stub.urls).toEqual([`${BASE}/eurofxref-hist.xml`]);
+  });
+
+  it("inserts a whole run atomically", async () => {
+    const rates = [
+      { date: "2030-01-01", currency: "USD", perEur: 1.1 },
+      { date: "2030-01-02", currency: "USD", perEur: null as unknown as number },
+    ];
+    const before = (await h.t.db.select().from(ecbRates)).length;
+    await expect(insertRates(h.t.db, rates)).rejects.toThrow();
+    expect(await h.t.db.select().from(ecbRates)).toHaveLength(before);
   });
 
   it("logs a failure and does not throw", async () => {

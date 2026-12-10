@@ -55,11 +55,11 @@ describe("state import and statements data", () => {
     expect(await exportData()).toEqual(backupData);
   });
 
-  it("rolls the state back when the statements data cannot be written", async () => {
+  it("leaves the state untouched when the statements data is invalid", async () => {
     const before = await (await api.get("/api/state")).json();
     const text = JSON.parse(serializeBackup(demo, backupData, NOW));
     text.data.statements.transactions.push(makeTransaction("bt1", "bk"));
-    expect((await importText(JSON.stringify(text))).status).toBe(500);
+    expect((await importText(JSON.stringify(text))).status).toBe(400);
     expect(await (await api.get("/api/state")).json()).toEqual(before);
     expect(await exportData()).toEqual(backupData);
   });
