@@ -5,7 +5,7 @@ description: Launch finance-raven (a local-first PWA for French micro-entreprene
 
 # Verify finance-raven
 
-The app has no server and no account. State lives in the browser `localStorage` under the key `finance-raven:v1`, so every browser context starts empty and a feature run needs seed data. The fast seed is the demo button on `/bienvenue`.
+The public app has no server and no account. State lives in the browser `localStorage` under the key `finance-raven:v1`, so every browser context starts empty and a feature run needs seed data. The fast seed is the demo button on `/bienvenue`. The same build also runs as a self-hosted instance (Node server, Postgres, owner account): see "Instance mode" below and `features/instance.md`.
 
 Read `features/README.md` first: it lists every feature, the stable handles and the proof rules.
 
@@ -41,12 +41,56 @@ Worth driving when the port is owned by the process you started (compare with `.
 
 Two harnesses, both stable-handle based (ARIA role and name, `data-testid`, route paths, never coordinates):
 
-- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`. Each starts at `/bienvenue`, clicks "Essayer avec des données de démo", then drives its section.
+- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`, plus `instance.json` (instance mode, see below). The bascule and depenses scenarios each start at `/bienvenue`, click "Essayer avec des données de démo", then drives its section.
 - Playwright for anything the proof CLI cannot do: `pnpm exec playwright test e2e/bascule.spec.ts --project=mobile` (it starts or reuses the server on 4173), dark mode, seeding a persisted state, downloads.
+- Instance specs: `INSTANCE_URL=http://localhost:<port> pnpm e2e:instance` (`playwright.instance.config.ts`, specs in `e2e-instance/`), see "Instance mode".
 
 Dark mode: the design follows `prefers-color-scheme`. The proof CLI cannot emulate it, so dark captures go through Playwright `page.emulateMedia({ colorScheme: "dark" })` (see `e2e/screenshots.spec.ts`, which writes to `SHOTS_DIR`, default `docs/screenshots`, when `SCREENSHOTS=1`).
 
 Mobile first: use `--viewport 390x844` for proofs and check 360 px for overflow.
+
+## Instance mode
+
+The instance serves the built web app and the API on one origin. Launch it with docker compose under its own project name and a free port:
+
+```bash
+lsof -nP -iTCP:8090 -sTCP:LISTEN
+APP_PORT=8090 PUBLIC_URL=http://localhost:8090 docker compose -p fr-proof up -d --build --wait
+```
+
+Never use ports 4173 or 4180 (they belong to the preview servers). Use `localhost`, not a LAN address: passkeys need `localhost` or https, and `PUBLIC_URL` must equal the URL the browser uses (it feeds the CSRF origin check and the WebAuthn origin).
+
+Doctor:
+
+```bash
+curl -s localhost:8090/api/health
+curl -s localhost:8090/api/instance
+```
+
+Health prints `{"ok":true,"db":"up"}`. `/api/instance` prints `"setupRequired":true` on a fresh volume (the setup screen shows), `false` once the owner exists (the login screen shows).
+
+Seed: there is no seed endpoint. Export the demo backup the same way the UI does, then import it through the app:
+
+```bash
+pnpm demo-backup .proof/demo-backup.json
+```
+
+Drive (fresh volume, from the repo root):
+
+```bash
+~/.claude/bin/proof run proofs/instance.json --strict --viewport 390x844 --base-url http://localhost:8090
+INSTANCE_URL=http://localhost:8090 pnpm e2e:instance
+```
+
+`proofs/instance.json` sets up the owner (`owner@example.test` / `correct-horse-battery`), so rerun it only on a fresh volume (`down -v` first). `pnpm e2e:instance` sets up or logs in (`INSTANCE_EMAIL`, `INSTANCE_PASSWORD`, `INSTANCE_SETUP_TOKEN` override the defaults) and its specs replace the instance data. It also builds and serves the local app on 4175 (`LOCAL_URL`) for the parity comparison.
+
+Cleanup, only for the project you started, volumes included:
+
+```bash
+docker compose -p fr-proof down -v
+```
+
+Never run `down` on a project you did not start.
 
 ## Evidence
 

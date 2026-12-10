@@ -6,6 +6,7 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 
 - URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`. `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
 - Seed data: on `/bienvenue`, click "Essayer avec des données de démo". It loads three invented clients (Acme Inc., Studio Nord, Atelier Lumen), entries for the previous and current year, demo expenses (pro and perso purchases, four subscriptions, one pro price change scheduled for the first day of next month) and a Bascule demo (three activities, two projections, one charge, a meeting date next March).
+- Instance mode: same app served by the self-hosted server (URL from `SKILL.md` "Instance mode", for example `http://localhost:8090`). Behind a gate: a fresh instance shows the setup screen (`h1` "Créer ton compte"), then an optional passkey step, then the landing; an instance with an owner shows "Connexion" until you sign in. Seed by importing the backup file made with `pnpm demo-backup .proof/demo-backup.json` (landing "J'ai une sauvegarde", or Réglages "Importer une sauvegarde", then "Remplacer"). Local mode (static preview) has no gate and no instance UI.
 - Doctor: the commands in `SKILL.md` (port owned by your process, HTTP 200 on `/bienvenue`, `dist/` newer than the sources).
 
 ## Driving conventions
@@ -32,6 +33,7 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 | encaissements | [encaissements.md](encaissements.md) | Entries by month, add and edit, net cumulé |
 | depenses | [depenses.md](depenses.md) | Purchases, subscriptions with dated prices, pro and perso |
 | impots | [impots.md](impots.md) | URSSAF periods, income tax comparison, thresholds |
+| instance | [instance.md](instance.md) | Self-hosted mode: setup, login, passkey, sync, offline, import, session |
 | reglages-sauvegarde | [reglages-sauvegarde.md](reglages-sauvegarde.md) | Settings, JSON backup export and import |
 | bascule-calendrier | [bascule-calendrier.md](bascule-calendrier.md) | Exit calendar, projection of receipts, key dates |
 | bascule-simulateur | [bascule-simulateur.md](bascule-simulateur.md) | Compare micro, EI au réel, EURL IS, SASU IS |

@@ -1,6 +1,6 @@
 # finance-raven
 
-> Ta caisse de micro-entrepreneur : ce qu'il faut garder pour l'URSSAF et les impôts. Sans compte, sans serveur.
+> Ta caisse de micro-entrepreneur : ce qu'il faut garder pour l'URSSAF et les impôts. Sans compte, sans serveur sur l'app publique.
 
 **App : https://finance-raven.vercel.app**
 
@@ -36,8 +36,18 @@ Tout reste en local dans ton navigateur. Les résultats sont des estimations à 
 
 ## Confidentialité
 
-Pas de serveur, pas de compte, pas de traceur. Les données restent dans le stockage local de ton navigateur.
+L'app publique n'a pas de serveur, pas de compte, pas de traceur. Les données restent dans le stockage local de ton navigateur.
 Partager le lien ne partage que l'app. Exporte une sauvegarde JSON de temps en temps (Réglages → Sauvegarde).
+
+## Mode instance (auto-hébergé)
+
+Si tu veux retrouver tes données sur plusieurs appareils, tu peux faire tourner ta propre instance : la même app servie par ton serveur, avec ta base Postgres, un seul compte (mot de passe ou passkey) et des sauvegardes chiffrées. Une commande suffit :
+
+```bash
+docker compose up -d --build   # puis http://localhost:8080
+```
+
+Le guide complet (configuration, import de ta sauvegarde, sauvegarde chiffrée, mise à jour, Dokploy) est dans [docs/instance.md](docs/instance.md). L'app publique, elle, reste sans serveur.
 
 ## L'installer sur ton téléphone
 
@@ -50,7 +60,7 @@ Une fois installée, l'app fonctionne hors ligne.
 
 ## Développement
 
-Il faut Node 22+ et pnpm.
+Il faut Node 22+ et pnpm. `pnpm test` lance aussi les tests du serveur, qui ont besoin de Docker.
 
 ```bash
 pnpm install
@@ -68,6 +78,7 @@ pnpm screenshots    # régénère les captures du README
 - `src/store/` : un store Zustand enregistré dans `localStorage`, avec un schéma versionné.
 - `src/components/` : les composants d'interface partagés, chacun dans son dossier avec un test et une story.
 - `src/features/` : les écrans (accueil, encaissements, dépenses, impôts, Bascule, réglages, configuration).
+- `server/` : le serveur du mode instance (Hono, Postgres, Drizzle), un paquet du workspace pnpm. `server/ops/` contient les scripts de sauvegarde.
 
 Stack : Vite, React, TypeScript, Zustand, zod, vite-plugin-pwa, CSS Modules, Vitest, Storybook, Playwright.
 
