@@ -1,6 +1,7 @@
 import type { InstanceApi } from "../api/createInstanceApi";
 import type { InstanceInfo, LoginRequest, Passkey, SessionUser, SetupRequest } from "../api/contract";
 import type { InstanceAdapter } from "../../store/storage/instanceAdapter.types";
+import { isApiError } from "../api/apiError";
 import { notice } from "../status/notices.constants";
 import type { StatusStore } from "../status/instanceStatus.store";
 import type { StoreBinding } from "./storeBinding.types";
@@ -82,16 +83,28 @@ export function createSession({ api, adapter, binding, status, probe }: SessionD
 
     async logout(): Promise<void> {
       adapter.suspend();
-      await api.logout().catch(() => undefined);
+      try {
+        await api.logout();
+      } catch (error) {
+        if (!isApiError(error) || error.status !== 401) {
+          adapter.resume();
+          throw error;
+        }
+      }
+      patch({ phase: "login", user: null, sync: "idle", lastSavedAt: null, notice: null });
       adapter.clear();
       binding.reset();
       const info = await probe();
-      patch({ phase: "login", user: null, sync: "idle", lastSavedAt: null, notice: null, ...(info ? { info } : {}) });
+      if (info) patch({ info });
     },
 
     async importBackupToInstance(text: string): Promise<void> {
-      const doc = await api.importState(text);
-      adapter.applyDocument(doc);
+      adapter.suspend();
+      try {
+        adapter.applyDocument(await api.importState(text));
+      } finally {
+        adapter.resume();
+      }
       await binding.rehydrate();
       patch({ sync: "idle", notice: notice("imported") });
     },

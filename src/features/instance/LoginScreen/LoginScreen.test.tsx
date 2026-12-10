@@ -51,4 +51,18 @@ describe("LoginScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Se connecter avec une passkey" }));
     expect(instanceModule.loginWithPasskey).toHaveBeenCalledOnce();
   });
+
+  it("focuses the heading on mount and links the error to the inputs", async () => {
+    instanceModule.submitLogin.mockRejectedValueOnce(makeApiError(401, "invalid_credentials"));
+    render(<LoginScreen />);
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveFocus();
+    expect(screen.getByLabelText("E-mail")).not.toHaveAttribute("aria-invalid");
+    await submit();
+    const alert = await screen.findByRole("alert");
+    for (const label of ["E-mail", "Mot de passe"]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
+      expect(screen.getByLabelText(label)).toHaveAttribute("aria-describedby", alert.id);
+    }
+  });
 });

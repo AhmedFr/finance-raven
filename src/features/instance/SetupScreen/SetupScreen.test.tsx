@@ -73,4 +73,29 @@ describe("SetupScreen", () => {
     await waitFor(() => expect(instanceModule.finishSetup).toHaveBeenCalledOnce());
     expect(screen.queryByRole("heading", { name: "Ajouter une passkey ?" })).toBeNull();
   });
+
+  it("links the error to the inputs", async () => {
+    render(<SetupScreen />);
+    await fill("court", "court");
+    const alert = await screen.findByRole("alert");
+    expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("aria-describedby", alert.id);
+    expect(screen.getByLabelText("E-mail")).toHaveAttribute("aria-describedby", alert.id);
+  });
+
+  it("moves focus to the heading when the passkey offer appears", async () => {
+    render(<SetupScreen />);
+    expect(screen.getByRole("heading", { level: 1, name: "Créer ton compte" })).toHaveFocus();
+    await fill("motdepasse-solide-1", "motdepasse-solide-1");
+    expect(await screen.findByRole("heading", { level: 1, name: "Ajouter une passkey ?" })).toHaveFocus();
+  });
+
+  it("shows a finish error on the passkey offer", async () => {
+    instanceModule.finishSetup.mockRejectedValue(new Error("x"));
+    render(<SetupScreen />);
+    await fill("motdepasse-solide-1", "motdepasse-solide-1");
+    await userEvent.click(await screen.findByRole("button", { name: "Plus tard" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Création du compte impossible.");
+    expect(screen.getByRole("heading", { level: 1, name: "Ajouter une passkey ?" })).toBeInTheDocument();
+  });
 });

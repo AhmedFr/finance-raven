@@ -12,13 +12,7 @@ export function useSetupFlow(canAddPasskey: boolean) {
 
   const patch = (next: Partial<SetupFormState>) => setForm((current) => ({ ...current, ...next }));
 
-  const finish = async () => {
-    try {
-      await finishSetup();
-    } catch (e) {
-      setError(describeSetupError(e));
-    }
-  };
+  const finish = () => finishSetup();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

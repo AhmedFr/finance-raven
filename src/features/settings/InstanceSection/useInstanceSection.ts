@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { listPasskeys, logout, registerPasskey, supportsPasskeys, useInstanceStatus } from "../../../instance";
+import { isApiError, listPasskeys, logout, registerPasskey, supportsPasskeys, useInstanceStatus } from "../../../instance";
 import { describePasskeyError } from "../../instance/authErrors";
+import { LOGOUT_FAILED_MESSAGE, LOGOUT_OFFLINE_MESSAGE } from "./InstanceSection.constants";
 
 export function useInstanceSection() {
   const mode = useInstanceStatus((s) => s.mode);
@@ -39,8 +40,8 @@ export function useInstanceSection() {
     setError(null);
     try {
       await logout();
-    } catch {
-      setError("Déconnexion impossible.");
+    } catch (e) {
+      setError(isApiError(e) && e.code === "network" ? LOGOUT_OFFLINE_MESSAGE : LOGOUT_FAILED_MESSAGE);
       setBusy(false);
     }
   };

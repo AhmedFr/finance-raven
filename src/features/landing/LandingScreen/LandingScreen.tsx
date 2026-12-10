@@ -1,15 +1,17 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Navigate, useNavigate } from "react-router";
 import { Button } from "../../../components/Button";
+import { useInstanceStatus } from "../../../instance";
 import { useAppStore } from "../../../store/appStore";
 import { ImportBackupButton } from "../../backup/ImportBackupButton";
 import { FigureTile } from "../FigureTile";
-import { POINTS } from "./LandingScreen.constants";
+import { INSTANCE_LEDE_TAIL, INSTANCE_PRIVACY, LOCAL_LEDE_TAIL, LOCAL_PRIVACY, POINTS } from "./LandingScreen.constants";
 import styles from "./LandingScreen.module.css";
 
 /** The first screen a new visitor sees, before the setup form. */
 export function LandingScreen() {
   const onboarded = useAppStore((s) => s.onboarded);
+  const instance = useInstanceStatus((s) => s.mode === "instance");
   const navigate = useNavigate();
   if (onboarded) return <Navigate to="/" replace />;
 
@@ -25,7 +27,7 @@ export function LandingScreen() {
           <p className={styles.eyebrow}>Pour les micro-entrepreneurs</p>
           <h1 className={styles.title}>Chaque euro encaissé, déjà trié.</h1>
           <p className={styles.lede}>
-            Ce que tu peux dépenser, ce qui revient à l'URSSAF, ce qui part en impôt : le calcul est fait à chaque encaissement. Sans compte, sans serveur.
+            Ce que tu peux dépenser, ce qui revient à l'URSSAF, ce qui part en impôt : le calcul est fait à chaque encaissement. {instance ? INSTANCE_LEDE_TAIL : LOCAL_LEDE_TAIL}
           </p>
         </div>
         <FigureTile />
@@ -45,7 +47,7 @@ export function LandingScreen() {
 
       <p className={styles.privacy}>
         <ShieldCheck size={18} aria-hidden="true" />
-        Tes données restent sur cet appareil : pas de compte, pas de serveur, pas de traceur.
+        {instance ? INSTANCE_PRIVACY : LOCAL_PRIVACY}
       </p>
       <p className={styles.disclaimer}>Estimations indicatives, pas un conseil fiscal.</p>
 
