@@ -65,4 +65,7 @@ export async function ensureOnboarded(page: Page): Promise<void> {
   await page.goto("/bienvenue");
   await page.getByRole("button", { name: TEXTS.demoButton }).click();
   await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  await expect
+    .poll(async () => ((await (await page.request.get("/api/state")).json()) as { data: { onboarded?: boolean } | null }).data?.onboarded ?? false, { timeout: 15_000 })
+    .toBe(true);
 }
