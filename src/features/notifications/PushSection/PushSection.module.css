@@ -1,0 +1,4 @@
+.group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.title { font-size: 15px; font-weight: 500; }
+.blocked { opacity: 0.75; }
+.error { color: var(--crit); font-weight: 500; font-size: 14px; }
