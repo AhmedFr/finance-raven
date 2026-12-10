@@ -79,4 +79,26 @@ describe("buildChecks", () => {
       expect(check?.body).toContain("guichet unique");
     });
   });
+
+  describe("reserve", () => {
+    const run = (reserve?: { level: "ok" | "low" } | null) =>
+      buildChecks({
+        ledger: createLedger(longAgo, []), year: 2026, today: "2026-10-09", lastExportAt: null,
+        reserve: reserve ? { envelopeId: "r", balance: 500, due: 2000, shortfall: 1500, ...reserve } : reserve,
+      });
+
+    it("adds nothing without a reserve, or when it is ok", () => {
+      expect(ids(run())).not.toContain("reserve");
+      expect(ids(run(null))).not.toContain("reserve");
+      expect(ids(run({ level: "ok" }))).not.toContain("reserve");
+    });
+
+    it("warns when the reserve is too low", () => {
+      const check = run({ level: "low" }).find((c) => c.id === "reserve");
+      expect(check?.tone).toBe("warn");
+      expect(check?.title).toBe("Réserve fiscale trop basse");
+      expect(check?.body).toContain("il manque");
+      expect(check?.body).toContain("Complète ta caisse Réserve fiscale.");
+    });
+  });
 });

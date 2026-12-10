@@ -74,6 +74,14 @@ function fxCheck({ ledger, year }: ChecksInput): Check | null {
   };
 }
 
+function reserveCheck({ reserve }: ChecksInput): Check | null {
+  if (reserve?.level !== "low") return null;
+  return {
+    id: "reserve", tone: "warn", title: "Réserve fiscale trop basse",
+    body: `${formatEur(reserve.balance)} en réserve pour ${formatEur(reserve.due)} dus : il manque ${formatEur(reserve.shortfall)}. Complète ta caisse Réserve fiscale.`,
+  };
+}
+
 function backupCheck({ ledger, today, lastExportAt, dataOnServer }: ChecksInput): Check | null {
   if (dataOnServer || !ledger.entries.length) return null;
   if (lastExportAt && daysBetween(lastExportAt.slice(0, 10), today) <= 30) return null;
@@ -94,7 +102,7 @@ function activityCheck({ activities }: ChecksInput): Check | null {
   };
 }
 
-const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, activityCheck, backupCheck];
+const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, activityCheck, reserveCheck, backupCheck];
 
 export function buildChecks(input: ChecksInput): Check[] {
   return RULES.map((rule) => rule(input)).filter((c): c is Check => c !== null);
