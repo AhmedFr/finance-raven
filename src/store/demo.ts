@@ -5,6 +5,7 @@ import { MONTHS_SHORT } from "../domain/format/format";
 import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
 import { buildDemoBascule } from "./demoBascule";
+import { buildDemoExpenses } from "./demoExpenses";
 
 const DEMO_SOURCES: Source[] = [
   { id: "demo-acme", name: "Acme Inc.", currency: "USD", zone: "HORS_UE" },
@@ -34,5 +35,8 @@ export function buildDemoData(today: string): AppData {
     const p = periodOf(e.date, profile);
     if (p.due < today) paid.urssaf[p.key] = true;
   }
-  return { profile, sources: DEMO_SOURCES.map((s) => ({ ...s })), entries, paid, bascule: buildDemoBascule(today) };
+  return {
+    profile, sources: DEMO_SOURCES.map((s) => ({ ...s })), entries, paid, bascule: buildDemoBascule(today),
+    expenses: buildDemoExpenses(today),
+  };
 }

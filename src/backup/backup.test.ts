@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/testing/fixtures";
-import { defaultBascule } from "../store/defaults";
+import { defaultBascule, defaultExpenses } from "../store/defaults";
 import type { AppData } from "../store/appStore.types";
 import { BACKUP_ERRORS, parseBackup, serializeBackup } from "./backup";
 
@@ -10,6 +10,15 @@ const data: AppData = {
   entries: [makeEntry({ sourceId: "s1", currency: "USD", eurReceived: 870 })],
   paid: { urssaf: { "m24320-24323": true }, ir: { "2026": false }, cfe: {} },
   bascule: defaultBascule(),
+  expenses: defaultExpenses(),
+};
+
+const expenses: AppData["expenses"] = {
+  purchases: [{ id: "p1", date: "2026-10-05", label: "Clavier", amount: 90, currency: "USD", scope: "pro", categoryId: "materiel", notes: "" }],
+  subscriptions: [{
+    id: "s1", label: "Cloud", scope: "perso", categoryId: "autre", endDate: "2027-01-31",
+    prices: [{ id: "pr1", from: "2026-01-01", amount: 10, currency: "EUR", period: "annuel", planLabel: null }],
+  }],
 };
 
 describe("backup", () => {
@@ -30,10 +39,30 @@ describe("backup", () => {
     const broken = { ...data, entries: [makeEntry({ sourceId: "ghost" })] };
     expect(parseBackup(serializeBackup(broken, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphan });
   });
-  it("writes version 2 including bascule", () => {
-    const json = JSON.parse(serializeBackup(data, new Date()));
-    expect(json.version).toBe(2);
+  it("writes version 3 including bascule and expenses", () => {
+    const json = JSON.parse(serializeBackup({ ...data, expenses }, new Date()));
+    expect(json.version).toBe(3);
     expect(json.data.bascule).toEqual(data.bascule);
+    expect(json.data.expenses).toEqual(expenses);
+  });
+  it("round-trips populated expenses", () => {
+    const full = { ...data, expenses };
+    expect(parseBackup(serializeBackup(full, new Date()))).toMatchObject({ ok: true, data: full });
+  });
+  it("accepts a v2 backup and fills empty expenses", () => {
+    const { expenses: _e, ...v2data } = data;
+    const text = JSON.stringify({ app: "finance-raven", version: 2, exportedAt: "2026-01-01T00:00:00.000Z", data: v2data });
+    expect(parseBackup(text)).toEqual({ ok: true, data, exportedAt: "2026-01-01T00:00:00.000Z" });
+  });
+  it("rejects an invalid v3 expenses block", () => {
+    const wrap = (e: unknown) => JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "x", data: { ...data, expenses: e } });
+    const noPrice = { purchases: [], subscriptions: [{ ...expenses.subscriptions[0], prices: [] }] };
+    const negative = { purchases: [{ ...expenses.purchases[0], amount: -1 }], subscriptions: [] };
+    const badPeriod = { purchases: [], subscriptions: [{ ...expenses.subscriptions[0], prices: [{ ...expenses.subscriptions[0].prices[0], period: "hebdo" }] }] };
+    for (const bad of [noPrice, negative, badPeriod, { purchases: [] }]) {
+      expect(parseBackup(wrap(bad))).toEqual({ ok: false, error: BACKUP_ERRORS.invalid });
+    }
+    expect(parseBackup(wrap(expenses)).ok).toBe(true);
   });
   it("round-trips a populated bascule", () => {
     const full: AppData = {
@@ -51,7 +80,7 @@ describe("backup", () => {
     expect(parseBackup(serializeBackup(full, new Date()))).toMatchObject({ ok: true, data: full });
   });
   it("accepts a v1 backup and fills the default bascule", () => {
-    const { bascule: _b, ...v1data } = data;
+    const { bascule: _b, expenses: _e, ...v1data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 1, exportedAt: "2026-01-01T00:00:00.000Z", data: v1data });
     expect(parseBackup(text)).toEqual({ ok: true, data, exportedAt: "2026-01-01T00:00:00.000Z" });
   });

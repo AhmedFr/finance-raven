@@ -80,6 +80,39 @@ export const basculeSchema = z.object({
   goals: z.string(),
 });
 
+const price = z.object({
+  id: z.string().min(1),
+  from: isoDate,
+  amount: z.number().min(0),
+  currency,
+  period: z.enum(["mensuel", "annuel"]),
+  planLabel: z.string().nullable(),
+});
+
+const scope = z.enum(["pro", "perso"]);
+
+const purchase = z.object({
+  id: z.string().min(1),
+  date: isoDate,
+  label: z.string(),
+  amount: z.number().min(0),
+  currency,
+  scope,
+  categoryId: z.string(),
+  notes: z.string(),
+});
+
+const subscription = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  scope,
+  categoryId: z.string(),
+  prices: z.array(price).min(1),
+  endDate: isoDate.nullable(),
+});
+
+export const expensesSchema = z.object({ purchases: z.array(purchase), subscriptions: z.array(subscription) });
+
 const baseData = z.object({
   profile,
   sources: z.array(source),
@@ -92,4 +125,5 @@ const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(1), data: baseData }),
   z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
+  z.object({ ...header, version: z.literal(3), data: baseData.extend({ bascule: basculeSchema, expenses: expensesSchema }) }),
 ]);

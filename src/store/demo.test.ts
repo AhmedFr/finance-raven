@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { undeclaredActivities } from "../domain/activities/activities";
 import { buildDemoData } from "./demo";
+import { buildDemoExpenses } from "./demoExpenses";
 
 describe("buildDemoData", () => {
   const data = buildDemoData("2026-10-09");
@@ -23,5 +24,40 @@ describe("buildDemoData", () => {
 
   it("has no undeclared activity with linked sources", () => {
     expect(undeclaredActivities(data.bascule.activities)).toEqual([]);
+  });
+
+  it("includes demo expenses", () => {
+    expect(data.expenses).toEqual(buildDemoExpenses("2026-10-09"));
+  });
+});
+
+describe("buildDemoExpenses", () => {
+  const scheduled = (today: string) => {
+    const cloud = buildDemoExpenses(today).subscriptions.find((s) => s.label === "Stockage cloud");
+    return cloud?.prices.map((p) => [p.from, p.amount, p.planLabel]);
+  };
+
+  it("schedules the cloud price change on the first day of next month", () => {
+    expect(scheduled("2026-10-09")).toEqual([["2025-10-01", 10, "200 Go"], ["2026-11-01", 20, "2 To"]]);
+  });
+
+  it("rolls over to January next year in December", () => {
+    expect(scheduled("2026-12-10")).toEqual([["2025-12-01", 10, "200 Go"], ["2027-01-01", 20, "2 To"]]);
+  });
+
+  it("has pro and perso purchases and subscriptions, none dated after today", () => {
+    for (const today of ["2026-10-01", "2026-10-09", "2026-12-31", "2027-01-02"]) {
+      const { purchases, subscriptions } = buildDemoExpenses(today);
+      expect(purchases.filter((p) => p.scope === "pro").length).toBeGreaterThanOrEqual(3);
+      expect(purchases.filter((p) => p.scope === "perso").length).toBeGreaterThanOrEqual(2);
+      expect(purchases.every((p) => p.date <= today)).toBe(true);
+      expect(new Set(subscriptions.map((s) => s.scope))).toEqual(new Set(["pro", "perso"]));
+      expect(subscriptions.every((s) => s.id.startsWith("demo-") && s.prices.length > 0)).toBe(true);
+    }
+  });
+
+  it("ends the streaming plan at the end of next month", () => {
+    const stream = buildDemoExpenses("2026-12-10").subscriptions.find((s) => s.scope === "perso" && s.endDate);
+    expect(stream?.endDate).toBe("2027-01-31");
   });
 });
