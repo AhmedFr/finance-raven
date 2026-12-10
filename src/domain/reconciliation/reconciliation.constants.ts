@@ -1,0 +1,15 @@
+export const RECEIPT_DAYS_BEFORE = 20;
+export const RECEIPT_DAYS_AFTER = 40;
+export const RECEIPT_MIN_TOLERANCE = 1;
+export const RECEIPT_RATIO_TOLERANCE = 0.03;
+export const RECEIPT_CROSS_RATIO = 0.03;
+export const RECEIPT_AMOUNT_WEIGHT = 0.5;
+export const RECEIPT_DATE_WEIGHT = 0.3;
+export const RECEIPT_NAME_WEIGHT = 0.2;
+
+export const URSSAF_DAYS_BEFORE = 25;
+export const URSSAF_DAYS_AFTER = 45;
+
+export const CFE_PATTERN = /\bCFE\b|COTISATION FONCIERE/;
+export const URSSAF_PATTERN = /URSSAF/;
+export const INCOME_TAX_PATTERN = /DGFIP|IMPOT|TRESOR PUBLIC|FINANCES PUBLIQUES/;
