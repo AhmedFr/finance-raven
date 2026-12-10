@@ -11,7 +11,7 @@ import { initialState } from "./defaults";
 import { buildDemoData } from "./demo";
 import { importedState } from "./importedState";
 import { mergePersisted, migrateState } from "./migrate";
-import { appStorage } from "./safeStorage";
+import { localAdapter } from "./storage/localAdapter";
 
 export const useAppStore = create<AppStore>()(
   persist(
@@ -56,7 +56,7 @@ export const useAppStore = create<AppStore>()(
     {
       name: STORAGE_KEY,
       version: STORE_VERSION,
-      storage: createJSONStorage(() => appStorage.storage),
+      storage: createJSONStorage(() => localAdapter.storage),
       migrate: migrateState,
       merge: mergePersisted,
     },
