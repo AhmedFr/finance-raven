@@ -57,6 +57,8 @@
     { "fill": ["input[type=email]", "owner@example.test"] },
     { "fill": ["input[autocomplete=\"current-password\"]", "correct-horse-battery"] },
     { "click": "role=button[name=\"Se connecter\"]" },
+    { "expectText": "Connecté en tant que owner@example.test" },
+    { "click": "role=link[name=\"Accueil\"]" },
     { "expectText": "À garder sur ton compte" },
     { "shot": "accueil-apres-connexion" }
   ]

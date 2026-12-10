@@ -26,7 +26,11 @@ test("a passkey added in Réglages signs in after a logout", async ({ browser })
   await page.goto("/reglages");
   await waitForReady(page);
   await expect(page.getByText(TEXTS.settingsEyebrow)).toBeVisible();
+  const countPasskeys = async () =>
+    ((await (await page.request.get("/api/auth/passkeys")).json()) as { passkeys: unknown[] }).passkeys.length;
+  const before = await countPasskeys();
   await page.getByRole("button", { name: TEXTS.addPasskey }).click();
+  await expect.poll(countPasskeys, { timeout: 15_000 }).toBe(before + 1);
   await expect(page.getByText(PASSKEY_COUNT)).toBeVisible();
   await expect(page.getByText("Aucune passkey")).toBeHidden();
 
