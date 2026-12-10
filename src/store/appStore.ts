@@ -9,6 +9,7 @@ import { createExpenseActions } from "./expenseActions";
 import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
 import { buildDemoData } from "./demo";
+import { importedState } from "./importedState";
 import { mergePersisted, migrateState } from "./migrate";
 import { appStorage } from "./safeStorage";
 
@@ -46,7 +47,7 @@ export const useAppStore = create<AppStore>()(
       removeEntry: (id) => set((s) => ({ entries: s.entries.filter((e) => e.id !== id) })),
       setPaid: (kind, key, value) => set((s) => ({ paid: { ...s.paid, [kind]: { ...s.paid[kind], [key]: value } } })),
       setYear: (year) => set({ ui: { year } }),
-      importData: (data) => set({ ...data, onboarded: true, ui: { year: null } }),
+      importData: (data) => set((s) => importedState(data, s)),
       markExported: (at) => set({ lastExportAt: at }),
       resetAll: () => set(initialState(todayIso())),
       ...createBasculeActions(set),

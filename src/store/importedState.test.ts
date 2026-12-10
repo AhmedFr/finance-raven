@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { buildDemoData } from "./demo";
+import { initialState } from "./defaults";
+import { importedState } from "./importedState";
+
+describe("importedState", () => {
+  it("replaces the data, marks the profile onboarded and keeps the last export date", () => {
+    const base = { ...initialState("2026-12-10"), ui: { year: 2025 }, lastExportAt: "2026-12-01T10:00:00.000Z" };
+    const data = buildDemoData("2026-12-10");
+    const state = importedState(data, base);
+    expect(state.onboarded).toBe(true);
+    expect(state.entries).toBe(data.entries);
+    expect(state.expenses).toBe(data.expenses);
+    expect(state.ui).toEqual({ year: null });
+    expect(state.lastExportAt).toBe("2026-12-01T10:00:00.000Z");
+  });
+});
