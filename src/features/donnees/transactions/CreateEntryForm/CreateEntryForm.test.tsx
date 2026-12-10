@@ -22,6 +22,14 @@ describe("CreateEntryForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Choisis une source.");
     expect(onSubmit).not.toHaveBeenCalled();
   });
+  it("does not preselect a source when none was guessed", async () => {
+    const onSubmit = vi.fn();
+    render(<CreateEntryForm draft={{ ...DRAFT_FIXTURE, sourceId: null }} sources={SOURCES_FIXTURE} onSubmit={onSubmit} />);
+    expect(screen.getByLabelText("Source")).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: "Créer l'encaissement" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choisis une source.");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
   it("points to the settings when there is no source", () => {
     render(<CreateEntryForm draft={DRAFT_FIXTURE} sources={[]} onSubmit={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Créer l'encaissement" })).not.toBeInTheDocument();

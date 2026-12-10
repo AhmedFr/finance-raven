@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../../domain/statements/readers", () => ({
   sniffCsv: (_b: Uint8Array, encoding = "utf-8", delimiter = ";") => ({
-    encoding, delimiter, headers: ["Jour", "Opération", "Débit", "Crédit", "Solde"], sample: [["01.11.2026", "CB", "12,50", "", "100,00"]],
+    encoding, delimiter,
+    headers: delimiter === "," ? ["Date", "Libellé", "Montant"] : ["Jour", "Opération", "Débit", "Crédit", "Solde"],
+    sample: [["01.11.2026", "CB", "12,50", "", "100,00"]],
   }),
 }));
 
@@ -29,6 +31,13 @@ describe("ColumnMappingForm", () => {
     await userEvent.selectOptions(screen.getByLabelText("Format de date"), "DD.MM.YYYY");
     await userEvent.click(screen.getByRole("button", { name: "Lire le fichier" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ bank: "Autre", dateFormat: "DD.MM.YYYY", columns: expect.objectContaining({ date: "Jour", debit: "Débit", credit: "Crédit", amount: null }) }));
+  });
+  it("resets columns that disappear when the delimiter changes", async () => {
+    render(<ColumnMappingForm bytes={new Uint8Array()} message={null} onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.selectOptions(screen.getByLabelText("Séparateur"), ",");
+    expect(screen.getByLabelText("Colonne date")).toHaveValue("Date");
+    expect(screen.getByLabelText("Colonne libellé")).toHaveValue("Libellé");
+    expect(screen.getByLabelText("Colonne débit")).toHaveValue("");
   });
   it("shows a read failure message", () => {
     render(<ColumnMappingForm bytes={new Uint8Array()} message="Colonne introuvable." onSubmit={vi.fn()} onCancel={vi.fn()} />);

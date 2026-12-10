@@ -20,4 +20,9 @@ describe("SuggestionCard", () => {
     expect(screen.getByTestId("suggestion").textContent).toContain("Paiement URSSAF, période oct. 2026");
     expect(screen.getByRole("button", { name: "Confirmer" })).toBeDisabled();
   });
+  it("keeps the button name and describes it with the suggestion title", () => {
+    render(<SuggestionCard suggestion={RECEIPT_FIXTURE} transaction={TRANSACTION_FIXTURE} entry={ENTRY_FIXTURE} onConfirm={vi.fn()} />);
+    const button = screen.getByRole("button", { name: /^Confirmer$/ });
+    expect(button).toHaveAccessibleDescription("Encaissement prévu : Mission novembre");
+  });
 });

@@ -26,24 +26,22 @@ export function ImportScreen() {
     );
   }
 
-  if (state.step === "ready" || state.step === "committing") {
-    const ready = state.step === "ready" ? state : null;
-    const busy = state.step === "committing";
+  if (state.step === "ready") {
+    const ready = state;
+    const busy = ready.committing;
     return (
       <section className={styles.section} aria-label="Aperçu de l'import">
-        {ready && <ReaderBadge readerId={ready.result.readerId} />}
-        {ready && ready.result.warnings.length > 0 && (
+        <ReaderBadge readerId={ready.result.readerId} />
+        {ready.result.warnings.length > 0 && (
           <ul className={styles.warnings}>{ready.result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
         )}
         {flow.planned.map((p, i) => (
           <Card key={p.group.currency} title={flow.planned.length > 1 ? `Lignes en ${p.group.currency}` : undefined}>
-            {ready && (
-              <ImportAccountPicker currency={p.group.currency} accounts={flow.accounts} choice={ready.choices[i]} onChange={(c) => flow.setChoice(i, c)} />
-            )}
+            <ImportAccountPicker currency={p.group.currency} accounts={flow.accounts} choice={ready.choices[i]} onChange={(c) => flow.setChoice(i, c)} />
             <ImportPreview plan={p.plan} currency={p.group.currency} />
           </Card>
         ))}
-        {ready?.error && <p role="alert" className={styles.error}>{ready.error}</p>}
+        {ready.error && <p role="alert" className={styles.error}>{ready.error}</p>}
         <div className={styles.actions}>
           <Button variant="ghost" disabled={busy} onClick={flow.reset}>Annuler</Button>
           <Button variant="primary" disabled={busy || flow.planned.length === 0} onClick={flow.confirm}>

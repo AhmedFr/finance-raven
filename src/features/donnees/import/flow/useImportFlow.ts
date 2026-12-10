@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnMapping, ReadResult } from "../../../../domain/statements/statements.types";
 import { readStatement } from "../../../../domain/statements/readers";
-import { newId } from "../../../../lib/newId";
 import { useRates, useStatementsData, useStatementsStore } from "../../data";
 import { loadFile } from "./importFile";
 import type { GroupChoice, ImportState, ImportTotals, LoadedFile } from "./importFlow.types";
 import { defaultChoice, groupByCurrency } from "./importGroups";
-import { buildPlans } from "./importPlans";
+import { planReady } from "./planReady";
+import { currentRateLookup } from "./currentRateLookup";
 
 const READ_ERROR = "Impossible de lire ce fichier.";
 
@@ -32,7 +32,7 @@ export function useImportFlow() {
       if (result.ok) {
         if (mapping) await saveMapping(mapping).catch(() => undefined);
         const choices = groupByCurrency(result).map((g) => defaultChoice(g, result.bank, data.accounts));
-        setState({ step: "ready", file, result, choices, importedAt: new Date().toISOString(), error: null });
+        setState({ step: "ready", file, result, choices, importedAt: new Date().toISOString(), error: null, committing: false });
       } else if (mapping || result.reason === "unknown_format") {
         setState({ step: "mapping", file, message: mapping ? result.message : null });
       } else {
@@ -69,10 +69,7 @@ export function useImportFlow() {
 
   const planned = useMemo(() => {
     if (state.step !== "ready") return [];
-    return buildPlans({
-      groups: groupByCurrency(state.result), choices: state.choices, bank: state.result.bank, readerId: state.result.readerId,
-      accounts: data.accounts, existing: data.transactions, file: state.file, rates: lookup, importedAt: state.importedAt, newId,
-    });
+    return planReady(state, data.accounts, data.transactions, lookup);
   }, [state, data.accounts, data.transactions, lookup]);
 
   const from = state.step === "ready" ? state.result.periodStart : null;
@@ -82,13 +79,15 @@ export function useImportFlow() {
   }, [from, to, kind, ensureRates]);
 
   const confirm = useCallback(async () => {
-    if (state.step !== "ready") return;
+    if (state.step !== "ready" || state.committing) return;
     const ready = state;
-    setState({ step: "committing" });
+    setState({ ...ready, committing: true, error: null });
     try {
-      if (kind === "instance") await ensureRates(ready.result.periodStart, ready.result.periodEnd);
+      if (kind === "instance") await ensureRates(ready.result.periodStart, ready.result.periodEnd).catch(() => undefined);
+      const current = useStatementsStore.getState();
+      const plans = planReady(ready, current.accounts, current.transactions, currentRateLookup());
       const totals: ImportTotals = { inserted: 0, duplicates: 0, transfers: 0 };
-      for (const p of planned) {
+      for (const p of plans) {
         if (p.isNew) await saveAccount(p.account);
         const outcome = await commitImport(p.plan, { bytes: ready.file.bytes, mime: ready.file.mime });
         totals.inserted += outcome.inserted;
@@ -97,9 +96,9 @@ export function useImportFlow() {
       }
       setState({ step: "summary", totals });
     } catch {
-      setState({ ...ready, error: "L'import a échoué. Rien n'a été perdu, réessaie." });
+      setState({ ...ready, committing: false, error: "L'import a échoué. Rien n'a été perdu, réessaie." });
     }
-  }, [state, planned, kind, ensureRates, saveAccount, commitImport]);
+  }, [state, kind, ensureRates, saveAccount, commitImport]);
 
   return { state, planned, accounts: data.accounts, selectFile, submitMapping, setChoice, confirm, reset };
 }

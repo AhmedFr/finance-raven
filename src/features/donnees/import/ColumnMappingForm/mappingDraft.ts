@@ -30,8 +30,33 @@ export function emptyDraft(): MappingDraft {
   };
 }
 
-export function validateDraft(d: MappingDraft): string | null {
+const COLUMN_KEYS = ["date", "amount", "debit", "credit", "label", "counterparty", "balance"] as const;
+
+export function guessColumns(headers: string[], sample: string[][]): Pick<MappingDraft, "date" | "amount" | "debit" | "credit" | "label" | "counterparty" | "balance" | "dateFormat"> {
+  const date = guessColumn(headers, "date");
+  return {
+    date, amount: guessColumn(headers, "amount"), debit: guessColumn(headers, "debit"), credit: guessColumn(headers, "credit"),
+    label: guessColumn(headers, "label"), counterparty: guessColumn(headers, "counterparty"), balance: guessColumn(headers, "balance"),
+    dateFormat: guessDateFormat(headers, sample, date),
+  };
+}
+
+export function resetMissingColumns(d: MappingDraft, headers: string[], sample: string[][]): MappingDraft {
+  const guesses = guessColumns(headers, sample);
+  const next = { ...d };
+  let dropped = false;
+  for (const key of COLUMN_KEYS) {
+    if (next[key] && !headers.includes(next[key])) {
+      next[key] = guesses[key];
+      dropped = true;
+    }
+  }
+  return dropped ? { ...next, dateFormat: guesses.dateFormat } : next;
+}
+
+export function validateDraft(d: MappingDraft, headers?: string[]): string | null {
   if (!d.bank.trim()) return "Indique le nom de la banque.";
+  if (headers && COLUMN_KEYS.some((key) => d[key] && !headers.includes(d[key]))) return "Choisis des colonnes présentes dans le fichier.";
   if (!d.date) return "Choisis la colonne de la date.";
   if (!d.label) return "Choisis la colonne du libellé.";
   if (!d.amount && !d.debit && !d.credit) return "Choisis la colonne du montant, ou celles du débit et du crédit.";
