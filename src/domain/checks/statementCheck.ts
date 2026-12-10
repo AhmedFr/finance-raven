@@ -1,7 +1,6 @@
 import type { Check, ChecksInput } from "./checks.types";
 import type { MissingStatement } from "./missingStatements";
-
-const MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+import { MONTH_NAMES } from "../dates/monthNames";
 
 export function monthName(month: string): string {
   const [y, m] = month.split("-").map(Number);

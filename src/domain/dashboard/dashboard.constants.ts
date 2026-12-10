@@ -2,3 +2,4 @@ export const DASHBOARD_DEADLINE_DAYS = 60;
 export const DASHBOARD_DEADLINE_COUNT = 4;
 export const ECHEANCES_HORIZON_DAYS = 365;
 export const IR_BALANCE_MONTH_DAY = "09-01";
+export const RECEIPTS_HORIZON_YEARS = 4;

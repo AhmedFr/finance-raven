@@ -27,8 +27,8 @@
 - **Patrimoine** : ton patrimoine net (soldes des comptes en euros, biens saisis à la main, moins dettes et impôts dus), sa courbe mensuelle et la liste de tes biens (immobilier, placements, véhicules) avec l'historique de leur valeur. Écrans `/patrimoine` et `/patrimoine/biens`.
 - **Échéances** : URSSAF (retards compris), impôt sur le revenu, CFE, dates clés de la bascule, changements de prix et fins d'abonnements, sur `/echeances`.
 - **Navigation** : une barre latérale à partir de 1024 px de large, sinon quatre onglets (Accueil, Pro, Perso, Caisses) et un bouton « Plus » qui ouvre toutes les pages.
-- **Contrôle** : un tableau de points de contrôle (relevés, rapprochements, déclarations, sauvegarde), l'export du livre des recettes en CSV, le suivi de tes déclarations avec leur référence et, sur une instance, leur justificatif, et un journal des changements importants.
-- **Notifications** (mode instance) : ton serveur te prévient par notification push et par e-mail des échéances, d'un paiement attendu non reçu, d'un relevé manquant ou d'une réserve trop basse, avec des heures calmes. Voir [docs/instance.md](docs/instance.md).
+- **Contrôle** : un tableau de points de contrôle (relevés, rapprochements, déclarations, sauvegarde), l'export du livre des recettes en CSV, le suivi de tes déclarations avec leur référence et, sur une instance, leur justificatif, et un journal des changements importants. Section Pro de la navigation, pages Contrôle, Déclarations et Journal ; l'accueil signale les points à traiter et les paiements attendus non reçus.
+- **Notifications** (mode instance) : ton serveur te prévient par notification push et par e-mail des échéances, d'un paiement attendu non reçu, d'un relevé manquant ou d'une réserve trop basse, avec des heures calmes. Page Notifications dans la section Données. Voir [docs/instance.md](docs/instance.md).
 - **À vérifier** : rappels générés à partir de tes données (ACRE, option VFL, plafonds, devises, sauvegarde).
 - **Activités** : BNC (SSI ou CIPAV), BIC prestations de services, BIC vente.
 

@@ -4,6 +4,8 @@ import { addDaysIso, daysBetween } from "../dates/dates";
 import { formatDay, formatEur, formatPct } from "../format/format";
 import { ACRE_REQUEST_DAYS, VFL_RFR_PER_PART } from "../rules/rules.constants";
 import { acreEndIso, socialRate, vflDeadlineIso } from "../tax/tax";
+import { controlCheck } from "./controlCheck";
+import { paymentCheck } from "./paymentCheck";
 import { statementCheck } from "./statementCheck";
 import { levelOf, microCap, tvaThresholds } from "../thresholds/thresholds";
 
@@ -103,7 +105,7 @@ function activityCheck({ activities }: ChecksInput): Check | null {
   };
 }
 
-const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, activityCheck, reserveCheck, statementCheck, backupCheck];
+const RULES = [acreCheck, vflCheck, capCheck, tvaCheck, fxCheck, activityCheck, reserveCheck, statementCheck, paymentCheck, controlCheck, backupCheck];
 
 export function buildChecks(input: ChecksInput): Check[] {
   return RULES.map((rule) => rule(input)).filter((c): c is Check => c !== null);

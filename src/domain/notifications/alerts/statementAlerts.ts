@@ -1,6 +1,6 @@
 import type { MissingStatement } from "../../checks/missingStatements";
 import type { AlertItem } from "../notifications.types";
-import { MONTH_NAMES } from "../notifications.constants";
+import { MONTH_NAMES } from "../../dates/monthNames";
 
 export function statementAlerts(missing: MissingStatement[]): AlertItem[] {
   return missing.map((s) => {

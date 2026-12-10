@@ -1,0 +1,1 @@
+export const PAYMENT_CHECK_MAX_LISTED = 3;

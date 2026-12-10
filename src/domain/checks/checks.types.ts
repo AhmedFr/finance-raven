@@ -1,9 +1,10 @@
 import type { Activity, Tone } from "../model.types";
 import type { ReserveStatus } from "../caisses/caisses.types";
 import type { Ledger } from "../ledger/ledger.types";
+import type { OverdueEntry } from "../notifications/notifications.types";
 import type { MissingStatement } from "./missingStatements";
 
-export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup" | "activity" | "reserve" | "statement";
+export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup" | "activity" | "reserve" | "statement" | "payment" | "control";
 
 export interface Check {
   id: CheckId;
@@ -21,4 +22,6 @@ export interface ChecksInput {
   dataOnServer?: boolean;
   reserve?: ReserveStatus | null;
   missingStatements?: MissingStatement[];
+  overdueEntries?: OverdueEntry[];
+  controlTodo?: number;
 }

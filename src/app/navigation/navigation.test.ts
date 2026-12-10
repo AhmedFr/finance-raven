@@ -29,6 +29,9 @@ describe("activePage and activeSection", () => {
     ["/bascule/simulateur", "Simulateur", "pro"],
     ["/bascule/activites", "Activités", "pro"],
     ["/bascule/dossier", "Dossier", "pro"],
+    ["/controle", "Contrôle", "pro"],
+    ["/controle/declarations", "Déclarations", "pro"],
+    ["/controle/journal", "Journal", "pro"],
     ["/depenses", "Dépenses", "perso"],
     ["/budget", "Budget", "perso"],
     ["/budget/categories", "Catégories", "perso"],
@@ -44,6 +47,7 @@ describe("activePage and activeSection", () => {
     ["/donnees/import", "Importer un relevé", "donnees"],
     ["/donnees/transactions", "Transactions", "donnees"],
     ["/reglages", "Réglages", "donnees"],
+    ["/reglages/notifications", "Notifications", "donnees"],
     ["/impots/", "Impôts", "impots"],
   ];
   it.each(cases)("%s is %s in %s", (path, label, section) => {

@@ -97,7 +97,7 @@ Les catégories, les règles, l'objectif total et les dettes vivent dans le docu
 
 ## Notifications
 
-Le serveur vérifie tes alertes toutes les `NOTIFY_INTERVAL_MINUTES` minutes (échéances, paiement attendu non reçu, relevé du mois manquant, réserve fiscale trop basse, seuils, résumé de la semaine) et t'envoie ce qui est nouveau, une seule fois, par notification push et par e-mail. Tu choisis les canaux, les alertes, les jours d'avance et les heures calmes dans Réglages, carte « Notifications ». Les alertes envoyées sont mémorisées dans la table `sent_notifications` : un redémarrage ne renvoie rien.
+Le serveur vérifie tes alertes toutes les `NOTIFY_INTERVAL_MINUTES` minutes (échéances, paiement attendu non reçu, relevé du mois manquant, réserve fiscale trop basse, seuils, résumé de la semaine) et t'envoie ce qui est nouveau, une seule fois, par notification push et par e-mail. Tu choisis les canaux, les alertes, les jours d'avance et les heures calmes sur la page Notifications (menu « Plus », section Données, ou `/reglages/notifications`). Les alertes envoyées sont mémorisées dans la table `sent_notifications` : un redémarrage ne renvoie rien.
 
 ### Clés VAPID (notifications push)
 
@@ -115,7 +115,7 @@ Renseigne `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` et `
 
 ### iPhone
 
-Sur iPhone, les notifications push ne fonctionnent que si l'app est installée sur l'écran d'accueil (Safari, Partager, « Sur l'écran d'accueil »), ouverte depuis cette icône, avec iOS 16.4 ou plus récent. Active ensuite « Notifications push » dans Réglages sur l'iPhone lui-même. Il faut aussi un domaine en https.
+Sur iPhone, les notifications push ne fonctionnent que si l'app est installée sur l'écran d'accueil (Safari, Partager, « Sur l'écran d'accueil »), ouverte depuis cette icône, avec iOS 16.4 ou plus récent. Active ensuite « Notifications push » sur la page Notifications, sur l'iPhone lui-même. Il faut aussi un domaine en https.
 
 ### Routes de test
 
