@@ -11,6 +11,7 @@ describe("importedState", () => {
     expect(state.onboarded).toBe(true);
     expect(state.entries).toBe(data.entries);
     expect(state.expenses).toBe(data.expenses);
+    expect(state.caisses).toBe(data.caisses);
     expect(state.ui).toEqual({ year: null });
     expect(state.lastExportAt).toBe("2026-12-01T10:00:00.000Z");
   });

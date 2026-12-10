@@ -2,6 +2,7 @@ import type { Entry, EntryStatus, Source } from "../domain/model.types";
 import type { AppData } from "./appStore.types";
 import { parseIso, toIso } from "../domain/dates/dates";
 import { MONTHS_SHORT } from "../domain/format/format";
+import { defaultCaisses } from "../domain/caisses";
 import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
 import { buildDemoBascule } from "./demoBascule";
@@ -38,5 +39,6 @@ export function buildDemoData(today: string): AppData {
   return {
     profile, sources: DEMO_SOURCES.map((s) => ({ ...s })), entries, paid, bascule: buildDemoBascule(today),
     expenses: buildDemoExpenses(today),
+    caisses: defaultCaisses(),
   };
 }

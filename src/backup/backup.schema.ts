@@ -114,6 +114,47 @@ const subscription = z.object({
 
 export const expensesSchema = z.object({ purchases: z.array(purchase), subscriptions: z.array(subscription) });
 
+const envelope = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  goal: z.number().nullable(),
+  targetDate: isoDate.nullable(),
+  accountId: z.string().nullable(),
+  priority: z.number().int(),
+  kind: z.enum(["reserve_fiscale", "vie_courante", "epargne"]),
+});
+
+const allocation = z.object({
+  id: z.string().min(1),
+  envelopeId: z.string(),
+  date: isoDate,
+  amount: z.number(),
+  origin: z.enum(["split", "tax_payment", "manual", "opening"]),
+  transactionId: z.string().nullable(),
+  entryId: z.string().nullable(),
+  taxPaymentRef: z.string().nullable(),
+});
+
+const percent = z.number().min(0).max(100);
+
+const splitStep = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("percent_of_gross"), envelopeId: z.string(), percent }),
+  z.object({ kind: z.literal("fixed"), envelopeId: z.string(), amount: z.number() }),
+  z.object({
+    kind: z.literal("remainder"),
+    shares: z.array(z.object({ envelopeId: z.string(), percent, capAtGoal: z.boolean() })),
+  }),
+]);
+
+export const caissesSchema = z.object({
+  setupAt: isoDate.nullable(),
+  trackFrom: isoDate.nullable(),
+  envelopes: z.array(envelope),
+  allocations: z.array(allocation),
+  rule: z.object({ steps: z.array(splitStep) }),
+  dismissed: z.array(z.string()),
+});
+
 const baseData = z.object({
   profile,
   sources: z.array(source),
@@ -121,13 +162,16 @@ const baseData = z.object({
   paid: z.object({ urssaf: flags, ir: flags, cfe: flags }),
 });
 
-export const appDataSchema = baseData.extend({ bascule: basculeSchema, expenses: expensesSchema });
+export const appDataV4Schema = baseData.extend({ bascule: basculeSchema, expenses: expensesSchema });
+
+export const appDataSchema = appDataV4Schema.extend({ caisses: caissesSchema });
 
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
 export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(1), data: baseData }),
   z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
-  z.object({ ...header, version: z.literal(3), data: appDataSchema }),
-  z.object({ ...header, version: z.literal(4), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(3), data: appDataV4Schema }),
+  z.object({ ...header, version: z.literal(4), data: appDataV4Schema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(5), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);

@@ -5,6 +5,7 @@ import { todayIso } from "../domain/dates/dates";
 import { newId } from "../lib/newId";
 import { STORAGE_KEY, STORE_VERSION } from "./appStore.constants";
 import { createBasculeActions } from "./basculeActions";
+import { createCaissesActions } from "./caissesActions";
 import { createExpenseActions } from "./expenseActions";
 import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
@@ -52,6 +53,7 @@ export const useAppStore = create<AppStore>()(
       resetAll: () => set(initialState(todayIso())),
       ...createBasculeActions(set),
       ...createExpenseActions(set),
+      ...createCaissesActions(set),
     }),
     {
       name: STORAGE_KEY,
