@@ -19,6 +19,7 @@ afterAll(async () => {
 });
 
 const TODAY = "2026-10-09";
+const EMPTY = { accounts: [], statements: [], transactions: [], balances: [], mappings: [] };
 const authed = () => ({ cookie, "content-type": "application/json" });
 const get = () => h.app.request("/api/state", { headers: { cookie } });
 const put = (body: unknown) =>
@@ -106,7 +107,12 @@ describe("state routes", () => {
 
 describe("state import", () => {
   const demo = buildDemoData(TODAY);
-  const v3 = serializeBackup(demo, new Date("2026-10-09T10:00:00Z"));
+  const v4 = serializeBackup(demo, EMPTY, new Date("2026-10-09T10:00:00Z"));
+  const v3 = JSON.stringify({
+    ...JSON.parse(v4),
+    version: 3,
+    data: (({ statements: _s, ...rest }) => rest)(JSON.parse(v4).data),
+  });
   const v2 = JSON.stringify({ ...JSON.parse(v3), version: 2, data: (({ expenses: _e, ...rest }) => rest)(JSON.parse(v3).data) });
   const v1 = JSON.stringify({
     ...JSON.parse(v3),
@@ -115,6 +121,7 @@ describe("state import", () => {
   });
 
   it.each([
+    ["v4", v4],
     ["v3", v3],
     ["v2", v2],
     ["v1", v1],

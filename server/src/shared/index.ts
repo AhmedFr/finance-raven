@@ -18,3 +18,5 @@ export type {
   StateDocument,
 } from "../../../src/instance/api/contract";
 export type { AppState } from "../../../src/store/appStore.types";
+export { parseEcbXml } from "../../../src/domain/fx/ecb";
+export { ECB_CURRENCIES } from "../../../src/domain/fx/fx.constants";

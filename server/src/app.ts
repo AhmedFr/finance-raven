@@ -9,7 +9,9 @@ import type { AppDeps, AppEnv } from "./app.types";
 import { httpErrorCode, jsonError, requestLog } from "./http";
 import type { LogWriter } from "./http";
 import { createInstanceRoutes } from "./instance";
+import { createFxRoutes } from "./fx";
 import { createStateRoutes } from "./state";
+import { STATEMENTS_GUARDED_PREFIXES, createStatementsRoutes } from "./statements";
 import { createStaticRoutes } from "./static";
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
@@ -33,6 +35,12 @@ export function createApp(deps: AppDeps, options: AppOptions = {}): Hono<AppEnv>
   app.use("/api/state", requireUser);
   app.use("/api/state/*", requireUser);
   app.route("/", createStateRoutes(deps));
+  for (const prefix of STATEMENTS_GUARDED_PREFIXES) {
+    app.use(prefix, requireUser);
+    app.use(`${prefix}/*`, requireUser);
+  }
+  app.route("/", createStatementsRoutes(deps));
+  app.route("/", createFxRoutes(deps));
   app.all("/api/*", (c) => jsonError(c, 404, "not_found"));
 
   if (deps.config.webDist !== null) app.route("/", createStaticRoutes(deps.config.webDist));

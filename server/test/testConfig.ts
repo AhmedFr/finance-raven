@@ -19,6 +19,8 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     webDist: null,
     migrationsDir: SOURCE_MIGRATIONS_DIR,
     version: "0.0.0-test",
+    ecbSync: false,
+    ecbBaseUrl: "http://ecb.invalid/stats/eurofxref",
     ...overrides,
   };
 }
