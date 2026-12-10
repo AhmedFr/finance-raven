@@ -47,6 +47,14 @@ describe("declarationRows", () => {
     expect(row.difference).toBe(50);
   });
 
+  it("compares the cent-rounded difference to the tolerance", () => {
+    const small = createLedger(profile, [makeEntry({ date: "2026-10-05", amount: 7.13 })]);
+    const key = declarationRows(small, [], "2027-02-10")[0].period.key;
+    const row = declarationRows(small, [makeDeclaration({ periodKey: key, declaredCa: 8.13 })], "2027-02-10")[0];
+    expect(row.difference).toBe(1);
+    expect(row.status).toBe("ok");
+  });
+
   it("keeps not_due even with a declaration", () => {
     const d = makeDeclaration({ periodKey: third.period.key, declaredCa: 200 });
     expect(declarationRows(ledger, [d], "2027-02-10")[2].status).toBe("not_due");

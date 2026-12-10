@@ -17,7 +17,7 @@ export function declarationRows(ledger: Ledger, declarations: Declaration[], tod
     let status: DeclarationRow["status"];
     if (period.endI >= todayI) status = "not_due";
     else if (declaration === null || difference === null) status = "missing";
-    else status = Math.abs(declaration.declaredCa - calculatedCa) <= DECLARATION_TOLERANCE_EUR ? "ok" : "difference";
+    else status = Math.abs(difference) <= DECLARATION_TOLERANCE_EUR ? "ok" : "difference";
     return { period, calculatedCa, declaration, difference, status };
   });
 }

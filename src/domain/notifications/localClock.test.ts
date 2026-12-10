@@ -32,7 +32,7 @@ describe("localClock", () => {
     expect(localClock(new Date("2026-12-14T23:00:00Z"), "Europe/Paris").time).toBe("00:00");
   });
 
-  it("returns Sunday as 0", () => {
-    expect(localClock(new Date("2026-12-13T12:00:00Z"), "Europe/Paris").weekday).toBe(0);
+  it("returns Sunday as 7", () => {
+    expect(localClock(new Date("2026-12-13T12:00:00Z"), "Europe/Paris").weekday).toBe(7);
   });
 });

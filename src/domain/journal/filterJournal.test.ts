@@ -27,6 +27,12 @@ describe("filterJournal", () => {
     expect(filterJournal(all, { to: "2026-12-09" })).toHaveLength(4);
   });
 
+  it("uses the given day function for date bounds", () => {
+    const shifted = (at: string) => new Date(new Date(at).getTime() + 3600_000).toISOString().slice(0, 10);
+    expect(filterJournal(all, { from: "2026-12-10" }, shifted).map((e) => e.id)).toEqual(["d", "c"]);
+    expect(filterJournal(all, { from: "2026-12-10" }).map((e) => e.id)).toEqual([]);
+  });
+
   it("searches summary and changes ignoring case and accents", () => {
     expect(filterJournal(all, { query: "CAFE" }).map((e) => e.id)).toEqual(["a"]);
     expect(filterJournal(all, { query: "accuse de reception" }).map((e) => e.id)).toEqual(["b"]);

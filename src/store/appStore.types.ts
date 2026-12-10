@@ -116,7 +116,7 @@ export interface AppActions {
   removeDebt(id: string): void;
   addRepayment(debtId: string, input: RepaymentInput): DebtRepayment | null;
   removeRepayment(debtId: string, repaymentId: string): void;
-  saveDeclaration(input: DeclarationInput): Declaration;
+  saveDeclaration(input: DeclarationInput, id?: string): Declaration;
   removeDeclaration(id: string): void;
   recordJournal(events: JournalEvent[]): void;
 }

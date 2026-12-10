@@ -7,13 +7,15 @@ function haystack(event: JournalEvent): string {
   return searchText(parts.join("\n"));
 }
 
-export function filterJournal(events: JournalEvent[], filter: JournalFilter): JournalEvent[] {
+const utcDay = (at: string) => at.slice(0, 10);
+
+export function filterJournal(events: JournalEvent[], filter: JournalFilter, dayOf: (at: string) => string = utcDay): JournalEvent[] {
   const query = filter.query ? searchText(filter.query.trim()) : "";
   const kinds = filter.kinds && filter.kinds.length > 0 ? new Set(filter.kinds) : null;
   return events
     .map((event, index) => ({ event, index }))
     .filter(({ event }) => {
-      const day = event.at.slice(0, 10);
+      const day = dayOf(event.at);
       if (kinds && !kinds.has(event.kind)) return false;
       if (filter.from && day < filter.from) return false;
       if (filter.to && day > filter.to) return false;

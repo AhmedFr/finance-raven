@@ -10,10 +10,10 @@ type ControlKeys = "saveDeclaration" | "removeDeclaration" | "recordJournal";
 
 export function createControlActions(set: Set): Pick<AppActions, ControlKeys> {
   return {
-    saveDeclaration: (input) => {
+    saveDeclaration: (input, id) => {
       let saved = null as Declaration | null;
       set((s) => {
-        const result = withDeclarationSaved(s.control, input, newId);
+        const result = withDeclarationSaved(s.control, input, newId, id);
         saved = result.declaration;
         return { control: journalDeclarationSaved(s, result.data, result.before, result.declaration) };
       });

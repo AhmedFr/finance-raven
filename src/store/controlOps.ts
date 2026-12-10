@@ -12,9 +12,10 @@ export function withDeclarationSaved(
   control: ControlData,
   input: DeclarationInput,
   newId: () => string,
+  id?: string,
 ): { data: ControlData; declaration: Declaration; before: Declaration | null } {
   const before = control.declarations.find((d) => d.periodKey === input.periodKey) ?? null;
-  const declaration: Declaration = { ...input, id: before?.id ?? newId() };
+  const declaration: Declaration = { ...input, id: before?.id ?? id ?? newId() };
   const declarations = before
     ? control.declarations.map((d) => (d.id === before.id ? declaration : d))
     : [...control.declarations, declaration];
