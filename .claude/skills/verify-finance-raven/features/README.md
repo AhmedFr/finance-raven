@@ -4,10 +4,10 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 
 ## Baseline
 
-- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`, `/donnees/comptes`, `/donnees/import`, `/donnees/transactions` (`/donnees` redirects to `/donnees/comptes`). `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
+- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`, `/donnees/comptes`, `/donnees/import`, `/donnees/transactions`, `/caisses`, `/caisses/regle`, `/caisses/<id>` (an envelope), Réglages card "Caisses" and Accueil card "Caisses" (`/donnees` redirects to `/donnees/comptes`). `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
 - Seed data: on `/bienvenue`, click "Essayer avec des données de démo". It loads three invented clients (Acme Inc., Studio Nord, Atelier Lumen), entries for the previous and current year, demo expenses (pro and perso purchases, four subscriptions, one pro price change scheduled for the first day of next month) and a Bascule demo (three activities, two projections, one charge, a meeting date next March).
 - Instance mode: same app served by the self-hosted server (URL from `SKILL.md` "Instance mode", for example `http://localhost:8090`). Behind a gate: a fresh instance shows the setup screen (`h1` "Créer ton compte"), then an optional passkey step, then the landing; an instance with an owner shows "Connexion" until you sign in. Seed by importing the backup file made with `pnpm demo-backup .proof/demo-backup.json` (landing "J'ai une sauvegarde", or Réglages "Importer une sauvegarde", then "Remplacer"). Local mode (static preview) has no gate and no instance UI.
-- Statements seed: import `fixtures/releves/base-backup.json` (backup version 4, invented) from the landing, then import the four files of `fixtures/releves/` with `donnees-import.md`. Local statements live in the IndexedDB database `finance-raven-releves`, not in `localStorage`.
+- Statements seed: import `fixtures/releves/base-backup.json` (backup version 4, invented; Caisses data is backup version 5) from the landing, then import the four files of `fixtures/releves/` with `donnees-import.md`. Local statements live in the IndexedDB database `finance-raven-releves`, not in `localStorage`.
 - Doctor: the commands in `SKILL.md` (port owned by your process, HTTP 200 on `/bienvenue`, `dist/` newer than the sources).
 
 ## Driving conventions
@@ -39,6 +39,7 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 | donnees-comptes | [donnees-comptes.md](donnees-comptes.md) | Bank accounts, balances, last statement date |
 | donnees-import | [donnees-import.md](donnees-import.md) | Bank statement import, format detection, mapping, preview |
 | donnees-transactions | [donnees-transactions.md](donnees-transactions.md) | Transactions, internal transfers, reconciliation suggestions |
+| caisses | [caisses.md](caisses.md) | Envelopes, split rule, proposal sheet after a receipt or a tax payment, unallocated money |
 | reglages-sauvegarde | [reglages-sauvegarde.md](reglages-sauvegarde.md) | Settings, JSON backup export and import |
 | bascule-calendrier | [bascule-calendrier.md](bascule-calendrier.md) | Exit calendar, projection of receipts, key dates |
 | bascule-simulateur | [bascule-simulateur.md](bascule-simulateur.md) | Compare micro, EI au réel, EURL IS, SASU IS |
