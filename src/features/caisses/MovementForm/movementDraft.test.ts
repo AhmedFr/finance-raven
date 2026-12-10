@@ -7,6 +7,13 @@ describe("draftToMovement", () => {
     expect(draftToMovement({ amount: "1000", date: "2026-11-01", type: "opening" })).toMatchObject({ ok: true, input: { origin: "opening" } });
   });
 
+  it("rounds to the cent and refuses what rounds to zero or has a malformed date", () => {
+    expect(draftToMovement({ amount: "10,004", date: "2026-11-01", type: "manual" })).toMatchObject({ ok: true, input: { amount: 10 } });
+    expect(draftToMovement({ amount: "0,001", date: "2026-11-01", type: "manual" }).ok).toBe(false);
+    expect(draftToMovement({ amount: "1e999", date: "2026-11-01", type: "manual" }).ok).toBe(false);
+    expect(draftToMovement({ amount: "5", date: "11/2026", type: "manual" }).ok).toBe(false);
+  });
+
   it("rejects empty, zero and invalid amounts and a missing date", () => {
     expect(draftToMovement({ amount: "", date: "2026-11-01", type: "manual" }).ok).toBe(false);
     expect(draftToMovement({ amount: "0", date: "2026-11-01", type: "manual" }).ok).toBe(false);

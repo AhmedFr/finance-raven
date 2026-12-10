@@ -19,12 +19,13 @@ function Editor() {
   const setTrackFrom = useAppStore((s) => s.setTrackFrom);
   const envelopes = useMemo(() => sortEnvelopes(caisses.envelopes), [caisses.envelopes]);
   const balances = useMemo(() => envelopeBalances(caisses.envelopes, caisses.allocations), [caisses.envelopes, caisses.allocations]);
-  const editor = useSplitRuleEditor(caisses.rule, { envelopes, balances });
+  const editor = useSplitRuleEditor(caisses.rule, { envelopes, balances, trackFrom: caisses.trackFrom });
   const [saved, setSaved] = useState(false);
   const trackId = useId();
   const { draft } = editor;
   const save = () => {
     setSplitRule(editor.rule);
+    setTrackFrom(draft.trackFrom === "" ? null : draft.trackFrom);
     setSaved(true);
   };
   return (
@@ -43,7 +44,7 @@ function Editor() {
       />
       <Card title="Depuis quand">
         <Field label="Répartir les encaissements à partir du" htmlFor={trackId}>
-          <input id={trackId} type="date" value={caisses.trackFrom ?? ""} onChange={(e) => setTrackFrom(e.target.value === "" ? null : e.target.value)} />
+          <input id={trackId} type="date" value={draft.trackFrom} onChange={(e) => editor.patch({ trackFrom: e.target.value })} />
         </Field>
       </Card>
       <RuleExample gross={editor.gross} onGross={editor.setGross} result={editor.example} />

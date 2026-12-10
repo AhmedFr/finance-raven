@@ -43,4 +43,13 @@ describe("groupTransfers", () => {
       { envelopeId: "a", fromAccountId: "A", toAccountId: "B", amount: -3 },
     ])).toEqual([]);
   });
+  it("drops moves touching unknown accounts when a known set is given", () => {
+    const moves = [
+      { envelopeId: "a", fromAccountId: "P", toAccountId: "A", amount: 5 },
+      { envelopeId: "b", fromAccountId: "P", toAccountId: "GONE", amount: 7 },
+      { envelopeId: "c", fromAccountId: "GONE", toAccountId: "A", amount: 9 },
+    ];
+    expect(groupTransfers(moves, new Set(["P", "A"]))).toEqual([{ fromAccountId: "P", toAccountId: "A", amount: 5, envelopeIds: ["a"] }]);
+    expect(groupTransfers(moves)).toHaveLength(3);
+  });
 });

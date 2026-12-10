@@ -295,25 +295,214 @@
       "expectVisible": "[data-testid=\"account-row\"]"
     },
     {
-      "expectVisible": "[data-testid=\"account-balance\"]"
-    },
-    {
       "aria": "comptes"
     },
     {
       "shot": "comptes"
     },
     {
+      "goto": "/caisses"
+    },
+    {
+      "expectText": "Créer tes caisses"
+    },
+    {
+      "aria": "caisses-vide"
+    },
+    {
+      "shot": "caisses-vide"
+    },
+    {
+      "click": "role=button[name=\"Créer mes caisses\"]"
+    },
+    {
+      "expectUrl": "/caisses/regle"
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Pourcentage du brut\"]",
+        "25"
+      ]
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Montant fixe\"]",
+        "1000"
+      ]
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Pourcentage pour Précaution\"]",
+        "60"
+      ]
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Pourcentage pour Projets\"]",
+        "40"
+      ]
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Pourcentage pour Achat immobilier\"]",
+        "0"
+      ]
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Exemple sur un encaissement de\"]",
+        "3000"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"example-line\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"example-unallocated\"]"
+    },
+    {
+      "aria": "regle-exemple"
+    },
+    {
+      "shot": "regle-exemple"
+    },
+    {
+      "click": "role=button[name=\"Enregistrer la règle\"]"
+    },
+    {
+      "expectText": "Règle enregistrée"
+    },
+    {
+      "goto": "/caisses"
+    },
+    {
+      "expectVisible": "[data-testid=\"envelope-row\"]"
+    },
+    {
+      "click": "[data-testid=\"envelope-row\"] >> text=\"Précaution\""
+    },
+    {
+      "expectVisible": "role=button[name=\"Modifier\"]"
+    },
+    {
+      "click": "role=button[name=\"Modifier\"]"
+    },
+    {
+      "expectVisible": "role=dialog"
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Objectif\"]",
+        "500"
+      ]
+    },
+    {
+      "click": "role=dialog >> role=button[name=\"Enregistrer\"]"
+    },
+    {
+      "expectHidden": "role=dialog"
+    },
+    {
+      "aria": "envelope-precaution"
+    },
+    {
+      "shot": "envelope-precaution"
+    },
+    {
+      "goto": "/caisses"
+    },
+    {
+      "expectVisible": "[data-testid=\"envelope-row\"]"
+    },
+    {
+      "click": "[data-testid=\"envelope-row\"] >> text=\"Réserve fiscale\""
+    },
+    {
+      "expectVisible": "role=button[name=\"Modifier\"]"
+    },
+    {
+      "click": "role=button[name=\"Modifier\"]"
+    },
+    {
+      "expectVisible": "role=dialog"
+    },
+    {
+      "click": "role=dialog >> role=combobox[name=\"Compte\"]"
+    },
+    {
+      "press": "I"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "aria": "envelope-form-compte"
+    },
+    {
+      "shot": "envelope-form-compte"
+    },
+    {
+      "click": "role=dialog >> role=button[name=\"Enregistrer\"]"
+    },
+    {
+      "expectHidden": "role=dialog"
+    },
+    {
+      "fill": [
+        "role=spinbutton[name=\"Montant\"]",
+        "1000"
+      ]
+    },
+    {
+      "fill": [
+        "input[type=\"date\"]",
+        "2026-11-01"
+      ]
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "M"
+    },
+    {
+      "press": "o"
+    },
+    {
+      "press": "n"
+    },
+    {
+      "press": "t"
+    },
+    {
+      "click": "role=button[name=\"Ajouter\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"allocation-row\"]"
+    },
+    {
+      "aria": "envelope-reserve"
+    },
+    {
+      "shot": "envelope-reserve"
+    },
+    {
+      "goto": "/caisses"
+    },
+    {
+      "expectVisible": "[data-testid=\"unallocated\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"envelope-amount\"]"
+    },
+    {
+      "aria": "caisses-avant-encaissement"
+    },
+    {
+      "shot": "caisses-avant-encaissement"
+    },
+    {
       "goto": "/donnees/transactions"
-    },
-    {
-      "expectVisible": "[data-testid=\"transactions-count\"]"
-    },
-    {
-      "expectVisible": "[data-testid=\"transaction-row\"]"
-    },
-    {
-      "expectVisible": "[data-testid=\"transfer-badge\"]"
     },
     {
       "expectText": "Rapprochements proposés"
@@ -322,52 +511,109 @@
       "expectVisible": "[data-testid=\"suggestion\"]"
     },
     {
-      "aria": "transactions-suggestions"
+      "click": "[data-testid=\"suggestion\"]:has-text(\"Mission novembre\") >> role=button[name=\"Confirmer\"]"
     },
     {
-      "shot": "transactions-suggestions"
+      "expectText": "Répartir cet encaissement"
     },
     {
-      "click": "[data-testid=\"suggestion\"] >> role=button[name=\"Confirmer\"]"
+      "expectVisible": "[data-testid=\"split-line\"]"
     },
     {
-      "expectText": "Rapprochement enregistré"
+      "expectVisible": "[data-testid=\"split-unallocated\"]"
     },
     {
-      "click": "[data-testid=\"suggestion\"] >> role=button[name=\"Confirmer\"]"
+      "expectVisible": "[data-testid=\"transfer-line\"]"
     },
     {
-      "expectHidden": "[data-testid=\"suggestion\"]"
+      "expectText": "Wise EUR vers Indy"
     },
     {
-      "aria": "transactions-rapprochees"
+      "aria": "proposition-encaissement"
     },
     {
-      "shot": "transactions-rapprochees"
+      "shot": "proposition-encaissement"
     },
     {
-      "goto": "/encaissements"
+      "click": "role=button[name=\"Valider la répartition\"]"
     },
     {
-      "expectText": "Mission novembre"
+      "expectText": "Répartition enregistrée"
     },
     {
-      "shot": "encaissements-recu"
+      "goto": "/caisses"
     },
     {
-      "goto": "/impots"
+      "expectVisible": "[data-testid=\"envelope-amount\"]"
     },
     {
-      "expectText": "Déclarations URSSAF"
+      "aria": "caisses-apres-encaissement"
     },
     {
-      "expectVisible": "role=switch[name=\"Payé · oct. 2026\"]"
+      "shot": "caisses-apres-encaissement"
     },
     {
-      "aria": "impots"
+      "goto": "/donnees/transactions"
     },
     {
-      "shot": "impots-urssaf-paye"
+      "expectVisible": "[data-testid=\"suggestion\"]"
+    },
+    {
+      "click": "[data-testid=\"suggestion\"]:has-text(\"URSSAF\") >> role=button[name=\"Confirmer\"]"
+    },
+    {
+      "expectText": "Sortie de la réserve fiscale"
+    },
+    {
+      "expectVisible": "[data-testid=\"split-line\"]"
+    },
+    {
+      "aria": "proposition-urssaf"
+    },
+    {
+      "shot": "proposition-urssaf"
+    },
+    {
+      "click": "role=button[name=\"Valider la sortie\"]"
+    },
+    {
+      "expectText": "Sortie enregistrée"
+    },
+    {
+      "goto": "/caisses"
+    },
+    {
+      "expectVisible": "[data-testid=\"envelope-amount\"]"
+    },
+    {
+      "aria": "caisses-apres-urssaf"
+    },
+    {
+      "shot": "caisses-apres-urssaf"
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "expectVisible": "role=link[name=\"Voir les caisses\"]"
+    },
+    {
+      "aria": "accueil-caisses"
+    },
+    {
+      "shot": "accueil-caisses"
+    },
+    {
+      "goto": "/reglages"
+    },
+    {
+      "expectVisible": "role=link[name=\"Règle de répartition\"]"
+    },
+    {
+      "aria": "reglages-caisses"
+    },
+    {
+      "shot": "reglages-caisses"
     }
   ]
 }

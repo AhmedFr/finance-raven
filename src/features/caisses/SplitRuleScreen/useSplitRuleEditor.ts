@@ -5,8 +5,8 @@ import { computeExample } from "./splitRuleExample";
 import { draftToRule, ruleToDraft, sharesTotal, unreadableFields } from "./splitRuleDraft";
 import type { RuleDraft, ShareDraft, SplitRuleEditorInput } from "./SplitRuleScreen.types";
 
-export function useSplitRuleEditor(rule: SplitRule, { envelopes, balances }: SplitRuleEditorInput) {
-  const [draft, setDraft] = useState<RuleDraft>(() => ruleToDraft(rule));
+export function useSplitRuleEditor(rule: SplitRule, { envelopes, balances, trackFrom }: SplitRuleEditorInput) {
+  const [draft, setDraft] = useState<RuleDraft>(() => ruleToDraft(rule, trackFrom));
   const [gross, setGross] = useState("0");
   const draftRule = useMemo(() => draftToRule(draft), [draft]);
   const issues = useMemo(

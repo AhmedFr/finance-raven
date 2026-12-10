@@ -17,7 +17,7 @@ describe("splitRuleDraft", () => {
 
   it("turns an empty rule into an empty draft and back", () => {
     const draft = ruleToDraft({ steps: [] });
-    expect(draft).toEqual({ reserveEnvelopeId: "", reservePercent: "0", fixedEnvelopeId: "", fixedAmount: "0", shares: [] });
+    expect(draft).toEqual({ reserveEnvelopeId: "", reservePercent: "0", fixedEnvelopeId: "", fixedAmount: "0", shares: [], trackFrom: "" });
     expect(draftToRule(draft)).toEqual({ steps: [] });
   });
 
@@ -27,6 +27,12 @@ describe("splitRuleDraft", () => {
     expect(out.steps[0]).toMatchObject({ percent: 12.5 });
     expect(out.steps[1]).toMatchObject({ amount: 0 });
     expect(unreadableFields(draft)).toEqual(["Le montant fixe n'est pas un nombre."]);
+  });
+
+  it("carries the start date and flags an invalid one", () => {
+    expect(ruleToDraft(rule, "2026-11-01").trackFrom).toBe("2026-11-01");
+    expect(unreadableFields({ ...ruleToDraft(rule), trackFrom: "01/11/2026" })).toEqual(["La date de départ de la répartition n'est pas valide."]);
+    expect(unreadableFields({ ...ruleToDraft(rule), trackFrom: "" })).toEqual([]);
   });
 
   it("totals the remainder shares to the cent", () => {

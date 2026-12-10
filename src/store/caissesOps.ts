@@ -1,22 +1,40 @@
 import type { Allocation, CaissesData, Envelope, SplitRule, SplitStep } from "../domain/caisses/caisses.types";
-import { sortEnvelopes, toCents } from "../domain/caisses";
+import { sortEnvelopes, toCents, validateSplitRule } from "../domain/caisses";
+import { ruleSchema } from "../backup/backup.schema";
 import { newId } from "../lib/newId";
 import type { AllocationInput, EnvelopeInput } from "./appStore.types";
 
 const cents = (x: number) => toCents(x) / 100;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DEFAULT_LABEL = "Nouvelle caisse";
 
-function normalizedInput(input: EnvelopeInput): EnvelopeInput {
-  return { ...input, goal: input.goal == null ? null : cents(input.goal) };
+export const isoOrNull = (value: unknown): string | null =>
+  typeof value === "string" && ISO_DATE.test(value) ? value : null;
+
+const goalOrNull = (value: unknown): number | null =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? cents(value) : null;
+
+function cleanFields(input: Partial<EnvelopeInput>): Partial<EnvelopeInput> {
+  const out = { ...input };
+  if ("goal" in out) out.goal = goalOrNull(out.goal);
+  if ("targetDate" in out) out.targetDate = isoOrNull(out.targetDate);
+  if ("label" in out) {
+    const label = typeof out.label === "string" ? out.label.trim() : "";
+    if (label) out.label = label;
+    else delete out.label;
+  }
+  return out;
 }
 
 export function withEnvelopeAdded(data: CaissesData, input: EnvelopeInput): { data: CaissesData; envelope: Envelope } {
   const priority = data.envelopes.reduce((max, e) => Math.max(max, e.priority), -1) + 1;
-  const envelope: Envelope = { ...normalizedInput(input), id: newId(), priority };
+  const cleaned = cleanFields(input) as EnvelopeInput;
+  const envelope: Envelope = { ...cleaned, label: cleaned.label ?? DEFAULT_LABEL, id: newId(), priority };
   return { data: { ...data, envelopes: [...data.envelopes, envelope] }, envelope };
 }
 
 export function withEnvelopeUpdated(data: CaissesData, id: string, patch: Partial<EnvelopeInput>): CaissesData {
-  const fixed = "goal" in patch ? { ...patch, goal: patch.goal == null ? null : cents(patch.goal) } : patch;
+  const fixed = cleanFields(patch);
   return { ...data, envelopes: data.envelopes.map((e) => (e.id === id ? { ...e, ...fixed } : e)) };
 }
 
@@ -54,7 +72,7 @@ export function withAllocationsAdded(
 ): { data: CaissesData; added: Allocation[] } {
   const known = new Set(data.envelopes.map((e) => e.id));
   const added = inputs
-    .filter((i) => known.has(i.envelopeId))
+    .filter((i) => known.has(i.envelopeId) && Number.isFinite(i.amount) && isoOrNull(i.date) !== null)
     .map((i): Allocation => ({ ...i, amount: cents(i.amount), id: newId() }));
   return { data: { ...data, allocations: [...data.allocations, ...added] }, added };
 }
@@ -66,4 +84,14 @@ export function withAllocationRemoved(data: CaissesData, id: string): CaissesDat
 export function withDismissed(data: CaissesData, key: string): CaissesData {
   if (data.dismissed.includes(key)) return data;
   return { ...data, dismissed: [...data.dismissed, key] };
+}
+
+export function withRuleSet(data: CaissesData, rule: SplitRule): CaissesData {
+  const parsed = ruleSchema.safeParse(rule);
+  if (!parsed.success || validateSplitRule(rule, data.envelopes).length > 0) return data;
+  return { ...data, rule };
+}
+
+export function withTrackFrom(data: CaissesData, date: string | null): CaissesData {
+  return { ...data, trackFrom: isoOrNull(date) };
 }

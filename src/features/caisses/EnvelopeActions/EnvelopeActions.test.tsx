@@ -16,6 +16,7 @@ describe("EnvelopeActions", () => {
     render(<EnvelopeActions onEdit={vi.fn()} onDelete={onDelete} />);
     await userEvent.click(screen.getByRole("button", { name: "Supprimer la caisse" }));
     expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.getByText("Ses mouvements seront supprimés aussi.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
     expect(onDelete).toHaveBeenCalledOnce();
   });

@@ -85,4 +85,17 @@ describe("pendingProposals", () => {
     ]);
     expect(out.map((r) => proposalKey(r))).toEqual(["tax:tx:t2", "receipt:tx:t3", "receipt:tx:t1"]);
   });
+  it("does not propose a transaction reconciled after an entry split", () => {
+    const caisses = setup({ allocations: [alloc({ entryId: "e1", transactionId: null, origin: "split" })] });
+    expect(run(caisses, [tx({ id: "t1", entryId: "e1" })])).toEqual([]);
+    expect(hasAllocationFor({ kind: "receipt", entryId: "e1", transactionId: "t1" }, caisses.allocations)).toBe(true);
+  });
+  it("does not propose an entry edited after a transaction split", () => {
+    const caisses = setup({ allocations: [alloc({ entryId: "e1", transactionId: "t1", origin: "split" })] });
+    expect(hasAllocationFor({ kind: "receipt", entryId: "e1", transactionId: null }, caisses.allocations)).toBe(true);
+    expect(run(caisses, [], [{ id: "e1", date: "2026-11-10", status: "recu" }])).toEqual([]);
+  });
+  it("matches a transaction allocation without entry id", () => {
+    expect(hasAllocationFor({ kind: "receipt", entryId: "e9", transactionId: "t1" }, [alloc({ transactionId: "t1", origin: "split" })])).toBe(true);
+  });
 });

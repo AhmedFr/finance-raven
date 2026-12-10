@@ -19,6 +19,16 @@ describe("envelopeDraft", () => {
     expect(draftToInput({ ...emptyDraft(), label: "A", goal: "abc" })).toMatchObject({ ok: false });
   });
 
+  it("refuses a blank name made of spaces, an invalid date and an infinite goal", () => {
+    expect(draftToInput({ ...emptyDraft(), label: "   " })).toMatchObject({ ok: false });
+    expect(draftToInput({ ...emptyDraft(), label: "A", targetDate: "2027/01/01" })).toMatchObject({ ok: false });
+    expect(draftToInput({ ...emptyDraft(), label: "A", goal: "1e999" })).toMatchObject({ ok: false });
+  });
+
+  it("rounds the goal to the cent", () => {
+    expect(draftToInput({ ...emptyDraft(), label: "A", goal: "10,004" })).toMatchObject({ ok: true, input: { goal: 10 } });
+  });
+
   it("round trips an envelope", () => {
     const envelope = { id: "p", label: "Précaution", goal: 500, targetDate: "2027-01-01", accountId: "a1", priority: 2, kind: "epargne" as const };
     const result = draftToInput(draftFromEnvelope(envelope));

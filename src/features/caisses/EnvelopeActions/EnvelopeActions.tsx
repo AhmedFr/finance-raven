@@ -10,6 +10,7 @@ export function EnvelopeActions({ onEdit, onDelete }: EnvelopeActionsProps) {
       <Button onClick={onEdit}>Modifier</Button>
       {confirming ? (
         <>
+          <p className={styles.warning}>Ses mouvements seront supprimés aussi.</p>
           <Button variant="danger" onClick={onDelete}>Confirmer la suppression</Button>
           <Button variant="ghost" onClick={() => setConfirming(false)}>Annuler</Button>
         </>

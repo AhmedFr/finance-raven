@@ -1,1 +1,2 @@
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.warning { flex-basis: 100%; font-size: 14px; color: var(--crit); }

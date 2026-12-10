@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { caissesSchema } from "../backup/backup.schema";
 import { useAppStore } from "./appStore";
 import { initialState } from "./defaults";
 import type { EnvelopeInput } from "./appStore.types";
@@ -79,5 +80,61 @@ describe("allocations and settings", () => {
     store().dismissProposal("k");
     store().dismissProposal("k");
     expect(store().caisses.dismissed).toEqual(["k"]);
+  });
+});
+
+describe("store never holds a value caissesSchema rejects", () => {
+  beforeEach(() => store().setupCaisses("2026-11-01"));
+  const valid = () => caissesSchema.parse(store().caisses);
+  const first = () => store().caisses.envelopes[0].id;
+
+  it("ignores invalid rules", () => {
+    const id = first();
+    const before = store().caisses.rule;
+    for (const steps of [
+      [{ kind: "percent_of_gross" as const, envelopeId: id, percent: Number.NaN }],
+      [{ kind: "percent_of_gross" as const, envelopeId: id, percent: 101 }],
+      [{ kind: "percent_of_gross" as const, envelopeId: id, percent: -1 }],
+      [{ kind: "fixed" as const, envelopeId: id, amount: -5 }],
+      [{ kind: "fixed" as const, envelopeId: id, amount: Number.POSITIVE_INFINITY }],
+      [{ kind: "fixed" as const, envelopeId: "ghost", amount: 5 }],
+      [{ kind: "remainder" as const, shares: [{ envelopeId: id, percent: 70, capAtGoal: false }, { envelopeId: id, percent: 10, capAtGoal: false }] }],
+    ]) {
+      store().setSplitRule({ steps });
+      expect(store().caisses.rule).toBe(before);
+    }
+    store().setSplitRule({ steps: [{ kind: "percent_of_gross", envelopeId: id, percent: 25 }] });
+    expect(store().caisses.rule.steps).toHaveLength(1);
+    valid();
+  });
+
+  it("maps a bad track date to null", () => {
+    store().setTrackFrom("");
+    expect(store().caisses.trackFrom).toBeNull();
+    store().setTrackFrom("12/11/2026");
+    expect(store().caisses.trackFrom).toBeNull();
+    store().setTrackFrom("2026-11-02");
+    expect(store().caisses.trackFrom).toBe("2026-11-02");
+    valid();
+  });
+
+  it("cleans envelope input", () => {
+    const e = store().addEnvelope(input({ label: "  Voyage  ", goal: -3, targetDate: "" }));
+    expect(e).toMatchObject({ label: "Voyage", goal: null, targetDate: null });
+    const zero = store().addEnvelope(input({ goal: 0 }));
+    expect(zero.goal).toBe(0);
+    expect(store().addEnvelope(input({ label: "   ", goal: Number.NaN })).label).not.toBe("");
+    store().updateEnvelope(e.id, { label: "", goal: Number.POSITIVE_INFINITY, targetDate: "bad" });
+    expect(store().caisses.envelopes.find((x) => x.id === e.id)).toMatchObject({ label: "Voyage", goal: null, targetDate: null });
+    valid();
+  });
+
+  it("drops invalid allocations and keeps negative amounts", () => {
+    const id = first();
+    const added = store().addAllocations([
+      { ...alloc(id, Number.NaN) }, { ...alloc(id, 5), date: "" }, { ...alloc(id, -50) }, { ...alloc("ghost", 1) },
+    ]);
+    expect(added.map((a) => a.amount)).toEqual([-50]);
+    valid();
   });
 });

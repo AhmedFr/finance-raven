@@ -1,9 +1,9 @@
 import type { ProposalRequest } from "../../../domain/caisses";
-import { paymentAmountEur } from "../../../domain/caisses";
 import type { Entry } from "../../../domain/model.types";
 import type { RateLookup } from "../../../domain/fx/rates.types";
 import type { Transaction } from "../../../domain/statements/statements.types";
 import type { ProposalSubject } from "./proposal.types";
+import { proposalAmount } from "./proposalAmount";
 
 interface SubjectInput {
   request: ProposalRequest;
@@ -17,7 +17,7 @@ export function buildSubject({ request, entries, transactions, eurOf, lookup }: 
   const transaction = request.transactionId ? transactions.find((t) => t.id === request.transactionId) ?? null : null;
   if (request.kind === "tax_payment") {
     if (!transaction) return null;
-    const amount = paymentAmountEur(transaction.amount, transaction.currency, transaction.date, lookup) ?? 0;
+    const amount = proposalAmount(request, { entries, transactions, eurOf, lookup }) ?? 0;
     return { request, label: transaction.rawLabel, date: transaction.date, amount, fixedAccountId: transaction.accountId, entryId: null };
   }
   const entry = entries.find((e) => e.id === request.entryId);
@@ -26,7 +26,7 @@ export function buildSubject({ request, entries, transactions, eurOf, lookup }: 
     request,
     label: entry.label,
     date: transaction?.date ?? entry.date,
-    amount: eurOf(entry),
+    amount: proposalAmount(request, { entries, transactions, eurOf, lookup }) ?? 0,
     fixedAccountId: transaction?.accountId ?? null,
     entryId: entry.id,
   };

@@ -4,7 +4,7 @@ import { newId } from "../lib/newId";
 import type { AppActions, AppStore } from "./appStore.types";
 import {
   withAllocationRemoved, withAllocationsAdded, withDismissed, withEnvelopeAdded, withEnvelopeMoved, withEnvelopeRemoved,
-  withEnvelopeUpdated,
+  withEnvelopeUpdated, withRuleSet, withTrackFrom,
 } from "./caissesOps";
 
 type Set = StoreApi<AppStore>["setState"];
@@ -36,8 +36,8 @@ export function createCaissesActions(set: Set): Pick<AppActions, CaissesKeys> {
     updateEnvelope: (id, change) => patch((c) => withEnvelopeUpdated(c, id, change)),
     removeEnvelope: (id) => patch((c) => withEnvelopeRemoved(c, id)),
     moveEnvelope: (id, direction) => patch((c) => withEnvelopeMoved(c, id, direction)),
-    setSplitRule: (rule) => patch((c) => ({ ...c, rule })),
-    setTrackFrom: (date) => patch((c) => ({ ...c, trackFrom: date })),
+    setSplitRule: (rule) => patch((c) => withRuleSet(c, rule)),
+    setTrackFrom: (date) => patch((c) => withTrackFrom(c, date)),
     addAllocations: (inputs) => {
       let added: ReturnType<typeof withAllocationsAdded>["added"] = [];
       patch((c) => {
