@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { statementsDataSchema } from "../domain/statements/statements.schema";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const currency = z.enum(["EUR", "USD", "GBP", "CHF"]);
@@ -128,4 +129,5 @@ export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(1), data: baseData }),
   z.object({ ...header, version: z.literal(2), data: baseData.extend({ bascule: basculeSchema }) }),
   z.object({ ...header, version: z.literal(3), data: appDataSchema }),
+  z.object({ ...header, version: z.literal(4), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);
