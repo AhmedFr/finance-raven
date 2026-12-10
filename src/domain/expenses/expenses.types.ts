@@ -80,3 +80,7 @@ export interface ProExpensesYear {
   subscriptions: number;
   total: number;
 }
+
+export interface ProExpensesLine extends ProExpensesYear {
+  projected: boolean;
+}

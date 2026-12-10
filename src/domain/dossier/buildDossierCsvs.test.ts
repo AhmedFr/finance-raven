@@ -66,6 +66,13 @@ describe("buildDossierCsvs", () => {
     );
   });
 
+  it("labels subscription rows after the current year as projection", () => {
+    const sub = { id: "s2", label: "Hébergement", scope: "pro" as const, categoryId: "logiciels-services", endDate: null, prices: [{ id: "y", from: "2026-01-01", amount: 10, currency: "EUR" as const, period: "mensuel" as const, planLabel: null }] };
+    const csv = byName(buildDossierCsvs({ ...input, expenses: { purchases: [], subscriptions: [sub] }, years: [2026, 2027] }))["depenses-pro.csv"];
+    expect(csv).toContain("2026;Abonnement;;Hébergement;");
+    expect(csv).toContain("2027;Abonnement (projection);;Hébergement;");
+  });
+
   it("lists the simulator results and their assumptions", () => {
     const files = byName(buildDossierCsvs(input));
     expect(files["simulateur.csv"]).toContain("2026;SASU à l'IS;Oui;29990;30000;30010;5000;20000;8000;9000;2000;1500;2400;1200;4;Peu de trimestres | Autre alerte");

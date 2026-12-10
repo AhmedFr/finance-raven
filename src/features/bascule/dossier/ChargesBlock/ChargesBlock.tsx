@@ -8,7 +8,7 @@ import type { ChargesBlockProps } from "./ChargesBlock.types";
 import { useChargeDraft } from "./useChargeDraft";
 import styles from "./ChargesBlock.module.css";
 
-export function ChargesBlock({ charges, proExpenses, defaultYear, onAdd, onChange, onRemove }: ChargesBlockProps) {
+export function ChargesBlock({ charges, proExpenses, defaultYear, currentYear, onAdd, onChange, onRemove }: ChargesBlockProps) {
   const draft = useChargeDraft(defaultYear, onAdd);
   const total = charges.reduce((sum, c) => sum + c.amount, 0);
   return (
@@ -26,11 +26,12 @@ export function ChargesBlock({ charges, proExpenses, defaultYear, onAdd, onChang
         <>
           <ul className={styles.list} aria-label="Dépenses pro">
             {proExpenses.map((e) => (
-              <li key={e.year} data-testid="pro-expense-year" className={`num ${styles.pro}`}>
-                {e.year} · Dépenses pro : {formatEur(e.total)} (achats {formatEur(e.purchases)}, abonnements {formatEur(e.subscriptions)})
+              <li key={e.year} data-testid="pro-expense-year" data-projection={e.projected ? "true" : undefined} className={`num ${styles.pro}`}>
+                {e.year} · Dépenses pro : {formatEur(e.total)} (achats {formatEur(e.purchases)}, abonnements {formatEur(e.subscriptions)}{e.projected ? " en projection" : ""})
               </li>
             ))}
           </ul>
+          {proExpenses.some((e) => e.projected) && <p className={styles.empty}>Abonnements des années après {currentYear} : projection d'après les tarifs connus.</p>}
           <p className={styles.empty}>Calculé depuis l'onglet Dépenses.</p>
         </>
       )}
