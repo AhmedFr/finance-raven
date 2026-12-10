@@ -1,0 +1,160 @@
+{
+  "name": "onboarding",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/bienvenue"
+    },
+    {
+      "click": "label:has-text(\"BNC libéral\")"
+    },
+    {
+      "click": "role=button[name=\"Continuer\"]"
+    },
+    {
+      "fill": [
+        "input[type=date]",
+        "2026-01-15"
+      ]
+    },
+    {
+      "click": "role=button[name=\"Continuer\"]"
+    },
+    {
+      "click": "role=button[name=\"Ajouter une source\"]"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom de la source 1\"]",
+        "Client Test"
+      ]
+    },
+    {
+      "click": "role=button[name=\"Terminer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "expectVisible": "[data-testid=\"tour-offer\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"start-checklist\"]"
+    },
+    {
+      "aria": "accueil-guide"
+    },
+    {
+      "shot": "accueil-offre-et-liste"
+    },
+    {
+      "click": "[data-testid=\"tour-offer\"] >> role=button[name=\"Faire le tour\"s]"
+    },
+    {
+      "expectVisible": "[data-testid=\"tour-dialog\"]"
+    },
+    {
+      "expectText": "Étape 1 sur 9"
+    },
+    {
+      "shot": "visite-etape-1"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 2 sur 9"
+    },
+    {
+      "shot": "visite-etape-2-dock"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 3 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 4 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 5 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 6 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 7 sur 9"
+    },
+    {
+      "shot": "visite-etape-7-feuille"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 8 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Suivant\"s]"
+    },
+    {
+      "expectText": "Étape 9 sur 9"
+    },
+    {
+      "click": "[data-testid=\"tour-dialog\"] >> role=button[name=\"Terminer\"s]"
+    },
+    {
+      "expectHidden": "[data-testid=\"tour-dialog\"]"
+    },
+    {
+      "expectHidden": "[data-testid=\"tour-offer\"]"
+    },
+    {
+      "click": "[data-testid=\"checklist-step-accounts\"] >> role=button[name=\"Passer\"s]"
+    },
+    {
+      "expectVisible": "[data-testid=\"checklist-step-accounts\"][data-state=\"skipped\"]"
+    },
+    {
+      "shot": "liste-etape-passee"
+    },
+    {
+      "click": "role=navigation[name=\"Navigation principale\"] >> role=button[name=\"Plus\"s]"
+    },
+    {
+      "expectVisible": "role=dialog[name=\"Toutes les pages\"]"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Réglages\"s]"
+    },
+    {
+      "expectUrl": "/reglages"
+    },
+    {
+      "expectVisible": "role=region[name=\"Guide\"s]"
+    },
+    {
+      "aria": "reglages-guide"
+    },
+    {
+      "shot": "reglages-carte-guide"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ The home screen at `/`, the dashboard ("Tableau de bord" eyebrow, h1 "finance-ra
 - `accueil-kpis`: KPI row for the selected year.
 - `accueil-chart`: monthly chart.
 - `accueil-year`: year switch in the header.
+- `accueil-guide`: under the header, the tour offer (`tour-offer`, shown while the tour is unseen) then the checklist "Bien démarrer" (`start-checklist`, unless hidden), see `guide.md`; also a `page-intro` line under the title.
 - `accueil-install`: "Installer finance-raven" hint with "Plus tard".
 
 Layout: one column on mobile; two columns from 1024 px, the hero across the full width.
@@ -33,6 +34,7 @@ Preconditions: demo data loaded for the keep-aside figures; the statements seed 
 
 ## Gotchas
 
+- Two buttons "Plus tard" can coexist (InstallHint and the tour offer): scope to `tour-offer` or exclude it. The checklist links read "Ouvrir Dépenses", "Ouvrir Caisses", "Ouvrir Réglages": use exact names for links to those pages.
 - Demo data creates no Bascule check on purpose: every demo activity that has a source is declared. Add an activity with status "À déclarer" and a source to see the new check.
 - With all four statements imported (November 2026) and the date at 2026-12-15 there is no missing statement alert; it needs a later date (clock) or an account whose statements stop earlier.
 - Projections never change the numbers here.

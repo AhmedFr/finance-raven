@@ -11,3 +11,7 @@ export function newInstanceContext(browser: Browser): Promise<BrowserContext> {
 export function newLocalContext(browser: Browser): Promise<BrowserContext> {
   return browser.newContext({ ...iphone, baseURL: LOCAL_URL });
 }
+
+export function newDesktopInstanceContext(browser: Browser): Promise<BrowserContext> {
+  return browser.newContext({ viewport: { width: 1280, height: 800 }, baseURL: INSTANCE_URL });
+}

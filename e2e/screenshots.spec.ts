@@ -14,7 +14,12 @@ test("README screenshots", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/bienvenue");
   await page.getByRole("button", { name: /données de démo/ }).click();
-  await page.getByRole("button", { name: "Plus tard" }).click({ timeout: 1000 }).catch(() => undefined);
+  await page.getByTestId("tour-offer").getByRole("button", { name: "Plus tard" }).click({ timeout: 1000 }).catch(() => undefined);
+  await page
+    .getByRole("button", { name: "Plus tard" })
+    .and(page.locator(':not([data-testid="tour-offer"] *)'))
+    .click({ timeout: 1000 })
+    .catch(() => undefined);
   await page.screenshot({ path: "docs/screenshots/home-mobile.png" });
   await page.goto("/impots");
   await page.screenshot({ path: "docs/screenshots/taxes-mobile.png" });
