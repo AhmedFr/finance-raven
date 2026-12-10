@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { BADGES_AFTER_DECLARATION, CONTROLE_NOW, EXPECTED_BADGES } from "./support/controle.constants";
 import { declareWithReference, expectInJournal } from "./support/controle.declaration";
 import { downloadLedgerFirstLine, expectedLedgerHeader } from "./support/controle.ledger";
-import { expectBadges, openControle } from "./support/controle.points";
+import { expectBadges, openControle, openControleFromDashboard } from "./support/controle.points";
 import { MONTH_IMPORTS } from "./support/releves.constants";
 import { importAll, openImportScreen } from "./support/releves.import";
 import { seedBaseBackupLocal } from "./support/releves.seed";
@@ -15,7 +15,7 @@ test("Contrôle: checklist statuses, ledger CSV, declaration with a reference an
   await openImportScreen(page);
   await importAll(page, MONTH_IMPORTS);
 
-  await openControle(page);
+  await openControleFromDashboard(page);
   await expectBadges(page, EXPECTED_BADGES);
   await expect(page.getByTestId("control-point-reconciled").getByRole("link", { name: /rapprocher/i })).toHaveAttribute("href", "/donnees/transactions");
   await expect(page.getByTestId("unreconciled-list").getByRole("listitem").first()).toBeVisible();

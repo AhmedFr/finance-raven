@@ -33,6 +33,8 @@ export const CSV_SEPARATOR = ";";
 export const TEXTS = {
   heading: "Contrôle",
   nav: "Sections Contrôle",
+  dashboardChecks: "À vérifier",
+  dashboardTodo: /points? de contrôle à traiter/,
   ledgerButton: "Télécharger le livre des recettes",
   zipButton: "Télécharger le dossier zip",
   declare: "Déclarer",
