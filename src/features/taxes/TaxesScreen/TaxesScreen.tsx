@@ -1,4 +1,5 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { YearSwitch } from "../../../components/YearSwitch";
 import { getPreset } from "../../../domain/rules/rules";
 import { useAppStore } from "../../../store/appStore";
@@ -13,7 +14,7 @@ export function TaxesScreen() {
   const setPaid = useAppStore((s) => s.setPaid);
   return (
     <>
-      <ScreenHeader eyebrow={getPreset(d.profile.activity).label} title="Impôts">
+      <ScreenHeader eyebrow={getPreset(d.profile.activity).label} title="Impôts" intro={<PageIntro id="impots" />}>
         <YearSwitch years={d.years} value={d.year} onChange={d.setYear} />
       </ScreenHeader>
       <UrssafCard year={d.year} frequency={d.profile.urssafFrequency} rows={d.rows} onTogglePaid={(key, v) => setPaid("urssaf", key, v)} />

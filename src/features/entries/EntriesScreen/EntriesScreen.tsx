@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import type { SheetState } from "../EntrySheet/EntrySheet.types";
 import { Button } from "../../../components/Button";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { YearSwitch } from "../../../components/YearSwitch";
 import { useLedger } from "../../../hooks/useLedger";
 import { useSelectedYear } from "../../../hooks/useSelectedYear";
@@ -37,7 +38,7 @@ export function EntriesScreen() {
 
   return (
     <>
-      <ScreenHeader eyebrow={`${count} encaissement${count > 1 ? "s" : ""} en ${year}`} title="Encaissements">
+      <ScreenHeader eyebrow={`${count} encaissement${count > 1 ? "s" : ""} en ${year}`} title="Encaissements" intro={<PageIntro id="encaissements" />}>
         <YearSwitch years={years} value={year} onChange={setYear} />
       </ScreenHeader>
       <p className={styles.note}>Le chiffre d'affaires se déclare à la date où l'argent arrive, en euros.</p>

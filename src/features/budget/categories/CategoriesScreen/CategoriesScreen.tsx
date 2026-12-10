@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../../components/Button";
 import { ScreenHeader } from "../../../../components/ScreenHeader";
+import { PageIntro } from "../../../guide/PageIntro";
 import { Toast } from "../../../../components/Toast";
 import { ArchivedCategories } from "../ArchivedCategories";
 import { CategoryGroup } from "../CategoryGroup";
@@ -19,7 +20,7 @@ export function CategoriesScreen() {
   const open = (id: string) => setSheet({ mode: "edit", id });
   return (
     <section className={styles.screen}>
-      <ScreenHeader eyebrow="Budget" title="Catégories et règles" />
+      <ScreenHeader eyebrow="Budget" title="Catégories et règles" intro={<PageIntro id="categories" />} />
       <TotalTargetField value={m.totalTarget} onCommit={m.setTotalTarget} />
       <div>
         <Button variant="primary" onClick={() => setSheet({ mode: "new" })}><Plus size={18} aria-hidden="true" />Ajouter une catégorie</Button>

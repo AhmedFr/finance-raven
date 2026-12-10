@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { useToday } from "../../../hooks/useToday";
 import { useAppStore } from "../../../store/appStore";
 import { CaissesOverview } from "../CaissesOverview";
@@ -16,7 +17,7 @@ export function CaissesScreen() {
   };
   return (
     <>
-      <ScreenHeader eyebrow="Une caisse est une affectation, pas un compte" title="Caisses" />
+      <ScreenHeader eyebrow="Une caisse est une affectation, pas un compte" title="Caisses" intro={<PageIntro id="caisses" />} />
       {setUp ? <CaissesOverview /> : <CaissesSetupCard onSetup={create} />}
     </>
   );

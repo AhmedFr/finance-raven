@@ -1,4 +1,5 @@
 import { ScreenHeader } from "../../../../components/ScreenHeader";
+import { PageIntro } from "../../../guide/PageIntro";
 import { Toast } from "../../../../components/Toast";
 import { AutoShareCard } from "../AutoShareCard";
 import { BudgetEmpty } from "../BudgetEmpty";
@@ -17,7 +18,7 @@ export function BudgetMonthScreen() {
   const { view } = m;
   return (
     <div className={styles.screen}>
-      <ScreenHeader eyebrow="Budget" title="Budget du mois" />
+      <ScreenHeader eyebrow="Budget" title="Budget du mois" intro={<PageIntro id="budget" />} />
       <MonthSwitch label={m.label} onPrevious={m.previous} onNext={m.next} />
       {view.status === "error" && <p role="alert" className={styles.error}>Impossible de charger tes transactions.</p>}
       {view.status === "ready" && !view.hasAccounts ? (

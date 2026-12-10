@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { ExpenseKpis } from "../ExpenseKpis";
 import { PurchaseSection } from "../PurchaseSection";
 import { PurchaseSheet } from "../PurchaseSheet";
@@ -21,7 +22,7 @@ export function ExpensesScreen() {
 
   return (
     <>
-      <ScreenHeader eyebrow="Achats et abonnements" title="Dépenses">
+      <ScreenHeader eyebrow="Achats et abonnements" title="Dépenses" intro={<PageIntro id="depenses" />}>
         <Link to="/budget/categories" className={styles.manage}>{EXPENSES_FR.manageCategories}</Link>
       </ScreenHeader>
       <ScopeFilter value={m.filter} onChange={m.setFilter} />

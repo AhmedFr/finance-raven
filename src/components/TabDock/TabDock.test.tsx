@@ -1,9 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { NavBadges } from "../../app/navigation";
-import { navEntries } from "../../app/navigation";
+import { navEntries, useNavSheet } from "../../app/navigation";
 import { TabDock } from "./TabDock";
 
 const NO_BADGES: NavBadges = { deadlinesOverdue: 0, toClassify: 0, toDistribute: 0, controlTodo: 0 };
@@ -11,6 +11,8 @@ const NO_BADGES: NavBadges = { deadlinesOverdue: 0, toClassify: 0, toDistribute:
 const renderAt = (path: string, badges: NavBadges = NO_BADGES) => render(<MemoryRouter initialEntries={[path]}><TabDock badges={badges} /></MemoryRouter>);
 
 const dots = (el: HTMLElement) => el.querySelectorAll("[aria-hidden=\"true\"]:not(svg)").length;
+
+beforeEach(() => useNavSheet.setState({ open: false }));
 
 describe("TabDock", () => {
   it("renders 4 tab links and a Plus button in the main navigation", () => {

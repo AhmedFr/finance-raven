@@ -4,6 +4,7 @@ import { Button } from "../../../components/Button";
 import { Card } from "../../../components/Card";
 import { Field } from "../../../components/Field";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { Toast } from "../../../components/Toast";
 import { envelopeBalances, sortEnvelopes } from "../../../domain/caisses";
 import { useAppStore } from "../../../store/appStore";
@@ -65,7 +66,7 @@ export function SplitRuleScreen() {
   const setUp = useAppStore((s) => s.caisses.setupAt !== null);
   return (
     <>
-      <ScreenHeader eyebrow="Caisses" title="Règle de répartition" />
+      <ScreenHeader eyebrow="Caisses" title="Règle de répartition" intro={<PageIntro id="regle" />} />
       {setUp ? <Editor /> : (
         <>
           <p>Crée d'abord tes caisses pour fixer une règle.</p>

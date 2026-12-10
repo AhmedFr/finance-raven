@@ -1,5 +1,8 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { YearSwitch } from "../../../components/YearSwitch";
+import { PageIntro } from "../../guide/PageIntro";
+import { StartChecklist } from "../../guide/checklist";
+import { TourOffer } from "../../guide/TourOffer";
 import { CaissesCard } from "../../caisses/CaissesCard";
 import { AvailableTile } from "../AvailableTile";
 import { BudgetSlot } from "../BudgetSlot";
@@ -17,9 +20,11 @@ export function HomeScreen() {
   const d = useDashboardModel();
   return (
     <>
-      <ScreenHeader eyebrow="Tableau de bord" title="finance-raven">
+      <ScreenHeader eyebrow="Tableau de bord" title="finance-raven" intro={<PageIntro id="accueil" />}>
         <YearSwitch years={d.years} value={d.year} onChange={d.setYear} />
       </ScreenHeader>
+      <TourOffer />
+      <StartChecklist />
       <InstallHint />
       <KeepAsideHero keep={d.keep} vfl={d.profile.versementLiberatoire} nextDueStatus={d.nextDueStatus} />
       <div className={styles.grid}>

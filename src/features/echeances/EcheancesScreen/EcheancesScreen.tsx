@@ -1,4 +1,5 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { ECHEANCES_HORIZON_DAYS } from "../../../domain/dashboard";
 import { DeadlineItem } from "../DeadlineItem";
 import { useDeadlines } from "../useDeadlines";
@@ -10,7 +11,7 @@ export function EcheancesScreen() {
   const groups = groupDeadlines(deadlines);
   return (
     <>
-      <ScreenHeader eyebrow="Vue d'ensemble" title="Échéances" />
+      <ScreenHeader eyebrow="Vue d'ensemble" title="Échéances" intro={<PageIntro id="echeances" />} />
       {groups.length === 0 ? (
         <p className={styles.empty}>Aucune échéance prévue.</p>
       ) : (

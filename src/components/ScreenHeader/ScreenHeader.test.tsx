@@ -9,4 +9,12 @@ describe("ScreenHeader", () => {
     expect(screen.getByText("BNC")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "2026" })).toBeInTheDocument();
   });
+
+  it("renders the intro on its own line under the title and nothing when absent", () => {
+    const { container, rerender } = render(<ScreenHeader title="Impôts" />);
+    expect(container.querySelector("header > div:nth-child(2)")).toBeNull();
+    rerender(<ScreenHeader title="Impôts" intro={<p>Explication</p>} />);
+    expect(screen.getByText("Explication")).toBeInTheDocument();
+    expect(container.querySelector("header")?.lastElementChild).toContainElement(screen.getByText("Explication"));
+  });
 });

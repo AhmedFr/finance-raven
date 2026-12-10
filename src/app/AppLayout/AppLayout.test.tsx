@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "@testing-library/react";
+import { useTourStore } from "../../features/guide/tour";
+import { useGuideRequest } from "../navigation";
 import { useAppStore } from "../../store/appStore";
 import { initialState } from "../../store/defaults";
 import { AppLayout } from "./AppLayout";
@@ -45,5 +48,16 @@ describe("AppLayout", () => {
     expect(screen.getAllByRole("button", { name: "Replier la navigation" })).toHaveLength(2);
     expect(screen.getByText("2 en retard")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Page" })).toBeInTheDocument();
+  });
+
+  it("opens the guide menu on request and the tour on start", async () => {
+    mockDesktop(false);
+    renderLayout();
+    act(() => useGuideRequest.getState().request());
+    expect(screen.getByRole("dialog", { name: "Guide" })).toBeInTheDocument();
+    act(() => useGuideRequest.getState().clear());
+    act(() => useTourStore.getState().start());
+    expect(await screen.findByRole("dialog", { name: "Bienvenue dans finance-raven" })).toBeInTheDocument();
+    act(() => useTourStore.getState().stop());
   });
 });

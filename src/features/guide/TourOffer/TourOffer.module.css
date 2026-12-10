@@ -1,0 +1,9 @@
+.offer {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-tile);
+  padding: var(--card-pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; min-width: 0;
+}
+.text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 240px; }
+.title { margin: 0; font-size: 18px; font-weight: 500; }
+.body { margin: 0; font-size: 14px; color: var(--ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,0 +1,25 @@
+import type { PageIntroId } from "./PageIntro.types";
+
+export const PAGE_INTROS: Record<PageIntroId, string> = {
+  accueil: "Ton tableau de bord : ce que tu dois garder de côté, ce qui arrive bientôt et ce qui demande ton attention.",
+  echeances: "Toutes tes dates à venir : cotisations URSSAF, impôt, CFE, abonnements. Coche ce qui est payé.",
+  encaissements: "Note ici chaque paiement reçu d'un client : c'est la base des calculs de cotisations et d'impôts.",
+  bascule: "Prépare la sortie de la micro-entreprise : quand tu dépasseras les seuils, quel statut te laisse le plus et le dossier pour ton comptable.",
+  controle: "Vérifie que tes déclarations collent à tes relevés : chaque point à faire est expliqué.",
+  declarations: "Garde une trace de chaque déclaration URSSAF ou d'impôt, avec le montant et le justificatif.",
+  journal: "L'historique de ce qui a changé dans tes données, date par date.",
+  depenses: "Tes achats et abonnements, pro ou perso, avec leur prix dans le temps.",
+  budget: "Ce que tu dépenses ce mois par catégorie, comparé à tes objectifs. Classe ici les transactions de tes relevés.",
+  categories: "Tes catégories de dépenses, leurs objectifs du mois et les règles qui classent les transactions toutes seules.",
+  dettes: "Ce que tu dois rembourser et ce qu'il reste, remboursement après remboursement.",
+  caisses: "Répartis l'argent qui rentre entre tes caisses : impôts, vie courante, projets. Tu vois ce qui est vraiment disponible.",
+  regle: "La règle qui découpe chaque encaissement entre tes caisses.",
+  patrimoine: "Ce que tu possèdes moins ce que tu dois : comptes, biens, dettes et impôts à venir.",
+  biens: "Tes biens (logement, voiture, placements) et leur valeur, à mettre à jour quand tu veux.",
+  impots: "Ce que tu paieras en cotisations et en impôt sur le revenu, calculé à partir de tes encaissements.",
+  comptes: "Tes comptes bancaires. Ajoute-les avant d'importer leurs relevés.",
+  import: "Importe le relevé CSV de ta banque : les transactions arrivent dans tes comptes et se rapprochent de tes encaissements.",
+  transactions: "Toutes les transactions importées, avec leur catégorie et leur lien avec tes encaissements.",
+  reglages: "Ton profil d'activité, la sauvegarde de tes données et le guide de l'app.",
+  notifications: "Choisis quand et comment être prévenu : échéances, paiements en retard, relevés manquants.",
+};

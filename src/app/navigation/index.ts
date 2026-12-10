@@ -6,6 +6,7 @@ export { DEFAULT_SIDEBAR_PREFS, SIDEBAR_PREFS_KEY, useSidebarPrefs, useSidebarSh
 export type { SidebarPrefs, SidebarPrefsActions, SidebarPrefsStore } from "./prefs";
 export { useGuideRequest } from "./guide/guideRequest.store";
 export type { GuideRequestStore } from "./guide/guideRequest.store";
+export { useNavSheet } from "./sheet/navSheet.store";
 export type {
   ActiveNav, DockTab, NavArea, NavBadgeId, NavBadgeMeta, NavBadges, NavBadgeTone, NavEntry, NavItem, NavPage, NavSection, NavSectionId,
 } from "./navigation.types";
