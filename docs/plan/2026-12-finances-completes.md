@@ -194,6 +194,7 @@ Chaque lot est une PR qui laisse l'app publique intacte, CI verte, avec une preu
 
 | Lot | Contenu | Critère de fin |
 |---|---|---|
+| M0 Dépenses | achats et abonnements à tarifs datés (changement de formule, résiliation), pro et perso, en mode local ; les dépenses pro alimentent les charges de la Bascule | un achat et un changement de formule saisis en moins d'une minute chacun ; le coût mensuel à venir et les charges par défaut du simulateur en tiennent compte |
 | M1 Socle | monorepo, `packages/domain`, serveur, auth, base, adaptateur de stockage, image Docker, déploiement, import de la sauvegarde | l'app en mode instance montre les mêmes chiffres que le mode local après import de la sauvegarde, sur ordinateur et iPhone |
 | M2 Relevés | comptes, lecteurs Wise, Revolut, LCL, Indy, dédoublonnage, virements internes, taux BCE, soldes, rapprochement des encaissements et des paiements d'impôts | un mois de relevés des 4 banques importé en moins de 2 minutes ; zéro doublon à la réimportation ; l'encaissement du mois passe en « reçu » sans saisie |
 | M3 Caisses | caisses, règle de répartition, proposition de virements, réserve fiscale reliée aux paiements | à l'arrivée d'un paiement, la répartition proposée correspond à la règle à l'euro près |
@@ -201,7 +202,7 @@ Chaque lot est une PR qui laisse l'app publique intacte, CI verte, avec une preu
 | M5 Patrimoine et tableau de bord | patrimoine net, courbe, tableau de bord, nouvelle navigation | le patrimoine net du tableau de bord égale la somme des soldes des relevés moins les dettes et impôts dus |
 | M6 Contrôle et notifications | page Contrôle, journal des modifications, Web Push et e-mail | une notification d'échéance et une de relevé manquant reçues sur un iPhone, en vrai |
 
-Ordre : M1 → M2 → M3 → M4 → M5 → M6. M3 et M4 peuvent avancer en parallèle une fois M2 fusionné.
+Ordre : M0 → M1 → M2 → M3 → M4 → M5 → M6. M3 et M4 peuvent avancer en parallèle une fois M2 fusionné. M0 a été avancé le 2026-12-10 pour saisir les dépenses sans attendre le serveur ; M4 reprendra ses données (catégories, achats, abonnements) et les rapprochera des transactions.
 
 ## 13. Risques
 
