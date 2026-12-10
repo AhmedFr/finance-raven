@@ -1,5 +1,6 @@
 import type { BasculeData, PaidFlags, Profile } from "../domain/model.types";
 import type { ExpensesData } from "../domain/expenses/expenses.types";
+import { defaultCaisses } from "../domain/caisses";
 import type { AppState } from "./appStore.types";
 import { DEFAULT_FX_TO_EUR } from "../domain/rules/rules.constants";
 import { DEFAULT_QUESTIONS } from "./defaults.constants";
@@ -45,6 +46,7 @@ export function initialState(today: string): AppState {
     paid: emptyPaid(),
     bascule: defaultBascule(),
     expenses: defaultExpenses(),
+    caisses: defaultCaisses(),
     ui: { year: null },
     lastExportAt: null,
   };

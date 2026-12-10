@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_STATEMENTS_DATA } from "../data/statements/emptyStatementsData";
 import { account, balance, statement, transaction } from "../data/statements/testing/statementsFixtures";
 import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/testing/fixtures";
+import { defaultCaisses } from "../domain/caisses";
+import type { CaissesData } from "../domain/caisses";
 import { defaultBascule, defaultExpenses } from "../store/defaults";
 import type { AppData } from "../store/appStore.types";
 import { BACKUP_ERRORS, parseBackup, serializeBackup } from "./backup";
@@ -13,6 +15,7 @@ const data: AppData = {
   paid: { urssaf: { "m24320-24323": true }, ir: { "2026": false }, cfe: {} },
   bascule: defaultBascule(),
   expenses: defaultExpenses(),
+  caisses: defaultCaisses(),
 };
 
 const expenses: AppData["expenses"] = {
@@ -41,9 +44,10 @@ describe("backup", () => {
     const broken = { ...data, entries: [makeEntry({ sourceId: "ghost" })] };
     expect(parseBackup(serializeBackup(broken, EMPTY_STATEMENTS_DATA, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphan });
   });
-  it("writes version 4 including bascule and expenses", () => {
+  it("writes version 5 including bascule, expenses and caisses", () => {
     const json = JSON.parse(serializeBackup({ ...data, expenses }, EMPTY_STATEMENTS_DATA, new Date()));
-    expect(json.version).toBe(4);
+    expect(json.version).toBe(5);
+    expect(json.data.caisses).toEqual(defaultCaisses());
     expect(json.data.bascule).toEqual(data.bascule);
     expect(json.data.expenses).toEqual(expenses);
   });
@@ -127,5 +131,49 @@ describe("backup", () => {
     for (const statements of broken) {
       expect(parseBackup(serializeBackup(data, statements, new Date()))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanStatements });
     }
+  });
+});
+
+const caisses: CaissesData = {
+  setupAt: "2026-11-01",
+  trackFrom: "2026-11-01",
+  envelopes: [
+    { id: "e1", label: "Réserve", goal: null, targetDate: null, accountId: null, priority: 0, kind: "reserve_fiscale" },
+    { id: "e2", label: "Projets", goal: 500, targetDate: "2027-06-01", accountId: null, priority: 1, kind: "epargne" },
+  ],
+  allocations: [
+    { id: "a1", envelopeId: "e1", date: "2026-11-06", amount: 750, origin: "split", transactionId: null, entryId: "x", taxPaymentRef: null },
+  ],
+  rule: {
+    steps: [
+      { kind: "percent_of_gross", envelopeId: "e1", percent: 25 },
+      { kind: "remainder", shares: [{ envelopeId: "e2", percent: 100, capAtGoal: true }] },
+    ],
+  },
+  dismissed: ["k1"],
+};
+
+const encode = (c: CaissesData) => serializeBackup({ ...data, caisses: c }, EMPTY_STATEMENTS_DATA, new Date());
+
+describe("backup caisses", () => {
+  it("round-trips a v5 backup with caisses", () => {
+    expect(parseBackup(encode(caisses))).toMatchObject({ ok: true, data: { ...data, caisses } });
+  });
+  it("gives default caisses to a v4 backup", () => {
+    const { caisses: _c, ...v4data } = data;
+    const text = JSON.stringify({ app: "finance-raven", version: 4, exportedAt: "2026-01-01T00:00:00.000Z", data: { ...v4data, statements: EMPTY_STATEMENTS_DATA } });
+    expect(parseBackup(text)).toMatchObject({ ok: true, data: { caisses: defaultCaisses() } });
+  });
+  it("rejects an allocation on an unknown envelope", () => {
+    const broken = { ...caisses, allocations: [{ ...caisses.allocations[0], envelopeId: "ghost" }] };
+    expect(parseBackup(encode(broken))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanCaisses });
+  });
+  it("rejects a rule step on an unknown envelope", () => {
+    const broken = { ...caisses, rule: { steps: [{ kind: "fixed" as const, envelopeId: "ghost", amount: 10 }] } };
+    expect(parseBackup(encode(broken))).toEqual({ ok: false, error: BACKUP_ERRORS.orphanCaisses });
+  });
+  it("rejects a percent out of range", () => {
+    const broken = { ...caisses, rule: { steps: [{ kind: "percent_of_gross" as const, envelopeId: "e1", percent: 120 }] } };
+    expect(parseBackup(encode(broken)).ok).toBe(false);
   });
 });

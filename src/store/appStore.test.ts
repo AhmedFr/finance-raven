@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeProfile } from "../domain/testing/fixtures";
+import { defaultCaisses } from "../domain/caisses";
 import { STORAGE_KEY } from "./appStore.constants";
 import { useAppStore } from "./appStore";
 import { defaultBascule, defaultExpenses, initialState } from "./defaults";
@@ -51,7 +52,7 @@ describe("appStore", () => {
   });
 
   it("imports data and resets", () => {
-    store().importData({ profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses() });
+    store().importData({ profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses(), caisses: defaultCaisses() });
     expect(store().onboarded).toBe(true);
     store().resetAll();
     expect(store().onboarded).toBe(false);

@@ -1,5 +1,6 @@
 import type { StatementsData } from "../domain/statements/statements.types";
 import type { AppData } from "../store/appStore.types";
+import { defaultCaisses, hasOrphanCaisses } from "../domain/caisses";
 import { defaultBascule, defaultExpenses } from "../store/defaults";
 import { backupSchema } from "./backup.schema";
 import { hasOrphanStatements } from "./statementsIntegrity";
@@ -9,6 +10,7 @@ export const BACKUP_ERRORS = {
   invalid: "Ce fichier n'est pas une sauvegarde finance-raven valide.",
   orphan: "Sauvegarde incohérente : un encaissement référence une source inconnue.",
   orphanBascule: "Sauvegarde incohérente : une projection ou une activité référence une source inconnue.",
+  orphanCaisses: "Sauvegarde incohérente : une affectation ou la règle de répartition référence une caisse inconnue.",
   orphanStatements: "Sauvegarde incohérente : une transaction, un relevé ou un solde référence un compte inconnu.",
 } as const;
 
@@ -17,9 +19,9 @@ export type ParseResult =
   | { ok: false; error: string };
 
 export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
-  const { profile, sources, entries, paid, bascule, expenses } = data;
+  const { profile, sources, entries, paid, bascule, expenses, caisses } = data;
   return JSON.stringify(
-    { app: "finance-raven", version: 4, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, statements } },
+    { app: "finance-raven", version: 5, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, statements } },
     null,
     2,
   );
@@ -39,10 +41,12 @@ export function parseBackup(text: string): ParseResult {
   if (data.entries.some((e) => !sourceIds.has(e.sourceId))) return { ok: false, error: BACKUP_ERRORS.orphan };
   const bascule = "bascule" in data ? data.bascule : defaultBascule();
   const expenses = "expenses" in data ? data.expenses : defaultExpenses();
+  const caisses = "caisses" in data ? data.caisses : defaultCaisses();
+  if (hasOrphanCaisses(caisses)) return { ok: false, error: BACKUP_ERRORS.orphanCaisses };
   const referenced = [...bascule.projections.map((p) => p.sourceId), ...bascule.activities.flatMap((a) => a.sourceIds)];
   if (referenced.some((id) => !sourceIds.has(id))) return { ok: false, error: BACKUP_ERRORS.orphanBascule };
   const statements = "statements" in data ? data.statements : null;
   if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
   const { profile, sources, entries, paid } = data;
-  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses } as AppData, statements, exportedAt };
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses } as AppData, statements, exportedAt };
 }

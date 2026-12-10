@@ -2,6 +2,7 @@ import type {
   AccountantQuestion, Activity, ActivityRates, AnnualCharge, BasculeData, Entry, PaidFlags, PaymentLag, Profile,
   ProjectionSegment, Source, StatusScenario,
 } from "../domain/model.types";
+import type { Allocation, CaissesData, Envelope, SplitRule } from "../domain/caisses/caisses.types";
 import type { ExpensesData, Purchase, Subscription, SubscriptionPrice } from "../domain/expenses/expenses.types";
 
 export interface AppData {
@@ -11,6 +12,7 @@ export interface AppData {
   paid: PaidFlags;
   bascule: BasculeData;
   expenses: ExpensesData;
+  caisses: CaissesData;
 }
 
 export interface AppState extends AppData {
@@ -30,6 +32,8 @@ export type PurchaseInput = Omit<Purchase, "id">;
 export type PriceInput = Omit<SubscriptionPrice, "id">;
 export type SubscriptionInput = Omit<Subscription, "id" | "prices"> & { prices: PriceInput[] };
 export type SubscriptionPatch = Partial<Omit<Subscription, "id" | "prices">>;
+export type EnvelopeInput = Omit<Envelope, "id" | "priority">;
+export type AllocationInput = Omit<Allocation, "id">;
 
 export interface AppActions {
   completeOnboarding(profile: Profile, sources: Source[]): void;
@@ -72,6 +76,16 @@ export interface AppActions {
   changeSubscriptionPrice(id: string, price: PriceInput): boolean;
   removeSubscriptionPrice(id: string, priceId: string): void;
   cancelSubscription(id: string, endDate: string | null): void;
+  setupCaisses(today: string): boolean;
+  addEnvelope(input: EnvelopeInput): Envelope;
+  updateEnvelope(id: string, patch: Partial<EnvelopeInput>): void;
+  removeEnvelope(id: string): void;
+  moveEnvelope(id: string, direction: -1 | 1): void;
+  setSplitRule(rule: SplitRule): void;
+  setTrackFrom(date: string | null): void;
+  addAllocations(inputs: AllocationInput[]): Allocation[];
+  removeAllocation(id: string): void;
+  dismissProposal(key: string): void;
 }
 
 export type AppStore = AppState & AppActions;

@@ -9,6 +9,7 @@ export function importedState(data: AppData, base: AppState): AppState {
     paid: data.paid,
     bascule: data.bascule,
     expenses: data.expenses,
+    caisses: data.caisses,
     ui: { year: null },
     lastExportAt: base.lastExportAt,
   };

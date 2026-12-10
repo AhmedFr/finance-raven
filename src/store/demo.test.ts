@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { undeclaredActivities } from "../domain/activities/activities";
+import { defaultCaisses } from "../domain/caisses";
 import { buildDemoData } from "./demo";
 import { buildDemoExpenses } from "./demoExpenses";
 
@@ -24,6 +25,10 @@ describe("buildDemoData", () => {
 
   it("has no undeclared activity with linked sources", () => {
     expect(undeclaredActivities(data.bascule.activities)).toEqual([]);
+  });
+
+  it("starts with default caisses", () => {
+    expect(data.caisses).toEqual(defaultCaisses());
   });
 
   it("includes demo expenses", () => {
