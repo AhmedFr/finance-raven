@@ -42,7 +42,7 @@ for (const entry of NAV_PAGES) {
   });
 }
 
-test("the sheet lists the Application group with Réglages, Notifications and Guide, and Guide closes it", async ({ page }) => {
+test("the sheet lists the Application group with Réglages, Notifications and Guide, and Guide opens the guide menu", async ({ page }) => {
   await openSheet(page);
   const nav = sheet(page).getByRole("navigation", { name: "Toutes les pages" });
   const application = nav.locator('[data-tour="sheet-group-application"]');
@@ -50,7 +50,11 @@ test("the sheet lists the Application group with Réglages, Notifications and Gu
   await expect(application.getByRole("link", { name: "Notifications", exact: true })).toBeVisible();
   await nav.getByRole("button", { name: "Guide", exact: true }).click();
   await expect(sheet(page)).toBeHidden();
-  await expect(mainNav(page).getByRole("button", { name: "Plus", exact: true })).toBeFocused();
+  const guideMenu = page.getByRole("dialog", { name: "Guide" });
+  await expect(guideMenu).toBeVisible();
+  await expect(guideMenu.getByRole("button", { name: /^Faire le tour/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(guideMenu).toBeHidden();
 });
 
 test("the sheet marks only Calendrier on the route it shares with Bascule", async ({ page }) => {

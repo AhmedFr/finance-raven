@@ -9,7 +9,7 @@ import { ensureSession, waitForReady } from "./helpers/instanceSession";
 import { exportLocalBackup, loadLocalDemo } from "./helpers/localDemo";
 
 const STATEMENT_TILES = ["dashboard-networth", "dashboard-available"];
-const STATEMENT_DEPENDENT = [...STATEMENT_TILES, "check-control"];
+const STATEMENT_DEPENDENT = [...STATEMENT_TILES, "check-control", "start-checklist"];
 
 async function demoFile(browser: Parameters<typeof newLocalContext>[0], testInfo: Parameters<typeof exportLocalBackup>[1]) {
   const context = await newLocalContext(browser);

@@ -5,13 +5,14 @@ import { waitForReady } from "./instanceSession";
 
 export type Figures = Record<string, string>;
 
+export const MODE_DEPENDENT_CARDS = ["start-checklist", "tour-offer"];
+
 async function stableText(page: Page): Promise<string> {
-  const main = page.locator("main");
   let previous = "";
   await expect
     .poll(
       async () => {
-        const text = await main.innerText();
+        const text = await readMainTextWithout(page, MODE_DEPENDENT_CARDS);
         const same = text.length > 0 && text === previous;
         previous = text;
         return same;
