@@ -39,11 +39,6 @@ export interface ExpensesData {
   subscriptions: Subscription[];
 }
 
-export interface ExpenseCategory {
-  id: string;
-  label: string;
-}
-
 interface ChangeBase {
   subscriptionId: string;
   label: string;

@@ -4,6 +4,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const currency = z.enum(["EUR", "USD", "GBP", "CHF"]);
 const id = z.string().min(1).max(200);
 const nullableText = z.string().max(500).nullable();
+const expenseRef = z.string().regex(/^(purchase|subscription):.{1,200}$/);
 
 export const accountSchema = z.object({
   id,
@@ -41,17 +42,21 @@ export const transactionSchema = z.object({
   counterparty: nullableText,
   fingerprint: z.string().min(1).max(200),
   categoryId: id.nullable(),
+  categoryRuleId: id.nullable().default(null),
   transferPairId: id.nullable(),
   entryId: id.nullable(),
   taxPaymentRef: z.string().max(100).nullable(),
+  expenseRef: expenseRef.nullable().default(null),
 });
 
 export const transactionLinksPatchSchema = z
   .object({
     categoryId: id.nullable(),
+    categoryRuleId: id.nullable(),
     transferPairId: id.nullable(),
     entryId: id.nullable(),
     taxPaymentRef: z.string().max(100).nullable(),
+    expenseRef: expenseRef.nullable(),
   })
   .partial();
 

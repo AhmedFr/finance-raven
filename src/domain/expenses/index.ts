@@ -1,5 +1,3 @@
-export { DEFAULT_CATEGORY_ID, EXPENSE_CATEGORIES } from "./expenses.constants";
-export { categoryLabel } from "./categories";
 export { amountToEur } from "./toEur";
 export { activePrice, priceMonthlyEur, sortPrices } from "./prices";
 export {

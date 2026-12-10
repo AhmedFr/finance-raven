@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeProfile } from "../testing/fixtures";
 import { buildDossierCsvs } from "./buildDossierCsvs";
 import type { DossierCsvInput } from "./dossier.types";
+import { DEFAULT_CATEGORIES } from "../budget/budget.constants";
 import type { StatusResult } from "../statuses/statuses.types";
 
 const range = (n: number) => ({ low: n - 10, mid: n, high: n + 10 });
@@ -30,6 +31,7 @@ const input: DossierCsvInput = {
       { id: "s1", label: "Stockage", scope: "pro", categoryId: "logiciels-services", endDate: null, prices: [{ id: "x", from: "2026-01-01", amount: 10, currency: "EUR", period: "mensuel", planLabel: null }] },
     ],
   },
+  categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
   years: [2026],
   questions: [{ id: "q", text: "Une holding ?", answer: null }],
   goals: "Acheter un local",

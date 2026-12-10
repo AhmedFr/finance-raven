@@ -26,9 +26,11 @@ export function planImport(input: PlanImportInput): ImportPlan {
       counterparty: c.row.counterparty,
       fingerprint: c.fingerprint,
       categoryId: null,
+      categoryRuleId: null,
       transferPairId: null,
       entryId: null,
       taxPaymentRef: null,
+      expenseRef: null,
     }));
   const detection = detectTransfers(fresh, existing, input.rates, newId);
   const statement: Statement = {
