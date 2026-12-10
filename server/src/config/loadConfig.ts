@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppConfig } from "../app.types";
 import { SOURCE_MIGRATIONS_DIR } from "../db/migrationsDir";
 import {
+  DEFAULT_ECB_BASE_URL,
   DEFAULT_PORT,
   DEFAULT_RP_NAME,
   DEFAULT_SESSION_TTL_DAYS,
@@ -23,6 +24,8 @@ const envSchema = z.object({
   WEB_DIST: z.preprocess(optional, z.string().optional()),
   MIGRATIONS_DIR: z.preprocess(optional, z.string().default(SOURCE_MIGRATIONS_DIR)),
   APP_VERSION: z.preprocess(optional, z.string().default(DEFAULT_VERSION)),
+  ECB_SYNC: z.preprocess(optional, flag.default(true)),
+  ECB_BASE_URL: z.preprocess(optional, z.url().default(DEFAULT_ECB_BASE_URL)),
 });
 
 export class ConfigError extends Error {}
@@ -49,5 +52,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     webDist: e.WEB_DIST ?? null,
     migrationsDir: e.MIGRATIONS_DIR,
     version: e.APP_VERSION,
+    ecbSync: e.ECB_SYNC,
+    ecbBaseUrl: e.ECB_BASE_URL.replace(/\/+$/, ""),
   };
 }

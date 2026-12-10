@@ -20,6 +20,12 @@ describe("loadConfig", () => {
     });
   });
 
+  it("reads the ECB settings", () => {
+    expect(loadConfig(base)).toMatchObject({ ecbSync: true, ecbBaseUrl: "https://www.ecb.europa.eu/stats/eurofxref" });
+    const custom = loadConfig({ ...base, ECB_SYNC: "false", ECB_BASE_URL: "http://stub.test/ecb/" });
+    expect(custom).toMatchObject({ ecbSync: false, ecbBaseUrl: "http://stub.test/ecb" });
+  });
+
   it("derives origin, rpId and secure cookie from PUBLIC_URL", () => {
     const config = loadConfig({ ...base, PUBLIC_URL: "https://raven.example.test/app", PORT: "3000" });
     expect(config.origin).toBe("https://raven.example.test");

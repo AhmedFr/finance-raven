@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { Db } from "../db/client";
+import type { Executor } from "../statements/executor.types";
 import { APP_STATE_ID, appState } from "../db/schema/appState";
 import { STORE_VERSION, migrateState } from "../shared";
 import type { AppState, StateDocument } from "../shared";
@@ -23,14 +23,14 @@ function toDocument(row: Row): StateDocument {
   };
 }
 
-export async function readState(db: Db): Promise<StateDocument> {
+export async function readState(db: Executor): Promise<StateDocument> {
   const [row] = await db.select().from(appState).where(eq(appState.id, APP_STATE_ID));
   return row ? toDocument(row) : EMPTY_DOCUMENT;
 }
 
 export type WriteResult = { ok: true; document: StateDocument } | { ok: false; current: StateDocument };
 
-export async function writeState(db: Db, baseRevision: number, data: AppState, now: Date): Promise<WriteResult> {
+export async function writeState(db: Executor, baseRevision: number, data: AppState, now: Date): Promise<WriteResult> {
   const values = { schemaVersion: STORE_VERSION, data, updatedAt: now };
   const [row] =
     baseRevision === 0

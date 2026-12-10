@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import { createApp } from "./app";
 import { purgeExpired } from "./auth";
 import type { AppDeps } from "./app.types";
+import { startEcbScheduler } from "./fx";
 import { ConfigError, loadConfig } from "./config";
 import { createDb } from "./db/client";
 import { runMigrations } from "./db/migrate";
@@ -19,6 +20,7 @@ async function main(): Promise<void> {
     purgeExpired(deps).catch((err: unknown) => console.error("purge failed", err));
   }, PURGE_INTERVAL_MS);
   purge.unref();
+  const stopEcb = startEcbScheduler(deps);
   console.log(JSON.stringify({ level: "info", message: "listening", port: config.port, origin: config.origin }));
 
   let closing = false;
@@ -26,6 +28,7 @@ async function main(): Promise<void> {
     if (closing) return;
     closing = true;
     clearInterval(purge);
+    stopEcb();
     server.close(() => {
       handle.close().finally(() => process.exit(0));
     });

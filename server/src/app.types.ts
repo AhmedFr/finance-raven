@@ -14,6 +14,8 @@ export interface AppConfig {
   webDist: string | null;
   migrationsDir: string;
   version: string;
+  ecbSync: boolean;
+  ecbBaseUrl: string;
 }
 
 export interface AppDeps {
