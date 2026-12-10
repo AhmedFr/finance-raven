@@ -37,11 +37,12 @@ Le dépôt est un workspace pnpm : l'app web est à la racine, le serveur du mod
 ### Serveur (mode instance)
 
 ```bash
-export DATABASE_URL=postgres://raven:raven@localhost:5432/raven
+docker run --rm -d --name raven-dev-db -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=dev postgres:17-alpine
+export DATABASE_URL=postgres://postgres:dev@127.0.0.1:5433/postgres
 pnpm --filter finance-raven-server dev
 ```
 
-Il faut une base Postgres 17 accessible via `DATABASE_URL`. Pour tout lancer en conteneurs, voir [docs/instance.md](docs/instance.md).
+Il faut une base Postgres 17 accessible via `DATABASE_URL` (ici un conteneur jetable sur le port 5433 ; arrête-le avec `docker stop raven-dev-db`). Pour tout lancer en conteneurs, voir [docs/instance.md](docs/instance.md).
 
 `pnpm test` lance les tests de l'app puis ceux du serveur. Ceux du serveur démarrent un vrai Postgres avec testcontainers : **Docker doit tourner**. Pour utiliser ta propre base à la place, définis `TEST_DATABASE_URL` (une base vide dédiée aux tests).
 

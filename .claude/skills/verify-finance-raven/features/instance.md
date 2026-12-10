@@ -17,6 +17,7 @@ Loading phases carry `aria-busy="true"` and the text "Chargement de ton instance
 ## How to get to it (user POV)
 
 - Open the instance URL. Fresh volume: setup screen. Owner exists and no cookie: login screen. Signed in: the normal app.
+- The dock link for Encaissements shows the text "Entrées" but its accessible name stays "Encaissements": select it with `role=link[name="Encaissements"]`.
 - Réglages (dock link or `/reglages`) holds the instance card, the passkey button and the sign out button.
 
 ## Driving it with proof CLI and Playwright
