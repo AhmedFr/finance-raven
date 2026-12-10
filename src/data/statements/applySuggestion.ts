@@ -6,10 +6,10 @@ export async function applySuggestion(suggestion: Suggestion): Promise<void> {
   const app = useAppStore.getState();
   const patch = useStatementsStore.getState().patchTransactions;
   if (suggestion.kind === "receipt") {
-    app.updateEntry(suggestion.entryId, suggestion.patch);
     await patch([{ id: suggestion.transactionId, patch: { entryId: suggestion.entryId } }]);
+    app.updateEntry(suggestion.entryId, suggestion.patch);
     return;
   }
-  app.setPaid(suggestion.paidKind, suggestion.key, true);
   await patch([{ id: suggestion.transactionId, patch: { taxPaymentRef: suggestion.ref } }]);
+  app.setPaid(suggestion.paidKind, suggestion.key, true);
 }

@@ -48,7 +48,13 @@ export function useImportBackup(onImported?: () => void) {
       }
       importData(pending.data);
     }
-    if (instance || pending.statements) await useStatementsStore.getState().reload();
+    if (instance || pending.statements) {
+      try {
+        await useStatementsStore.getState().reload();
+      } catch {
+        useStatementsStore.getState().reset();
+      }
+    }
     setPending(null);
     onImported?.();
   };

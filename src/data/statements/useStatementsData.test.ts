@@ -23,3 +23,13 @@ describe("useStatementsData", () => {
     act(() => instanceStatusStore.setState({ mode: "local", user: null }));
   });
 });
+
+describe("useStatementsData context guard", () => {
+  it("returns the empty state when the loaded data belongs to another context", () => {
+    useStatementsStore.setState({ loadedFor: "instance:a@b.test", status: "ready", accounts: [{ id: "x" } as never] });
+    const { result } = renderHook(() => useStatementsData());
+    expect(result.current.accounts).toEqual([]);
+    expect(result.current.loadedFor).toBeNull();
+    useStatementsStore.getState().reset();
+  });
+});
