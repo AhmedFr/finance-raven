@@ -43,3 +43,22 @@ describe("applySuggestion", () => {
     expect(patchTransactions).toHaveBeenCalledWith([{ id: "t3", patch: { entryId: entry.id } }]);
   });
 });
+
+describe("atomicity on patch failure", () => {
+  it("leaves the entry untouched when the receipt patch fails", async () => {
+    patchTransactions.mockRejectedValue(new Error("offline"));
+    const suggestion: Suggestion = {
+      kind: "receipt", id: "receipt:t1", transactionId: "t1", entryId: "e1", score: 1,
+      patch: { status: "recu", date: "2026-11-06", amount: 3000, eurReceived: null },
+    };
+    await expect(applySuggestion(suggestion)).rejects.toThrow("offline");
+    expect(useAppStore.getState().entries[0].status).toBe("prevu");
+  });
+
+  it("creates no entry when the link patch fails", async () => {
+    patchTransactions.mockRejectedValue(new Error("offline"));
+    const before = useAppStore.getState().entries.length;
+    await expect(createEntryFromTransaction("t1", { sourceId: "s", date: "2026-11-06", amount: 1, status: "recu", currency: "EUR", eurReceived: null } as never)).rejects.toThrow("offline");
+    expect(useAppStore.getState().entries).toHaveLength(before);
+  });
+});

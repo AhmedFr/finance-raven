@@ -37,6 +37,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
     async removeAccount(id) {
       const tx = (await db()).transaction(ALL_STORES, "readwrite");
       const done = transactionDone(tx);
+      done.catch(() => undefined);
       const count = await request(tx.objectStore(STORES.transactions).index(INDEXES.byAccount).count(id));
       if (count > 0) {
         tx.abort();
@@ -54,6 +55,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
     async commitImport(batch: ImportBatch): Promise<ImportOutcome> {
       const tx = (await db()).transaction([STORES.transactions, STORES.statements, STORES.balances], "readwrite");
       const done = transactionDone(tx);
+      done.catch(() => undefined);
       const outcome = await writeBatch(tx, batch);
       await done;
       return outcome;
@@ -61,6 +63,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
     async patchTransactions(patches: TransactionPatch[]) {
       const tx = (await db()).transaction(STORES.transactions, "readwrite");
       const done = transactionDone(tx);
+      done.catch(() => undefined);
       const store = tx.objectStore(STORES.transactions);
       for (const { id, patch } of patches) {
         const current = (await request(store.get(id))) as Transaction | undefined;
@@ -71,6 +74,7 @@ export function createLocalRepository(idbFactory: IDBFactory | undefined = globa
     async saveMapping(mapping) {
       const tx = (await db()).transaction(STORES.mappings, "readwrite");
       const done = transactionDone(tx);
+      done.catch(() => undefined);
       const store = tx.objectStore(STORES.mappings);
       for (const key of await request(store.index(INDEXES.byBank).getAllKeys(mapping.bank))) store.delete(key);
       store.put(mapping);

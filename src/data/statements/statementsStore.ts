@@ -6,6 +6,7 @@ import { buildBatch } from "./store/buildBatch";
 import { INITIAL_STATEMENTS_STATE } from "./store/initialStatementsState";
 import { covers, extend, mergeRates } from "./store/mergeRates";
 import { readContext } from "./store/statementsContext";
+import { watchContextChanges } from "./store/watchContextChanges";
 import type { StatementsStore } from "./statementsStore.types";
 
 const MESSAGE = "Impossible de lire les relevés.";
@@ -17,12 +18,19 @@ export const useStatementsStore = create<StatementsStore>()((set, get) => {
 
   const load = async (background = false) => {
     const context = readContext();
+    const token = ++loadToken;
     if (!context.ready) {
       set({ ...INITIAL_STATEMENTS_STATE });
       return;
     }
-    const token = ++loadToken;
-    if (!background) set({ status: "loading", loadedFor: context.key, error: null });
+    if (!background) {
+      const same = get().loadedFor === context.key;
+      set({
+        ...INITIAL_STATEMENTS_STATE, status: "loading", loadedFor: context.key,
+        rates: same ? get().rates : [], ratesRange: same ? get().ratesRange : null,
+        ...(same ? { accounts: get().accounts, statements: get().statements, transactions: get().transactions, balances: get().balances, mappings: get().mappings } : {}),
+      });
+    }
     try {
       const repo = await resolveRepository(context.mode);
       const [accounts, statements, transactions, balances, mappings] = await Promise.all([
@@ -53,6 +61,7 @@ export const useStatementsStore = create<StatementsStore>()((set, get) => {
       const context = readContext();
       const { status, loadedFor } = get();
       if (!context.ready) {
+        loadToken += 1;
         if (loadedFor !== null) set({ ...INITIAL_STATEMENTS_STATE });
         return;
       }
@@ -93,7 +102,11 @@ export const useStatementsStore = create<StatementsStore>()((set, get) => {
     },
     async commitImport(plan, file) {
       const outcome = await (await repository()).commitImport(buildBatch(plan, file));
-      await load(true);
+      try {
+        await load(true);
+      } catch {
+        set({ loadedFor: null });
+      }
       return outcome;
     },
     patchTransactions: patch,
@@ -107,3 +120,5 @@ export const useStatementsStore = create<StatementsStore>()((set, get) => {
     },
   };
 });
+
+watchContextChanges(useStatementsStore);
