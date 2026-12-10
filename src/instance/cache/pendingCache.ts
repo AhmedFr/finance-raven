@@ -2,7 +2,13 @@ import { z } from "zod";
 import { INSTANCE_PENDING_KEY } from "../instance.constants";
 import { cachedDocumentSchema, type CacheStorage } from "./instanceCache";
 
-const pendingSchema = cachedDocumentSchema.omit({ revision: true }).extend({ baseRevision: cachedDocumentSchema.shape.revision });
+const inFlightSchema = z.object({ revision: cachedDocumentSchema.shape.revision, hash: z.string() });
+
+const pendingSchema = cachedDocumentSchema.omit({ revision: true }).extend({
+  baseRevision: cachedDocumentSchema.shape.revision,
+  user: z.string().min(1),
+  inFlight: inFlightSchema.nullable(),
+});
 
 export type PendingEdit = z.infer<typeof pendingSchema>;
 

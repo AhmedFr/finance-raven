@@ -12,6 +12,7 @@ export interface InstanceAdapterDeps {
     putState: (body: PutStateRequest, options?: { keepalive?: boolean }) => Promise<PutResult>;
   };
   cache: CacheStorage;
+  getUser?: () => string | null;
   debounceMs?: number;
   now?: () => Date;
   onStatus: (patch: Partial<InstanceStatus>) => void;
