@@ -20,9 +20,9 @@ docker compose up -d --build
 
 Ouvre http://localhost:8080. Trois services démarrent : `app` (l'app et l'API), `postgres` (volume nommé `pgdata`, non publié) et `mailpit` (boîte mail de test sur http://localhost:8025, utile plus tard). L'app lance les migrations de la base à chaque démarrage.
 
-Pour changer le port : `APP_PORT=9000 docker compose up -d --build`, puis ouvre http://localhost:9000. `PUBLIC_URL` suit `APP_PORT` par défaut.
+Pour changer le port : `APP_PORT=9000 docker compose up -d --build`, puis ouvre http://localhost:9000. `PUBLIC_URL` suit `APP_PORT` par défaut : ne la renseigne que si tu sers l'app sur un domaine ou en https.
 
-Pour tout arrêter : `docker compose down` (garde les données) ou `docker compose down -v` (efface aussi la base).
+Pour tout arrêter : `docker compose down` (garde les données) ou `docker compose down -v`. Attention : `-v` supprime aussi les volumes `pgdata` (la base) et `backups` (les sauvegardes). Tant que les sauvegardes ne sont pas envoyées hors de la machine, le volume `backups` est sur le même hôte que la base : copie-les ailleurs avant de supprimer quoi que ce soit.
 
 ## Variables d'environnement
 
@@ -31,8 +31,8 @@ Elles se placent dans `.env` (voir `.env.example`) ou dans l'environnement du sh
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `APP_PORT` | `8080` | port publié sur `127.0.0.1` |
-| `PUBLIC_URL` | `http://localhost:8080` (suit `APP_PORT`) | adresse publique de l'app. Elle fixe l'origine autorisée, le domaine des passkeys et le cookie sécurisé |
-| `POSTGRES_PASSWORD` | `raven` | mot de passe de la base. Change-le dès que l'instance est accessible depuis Internet |
+| `PUBLIC_URL` | vide (devient `http://localhost:<APP_PORT>`) | à renseigner seulement pour un domaine ou le https. Elle fixe l'origine autorisée, le domaine des passkeys et le cookie sécurisé |
+| `POSTGRES_PASSWORD` | `raven` | mot de passe de la base. Change-le dès que l'instance est accessible depuis Internet. Génère-le avec `openssl rand -hex 24` : il ne contient que des caractères valides dans l'URL de connexion |
 | `SETUP_TOKEN` | vide | s'il est défini, la configuration initiale le demande (à utiliser sur un serveur public) |
 | `TRUST_PROXY` | `false` | `true` derrière un reverse proxy, pour lire la vraie IP du client (limite de tentatives) |
 | `COOKIE_SECURE` | vide | vide : cookie sécurisé si `PUBLIC_URL` est en https. `true` ou `false` pour forcer |
@@ -77,7 +77,9 @@ Pour sauvegarder :
 docker compose exec app /app/ops/backup.sh
 ```
 
-Le fichier `finance-raven-<date UTC>.dump.age` est écrit dans le volume `backups`. Pour le récupérer sur ta machine :
+Pour programmer la sauvegarde avec le cron de ta machine, ajoute `-T` (pas de terminal) : `docker compose exec -T app /app/ops/backup.sh`.
+
+Le fichier `finance-raven-<date UTC>.dump.age` est écrit dans le volume `backups`, sur le même hôte que la base. Pour le récupérer sur ta machine :
 
 ```bash
 docker compose cp app:/backups/. ./sauvegardes/
@@ -85,14 +87,19 @@ docker compose cp app:/backups/. ./sauvegardes/
 
 ## Restaurer
 
-1. Récupère le fichier `.dump.age` voulu et ta clé privée `raven-backup.key`.
-2. Copie-les dans le conteneur : `docker compose cp ./finance-raven-XXXX.dump.age app:/tmp/restore.dump.age` et `docker compose cp ./raven-backup.key app:/tmp/restore.key`.
-3. Restaure : `docker compose exec app /app/ops/restore.sh /tmp/restore.dump.age /tmp/restore.key`.
-4. Supprime la clé du conteneur : `docker compose exec app rm /tmp/restore.key /tmp/restore.dump.age`.
+La clé privée ne doit jamais être copiée sur le serveur. Déchiffre le dump sur ta machine et envoie le dump en clair dans le conteneur par l'entrée standard :
+
+```bash
+age -d -i raven-backup.key finance-raven-XXXX.dump.age | docker compose exec -T app sh -c 'pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_URL"'
+```
+
+Le fichier `.dump.age` est celui récupéré avec `docker compose cp`. Le dump en clair ne passe que par le tuyau, jamais sur le disque du serveur. Le même chemin existe sous forme de script : `... | docker compose exec -T app /app/ops/restore.sh -` (le `-` lit un dump déjà déchiffré sur l'entrée standard).
+
+Le mode avec fichier d'identité, `restore.sh <fichier.dump.age> <identité>`, déchiffre dans le conteneur : il sert au script `roundtrip.sh` avec une clé jetable, pas à une restauration réelle. Pour une vraie restauration, utilise toujours le déchiffrement sur ta machine.
 
 La restauration remplace le contenu de la base (`pg_restore --clean`). Sur une machine neuve, lance d'abord `docker compose up -d --build`, puis restaure : tu retrouves ton compte et ton état.
 
-Pour vérifier que tes dumps se restaurent bien, `sh server/ops/roundtrip.sh <nom du projet compose>` (le nom est celui du dossier, ou la valeur de `-p`) génère une clé jetable, sauvegarde, restaure dans une base `raven_restore` et compare l'état. La CI le lance à chaque modification.
+Pour vérifier que tes dumps se restaurent bien, `sh server/ops/roundtrip.sh <nom du projet compose>` (le nom est celui du dossier, ou la valeur de `-p`) génère une clé jetable, sauvegarde, restaure dans une base `raven_restore` et compare l'état. Il échoue si l'instance est vide : importe d'abord des données. La CI le lance à chaque modification.
 
 ## Mettre à jour
 
@@ -116,7 +123,7 @@ Le port publié sur `127.0.0.1` n'est pas exposé à Internet : c'est le proxy d
 ## Limites de cette version
 
 - les sauvegardes ne sont pas envoyées hors de la machine : copie-les toi-même (`docker compose cp`) vers un autre endroit ;
-- pas de planification : lance `backup.sh` à la main, ou programme-le avec le cron de ta machine ;
+- pas de planification : lance `backup.sh` à la main, ou programme-le avec le cron de ta machine (`docker compose exec -T app /app/ops/backup.sh`) ;
 - un seul propriétaire, pas de partage ni de multi-utilisateur ;
 - la limite de tentatives de connexion est en mémoire, pour un seul serveur ;
 - mailpit tourne mais l'app n'envoie pas encore d'e-mails.
