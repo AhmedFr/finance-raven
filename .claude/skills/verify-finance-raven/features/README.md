@@ -4,14 +4,16 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 
 ## Baseline
 
-- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`. `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
+- URL: the preview server from `SKILL.md` (port 4180 in the examples). Routes: `/decouvrir` (landing), `/bienvenue` (onboarding), `/` (accueil), `/encaissements`, `/depenses`, `/impots`, `/bascule/calendrier`, `/bascule/simulateur`, `/bascule/activites`, `/bascule/dossier`, `/reglages`, `/donnees/comptes`, `/donnees/import`, `/donnees/transactions` (`/donnees` redirects to `/donnees/comptes`). `/bascule` redirects to `/bascule/calendrier`. A not onboarded visitor is redirected to `/decouvrir`.
 - Seed data: on `/bienvenue`, click "Essayer avec des données de démo". It loads three invented clients (Acme Inc., Studio Nord, Atelier Lumen), entries for the previous and current year, demo expenses (pro and perso purchases, four subscriptions, one pro price change scheduled for the first day of next month) and a Bascule demo (three activities, two projections, one charge, a meeting date next March).
 - Instance mode: same app served by the self-hosted server (URL from `SKILL.md` "Instance mode", for example `http://localhost:8090`). Behind a gate: a fresh instance shows the setup screen (`h1` "Créer ton compte"), then an optional passkey step, then the landing; an instance with an owner shows "Connexion" until you sign in. Seed by importing the backup file made with `pnpm demo-backup .proof/demo-backup.json` (landing "J'ai une sauvegarde", or Réglages "Importer une sauvegarde", then "Remplacer"). Local mode (static preview) has no gate and no instance UI.
+- Statements seed: import `fixtures/releves/base-backup.json` (backup version 4, invented) from the landing, then import the four files of `fixtures/releves/` with `donnees-import.md`. Local statements live in the IndexedDB database `finance-raven-releves`, not in `localStorage`.
 - Doctor: the commands in `SKILL.md` (port owned by your process, HTTP 200 on `/bienvenue`, `dist/` newer than the sources).
 
 ## Driving conventions
 
 - Handles first: `role=...[name="..."]`, `data-testid`, route paths. Never coordinates.
+- Réglages card "Données" (after "Instance") has links "Importer un relevé", "Comptes", "Transactions"; sub-nav `nav[aria-label="Sections Données"]`.
 - Dock: `role=link[name="Accueil"]`, "Encaissements" (visible text "Entrées", accessible name "Encaissements"), "Dépenses", "Impôts", "Bascule", "Réglages" in `nav[aria-label="Navigation principale"]`.
 - Bascule sub-nav: `nav[aria-label="Sections Bascule"]` with links "Calendrier", "Simulateur", "Activités", "Dossier".
 - Drawers are `role=dialog`; the date field is an `input[type=date]` filled with `YYYY-MM-DD`.
@@ -34,6 +36,9 @@ Vocabulary shared between the user and the agents. Use these feature names and s
 | depenses | [depenses.md](depenses.md) | Purchases, subscriptions with dated prices, pro and perso |
 | impots | [impots.md](impots.md) | URSSAF periods, income tax comparison, thresholds |
 | instance | [instance.md](instance.md) | Self-hosted mode: setup, login, passkey, sync, offline, import, session |
+| donnees-comptes | [donnees-comptes.md](donnees-comptes.md) | Bank accounts, balances, last statement date |
+| donnees-import | [donnees-import.md](donnees-import.md) | Bank statement import, format detection, mapping, preview |
+| donnees-transactions | [donnees-transactions.md](donnees-transactions.md) | Transactions, internal transfers, reconciliation suggestions |
 | reglages-sauvegarde | [reglages-sauvegarde.md](reglages-sauvegarde.md) | Settings, JSON backup export and import |
 | bascule-calendrier | [bascule-calendrier.md](bascule-calendrier.md) | Exit calendar, projection of receipts, key dates |
 | bascule-simulateur | [bascule-simulateur.md](bascule-simulateur.md) | Compare micro, EI au réel, EURL IS, SASU IS |

@@ -23,6 +23,12 @@ Les taux, plafonds et barèmes sont dans `src/domain/rules/rules.constants.ts`, 
 
 Les constantes de Bascule vivent dans `src/domain/statuses/statuses.constants.ts` (simulateur) et `src/domain/exit/exit.constants.ts` (calendrier de sortie). Chaque règle est une donnée (`RuleConstant`), pas un commentaire : elle porte son `id`, son libellé, sa valeur, l'URL officielle (`sourceUrl`), la date de vérification (`verifiedOn`) et, pour le simulateur, l'indicateur `verified`. Une règle non vérifiée apparaît dans l'interface comme hypothèse à vérifier. Quand tu corriges une valeur, mets à jour sa source et sa date dans la même entrée, puis les tests de `src/domain/statuses/` ou `src/domain/exit/`.
 
+## Relevés bancaires
+
+Les lecteurs de relevés vivent dans `src/domain/statements/readers/` (un fichier par banque, le décodage et le CSV dans `src/domain/statements/text/`). Chaque lecteur déclare sa source publique, la date de vérification et `verified: false` dans `src/domain/statements/readers/readers.constants.ts` : l'app affiche « Format à confirmer » tant que personne n'a comparé le lecteur à un vrai fichier. Quand tu vérifies un format, passe `verified` à `true` avec la source dans la même entrée, sans publier le fichier.
+
+Les fixtures de `fixtures/releves/` sont **inventées** : mêmes colonnes que les vrais formats, mais aucun fichier réel, aucun nom de personne, aucun IBAN, aucun solde réel. N'ajoute jamais un relevé réel, même anonymisé à la main : fabrique un fichier équivalent. `fixtures/releves/base-backup.json` est la sauvegarde version 4 de départ des tests de bout en bout.
+
 ## Installer le projet
 
 Il faut Node 22+ et pnpm (la version est fixée dans `package.json` via `packageManager`).

@@ -20,6 +20,7 @@
 - **Calendrier URSSAF** : déclaration mensuelle ou trimestrielle, 1re déclaration après la création, échéances et cases « payé ».
 - **Impôt sur le revenu** : barème progressif ou versement libératoire, avec l'option la moins chère mise en avant.
 - **Seuils** : plafond micro (proratisé l'année de création) et franchise de TVA.
+- **Données** : tes comptes, tes relevés bancaires et tes transactions (Réglages, carte « Données »). Tu importes un relevé en CSV ou OFX, l'app écarte les doublons, repère les virements internes et propose de rapprocher un encaissement prévu ou un paiement d'impôt. Voir ci-dessous.
 - **À vérifier** : rappels générés à partir de tes données (ACRE, option VFL, plafonds, devises, sauvegarde).
 - **Activités** : BNC (SSI ou CIPAV), BIC prestations de services, BIC vente.
 
@@ -33,6 +34,16 @@ L'onglet **Bascule** prépare le passage du micro-entrepreneur au régime réel.
 - **Dossier comptable** : un document à imprimer ou enregistrer en PDF, et un zip de CSV, pour préparer le rendez-vous avec ton comptable.
 
 Tout reste en local dans ton navigateur. Les résultats sont des estimations à discuter avec un expert-comptable, pas un conseil.
+
+## Données : comptes, relevés, transactions
+
+Trois écrans, accessibles depuis Réglages, carte « Données » :
+
+- **Comptes** : tes comptes pro et perso, leur solde (celui du relevé, sinon recalculé) et la date du dernier relevé.
+- **Importer un relevé** : choisis un fichier, l'app reconnaît le format, montre un aperçu (nouvelles transactions, doublons, virements internes) puis importe. Un fichier inconnu ouvre l'écran de correspondance des colonnes, enregistrée pour la fois suivante.
+- **Transactions** : filtres par compte, mois et usage, virements internes, et rapprochements proposés (un encaissement prévu qui passe à reçu, un paiement URSSAF, impôt ou CFE qui coche « payé »).
+
+Formats lus : Wise (CSV), Revolut (CSV), LCL (CSV et OFX), Indy (CSV), OFX générique et CSV générique par correspondance de colonnes. Chaque lecteur est construit à partir d'une source publique et reste marqué « Format à confirmer » dans l'app tant qu'il n'a pas été vérifié sur un vrai fichier. En mode local, les données sont dans IndexedDB ; sur une instance, dans Postgres, avec le fichier d'origine.
 
 ## Confidentialité
 
@@ -77,7 +88,8 @@ pnpm screenshots    # régénère les captures du README
 - `src/domain/` : les calculs fiscaux en TypeScript pur, entièrement testés. Les taux annuels sont dans `src/domain/rules/rules.constants.ts`.
 - `src/store/` : un store Zustand enregistré dans `localStorage`, avec un schéma versionné.
 - `src/components/` : les composants d'interface partagés, chacun dans son dossier avec un test et une story.
-- `src/features/` : les écrans (accueil, encaissements, dépenses, impôts, Bascule, réglages, configuration).
+- `src/features/` : les écrans (accueil, encaissements, dépenses, impôts, Bascule, données, réglages, configuration).
+- `src/domain/statements/` : les lecteurs de relevés (`readers/`), la normalisation, les empreintes, les virements internes et les soldes. `src/domain/fx/` et `src/domain/reconciliation/` : les taux BCE et les rapprochements.
 - `server/` : le serveur du mode instance (Hono, Postgres, Drizzle), un paquet du workspace pnpm. `server/ops/` contient les scripts de sauvegarde.
 
 Stack : Vite, React, TypeScript, Zustand, zod, vite-plugin-pwa, CSS Modules, Vitest, Storybook, Playwright.

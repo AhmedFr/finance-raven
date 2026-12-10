@@ -40,6 +40,8 @@ Elles se placent dans `.env` (voir `.env.example`) ou dans l'environnement du sh
 | `RP_NAME` | `finance-raven` | nom affiché lors de l'enregistrement d'une passkey |
 | `BACKUP_AGE_RECIPIENT` | vide | clé publique `age` qui chiffre les sauvegardes (obligatoire pour sauvegarder) |
 | `MAILPIT_PORT` | `8025` | port de l'interface mailpit |
+| `ECB_SYNC` | `true` | `false` coupe la synchronisation des taux de change de la Banque centrale européenne |
+| `ECB_BASE_URL` | `https://www.ecb.europa.eu/stats/eurofxref` | dossier des fichiers de taux de la BCE (utile pour un miroir ou un test) |
 
 ## Premier lancement
 
@@ -57,7 +59,27 @@ Ton état local ne passe pas tout seul sur l'instance. Dans l'app locale, ouvre 
 - à la première ouverture, choisis « J'ai une sauvegarde » sur la page d'accueil ;
 - sinon, ouvre Réglages, « Importer une sauvegarde », puis « Remplacer ».
 
-Les sauvegardes des versions 1, 2 et 3 sont acceptées. L'import remplace l'état de l'instance, et tes chiffres sont les mêmes que dans l'app locale.
+Les sauvegardes des versions 1, 2, 3 et 4 sont acceptées. L'import remplace l'état de l'instance, et tes chiffres sont les mêmes que dans l'app locale. Une sauvegarde version 4 contient aussi tes comptes, relevés et transactions et remplace ceux de l'instance. Une sauvegarde version 1, 2 ou 3 ne touche pas aux relevés déjà importés.
+
+## Relevés bancaires
+
+Dans Réglages, la carte « Données » mène aux écrans Comptes, Importer un relevé et Transactions. Sur l'instance, les données des relevés sont stockées dans Postgres :
+
+| Table | Contenu |
+|---|---|
+| `accounts` | tes comptes (banque, nom, devise, usage pro ou perso, solde d'ouverture) |
+| `statements` | un relevé importé : fichier, période, lecteur utilisé, nombre de transactions |
+| `statement_files` | le fichier d'origine, ses octets, son type et son `sha256` |
+| `transactions` | les opérations, avec une empreinte unique par compte pour éviter les doublons |
+| `balance_snapshots` | les soldes lus sur les relevés |
+| `column_mappings` | les correspondances de colonnes enregistrées pour les banques inconnues |
+| `ecb_rates` | les taux de change de la BCE par jour et par devise |
+
+Le fichier d'origine de chaque relevé est conservé tel quel dans Postgres (5 Mo au maximum), avec son `sha256` vérifié à l'import. Il est donc inclus dans les dumps chiffrés de la section « Sauvegarder la base ». Tu peux le récupérer via `GET /api/statements/<id>/file` quand tu es connecté.
+
+Les taux de change viennent de la Banque centrale européenne. Au démarrage puis toutes les 6 heures, le serveur charge l'historique complet la première fois, puis les 90 derniers jours ou le fichier du jour, et ne garde que l'USD, la GBP et le CHF. Mets `ECB_SYNC=false` pour désactiver cette synchronisation, et `ECB_BASE_URL` pour pointer vers un autre dossier. Le serveur ne contacte que la BCE, et rien d'autre. Si elle est injoignable, le serveur continue de fonctionner : les virements internes et les encaissements utilisent alors le taux du profil.
+
+La sauvegarde JSON exportée est en version 4 : elle contient les relevés, sans les fichiers d'origine. Importe-la sur l'instance avec « Remplacer » pour retrouver tes comptes et tes transactions. Les formats de relevés lus sont marqués « Format à confirmer » tant qu'ils n'ont pas été vérifiés sur un vrai fichier de ta banque.
 
 ## Sauvegarder la base
 

@@ -9,7 +9,7 @@ Self-hosted mode. The same app is served by the Node server of a Docker compose 
 - `instance-passkey`: Réglages "Ajouter une passkey", the count ("Aucune passkey", "1 passkey", "{n} passkeys"), login with it.
 - `instance-sync`: edits are saved to the server after a short delay. A device holding an older revision gets the notice "Tes données ont changé sur un autre appareil. La dernière version a été rechargée." and the other device's data.
 - `instance-offline`: with the server unreachable the app shows the last copy read only, `[data-testid="offline-banner"]` "Hors ligne : tu vois la dernière copie enregistrée. Tes modifications ne seront pas enregistrées.", and Réglages shows "Hors ligne : lecture seule".
-- `instance-import`: landing "J'ai une sauvegarde" (not onboarded) or Réglages "Importer une sauvegarde", then "Remplacer"; notice "Sauvegarde importée sur ton instance.". Backups of version 1, 2 and 3 are accepted.
+- `instance-import`: landing "J'ai une sauvegarde" (not onboarded) or Réglages "Importer une sauvegarde", then "Remplacer"; notice "Sauvegarde importée sur ton instance.". Backups of version 1, 2, 3 and 4 are accepted; a version 4 backup also replaces the accounts, statements and transactions, version 1 to 3 leave them untouched.
 - `instance-session`: Réglages "Instance" card (`[data-testid="instance-user"]`, `[data-testid="sync-status"]`), "Se déconnecter" back to the login screen, notice "Ta session a expiré. Reconnecte-toi." when the cookie is gone.
 
 Loading phases carry `aria-busy="true"` and the text "Chargement de ton instance…".
@@ -26,7 +26,7 @@ Preconditions: an instance launched as in `SKILL.md` "Instance mode", `.proof/de
 
 - Whole flow: `~/.claude/bin/proof run proofs/instance.json --strict --viewport 390x844 --base-url http://localhost:<port>` (fresh volume: setup, "Plus tard", landing import, five screens, Réglages card, sign out, sign in).
 - Password fields are not textboxes: use `input[autocomplete="new-password"] >> nth=0` and `>> nth=1` for setup, `input[autocomplete="current-password"]` for login, `input[type=email]` for the e-mail.
-- Playwright specs in `e2e-instance/` (`pnpm e2e:instance`, `INSTANCE_URL`): `parity.spec.ts` (demo figures equal in local mode and on the instance, after reload, in a second context), `auth.spec.ts` (wrong password, passkey), `sync.spec.ts` (conflict, offline). Helpers in `e2e-instance/helpers/`.
+- Playwright specs in `e2e-instance/` (`pnpm e2e:instance`, `INSTANCE_URL`): `parity.spec.ts` (demo figures equal in local mode and on the instance, after reload, in a second context), `auth.spec.ts` (wrong password, passkey), `sync.spec.ts` (conflict, offline), `releves.spec.ts` (four statements, reconciliation, stored original files through `GET /api/statements` and `GET /api/statements/<id>/file`). Helpers in `e2e-instance/helpers/`.
 - Passkey: a virtual authenticator through CDP, `page.context().newCDPSession(page)`, `WebAuthn.enable`, then `WebAuthn.addVirtualAuthenticator` with `protocol: "ctap2"`, `transport: "internal"`, `hasResidentKey`, `hasUserVerification`, `isUserVerified`, `automaticPresenceSimulation` (see `helpers/virtualAuthenticator.ts`). The proof CLI cannot do this.
 - Two devices: two browser contexts logged in to the same instance. Wait for the server copy with `page.request.get("/api/state")` rather than a fixed delay.
 - Offline: `context.setOffline(true)` then reload, only after the service worker controls the page (`navigator.serviceWorker.ready`, reload, `navigator.serviceWorker.controller` not null).
