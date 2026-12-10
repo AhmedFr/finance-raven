@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
 import { TEST_HOOK_PATHS, pushSinkListSchema, testRunResponseSchema, type PushSinkRecord, type TestRunResponse } from "../../src/instance/api/notificationsContract";
+import { INSTANCE_URL } from "../constants";
 import { decryptPush } from "./decryptPush";
 import type { PushKeys } from "./pushKeys";
 
@@ -10,6 +11,11 @@ export const sinkEndpoint = (id: string): string => `${SINK_ORIGIN}${TEST_HOOK_P
 
 export async function clearPushSink(request: APIRequestContext): Promise<void> {
   const response = await request.delete(TEST_HOOK_PATHS.pushSink);
+  expect(response.ok()).toBe(true);
+}
+
+export async function clearSentNotifications(request: APIRequestContext): Promise<void> {
+  const response = await request.delete(TEST_HOOK_PATHS.sent, { headers: { origin: new URL(INSTANCE_URL).origin } });
   expect(response.ok()).toBe(true);
 }
 

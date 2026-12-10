@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { AppDeps, AppEnv } from "../app.types";
 import { jsonError, requireJson } from "../http";
 import { requireUser } from "../auth";
-import { runNotifications } from "../notifications";
+import { clearSent, runNotifications } from "../notifications";
 import type { NotificationServices } from "../notifications";
 import { TEST_HOOK_PATHS, testRunRequestSchema } from "../shared";
 import { PUSH_SINK_BODY_LIMIT, sinkRecordHeaders } from "./pushSink.constants";
@@ -18,6 +18,11 @@ export function createTestHookRoutes(deps: AppDeps, services: NotificationServic
     const parsed = testRunRequestSchema.safeParse(body);
     if (!parsed.success) return jsonError(c, 400, "invalid_request");
     return c.json(await runNotifications(deps, services, new Date(parsed.data.at)));
+  });
+
+  routes.delete(TEST_HOOK_PATHS.sent, requireUser, async (c) => {
+    await clearSent(deps.db);
+    return c.body(null, 204);
   });
 
   const limit = bodyLimit({ maxSize: PUSH_SINK_BODY_LIMIT, onError: (c) => jsonError(c, 413, "payload_too_large") });

@@ -48,6 +48,15 @@ describe("test hooks", () => {
     expect((await (await run()).json()).sent).toEqual([]);
   });
 
+  it("clears sent notifications only with a session, so the next run sends again", async () => {
+    const run = () => hooked.request(TEST_HOOK_PATHS.run, { method: "POST", headers: json(), body: JSON.stringify({ at: NOON.toISOString() }) });
+    await run();
+    expect((await hooked.request(TEST_HOOK_PATHS.sent, { method: "DELETE", headers: { origin: TEST_ORIGIN } })).status).toBe(401);
+    expect((await plain.request(TEST_HOOK_PATHS.sent, { method: "DELETE", headers: { cookie: world.cookie, origin: TEST_ORIGIN } })).status).toBe(404);
+    expect((await hooked.request(TEST_HOOK_PATHS.sent, { method: "DELETE", headers: { cookie: world.cookie, origin: TEST_ORIGIN } })).status).toBe(204);
+    expect((await (await run()).json()).sent.length).toBeGreaterThan(0);
+  });
+
   it("accepts an http subscription endpoint only with test hooks", async () => {
     const body = JSON.stringify({ endpoint: "http://127.0.0.1:8080/__test/push-sink/x", keys: deviceKeys(), label: "e2e" });
     expect((await hooked.request(NOTIFICATIONS_API_PATHS.subscriptions, { method: "POST", headers: json(), body })).status).toBe(200);

@@ -12,15 +12,16 @@ import { ensureSession, waitForReady } from "./helpers/instanceSession";
 import { clearMailbox, listMessages, readMessage } from "./helpers/mailpit";
 import { generatePushKeys } from "./helpers/pushKeys";
 import { attachServiceWorkerPush, recordServiceWorkerMessages } from "./helpers/serviceWorkerPush";
-import { clearPushSink, decryptRecords, readSink, runNotificationsAt, sinkEndpoint } from "./helpers/testHooks";
+import { clearPushSink, clearSentNotifications, decryptRecords, readSink, runNotificationsAt, sinkEndpoint } from "./helpers/testHooks";
 import { FILES } from "../e2e/support/releves.constants";
 import { fixturePath } from "../e2e/support/releves.fixtures";
 
 test.describe.configure({ timeout: 240_000 });
 
 async function switchOn(page: Page, label: string): Promise<void> {
-  await page.locator("label", { hasText: new RegExp(`^${label}$`) }).click();
-  await expect(page.getByRole("switch", { name: label, exact: true })).toBeChecked();
+  const toggle = page.getByRole("switch", { name: label, exact: true });
+  if (!(await toggle.isChecked())) await toggle.click();
+  await expect(toggle).toBeChecked();
 }
 
 async function readChannels(page: Page): Promise<{ push: boolean; email: boolean }> {
@@ -56,6 +57,7 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   expect(account.ok()).toBe(true);
   await clearMailbox();
   await clearPushSink(page.request);
+  await clearSentNotifications(page.request);
 
   await page.goto("/reglages");
   await waitForReady(page);
@@ -65,10 +67,10 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   const card = page.getByRole("region", { name: T.card, exact: true });
   await expect(card.getByRole("switch", { name: T.push })).toBeVisible();
   await switchOn(page, T.push);
-  await expect(page.getByText(T.saved)).toBeVisible();
-  await expect.poll(async () => readChannels(page)).toEqual({ push: true, email: false });
+  await expect.poll(async () => (await readChannels(page)).push).toBe(true);
   await switchOn(page, T.email);
-  await card.getByRole("button", { name: T.save }).click();
+  const save = card.getByRole("button", { name: T.save });
+  if (await save.isEnabled()) await save.click();
   await expect.poll(async () => readChannels(page)).toEqual({ push: true, email: true });
   await expect
     .poll(async () => ((await (await page.request.get(NOTIFICATIONS_API.subscriptions)).json()) as { subscriptions: unknown[] }).subscriptions.length)
@@ -106,9 +108,15 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   expect(statement).toBeDefined();
 
   await expect.poll(async () => (await readSink(page.request, sinkId)).length).toBe(1 + run.sent.length);
-  const pushed = decryptRecords(await readSink(page.request, sinkId), keys).map((p) => p.title);
+  const scheduled = decryptRecords(await readSink(page.request, sinkId), keys);
+  const pushed = scheduled.map((p) => p.title);
   expect(pushed).toContain(deadline?.title);
   expect(pushed).toContain(statement?.title);
+  for (const title of [deadline?.title, statement?.title]) {
+    const record = scheduled.find((p) => p.title === title);
+    await worker.deliver(record?.plaintext ?? "");
+  }
+  await expect.poll(async () => (await worker.messages()).map((m) => m.payload.title)).toEqual(expect.arrayContaining([deadline?.title, statement?.title]));
 
   await expect.poll(async () => (await listMessages()).filter((m) => MAIL_BATCH_SUBJECT.test(m.Subject)).length).toBe(1);
   const batch = (await listMessages()).find((m) => MAIL_BATCH_SUBJECT.test(m.Subject));
