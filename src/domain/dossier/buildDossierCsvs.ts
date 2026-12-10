@@ -8,7 +8,7 @@ import type { DossierCsv, DossierCsvInput } from "./dossier.types";
 import { buildSituation } from "./situation";
 
 export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
-  const { today, profile, activities, entries, caRows, charges, expenses, years, questions, goals, simulation } = input;
+  const { today, profile, activities, entries, caRows, charges, expenses, categories, years, questions, goals, simulation } = input;
   const year = yearOf(today);
   const situation: CsvCell[][] = [
     [...CSV_HEADERS.situation],
@@ -23,7 +23,7 @@ export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
     [...CSV_HEADERS.charges],
     ...[...charges].sort((a, b) => a.year - b.year).map((c): CsvCell[] => [c.year, c.label, c.amount]),
   ];
-  const proExpenseCsv: CsvCell[][] = [[...CSV_HEADERS.proExpenses], ...proExpenseRows(expenses, years, year, profile.fxToEur)];
+  const proExpenseCsv: CsvCell[][] = [[...CSV_HEADERS.proExpenses], ...proExpenseRows(expenses, years, year, profile.fxToEur, categories)];
   const simulator: CsvCell[][] = [[...CSV_HEADERS.simulator]];
   const assumptions: CsvCell[][] = [[...CSV_HEADERS.assumptions]];
   for (const r of simulation?.results ?? []) {

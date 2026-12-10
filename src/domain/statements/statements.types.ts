@@ -46,12 +46,14 @@ export interface Transaction {
   counterparty: string | null;
   fingerprint: string;
   categoryId: string | null;
+  categoryRuleId: string | null;
   transferPairId: string | null;
   entryId: string | null;
   taxPaymentRef: string | null;
+  expenseRef: string | null;
 }
 
-export type TransactionLinks = Pick<Transaction, "categoryId" | "transferPairId" | "entryId" | "taxPaymentRef">;
+export type TransactionLinks = Pick<Transaction, "categoryId" | "categoryRuleId" | "transferPairId" | "entryId" | "taxPaymentRef" | "expenseRef">;
 
 export interface TransactionPatch {
   id: string;

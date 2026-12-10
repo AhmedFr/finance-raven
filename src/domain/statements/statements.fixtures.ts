@@ -26,9 +26,11 @@ export function makeTransaction(overrides: Partial<Transaction> = {}): Transacti
     counterparty: null,
     fingerprint: `fp${seq}`,
     categoryId: null,
+    categoryRuleId: null,
     transferPairId: null,
     entryId: null,
     taxPaymentRef: null,
+    expenseRef: null,
     ...overrides,
   };
 }
