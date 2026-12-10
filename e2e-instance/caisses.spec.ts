@@ -7,22 +7,31 @@ import { BALANCES_AFTER_RECEIPT, ENVELOPES, RESERVE_AFTER_URSSAF } from "../e2e/
 import { expectEnvelopeAmounts } from "../e2e/support/caisses.envelopes";
 import { splitReceipt, withdrawForUrssaf } from "../e2e/support/caisses.flow";
 import { setUpScenarioCaisses } from "../e2e/support/caisses.setup";
+import type { ServerCaisses, Settle } from "../e2e/support/caisses.settle";
 import { FILES, MONTH_IMPORTS } from "../e2e/support/releves.constants";
 import { fixturePath } from "../e2e/support/releves.fixtures";
 import { importAll, openImportScreen } from "../e2e/support/releves.import";
 
 test.describe.configure({ timeout: 300_000 });
 
-interface ServerCaisses {
-  envelopes: Array<{ id: string; label: string }>;
-  allocations: Array<{ envelopeId: string; amount: number; origin: string }>;
-}
-
-async function serverBalances(page: Page): Promise<Record<string, number>> {
+async function readServerCaisses(page: Page): Promise<ServerCaisses | null> {
   const response = await page.request.get(RELEVES_TEXTS.stateApi);
   expect(response.ok()).toBe(true);
   const state = (await response.json()) as { data: { caisses?: ServerCaisses } | null };
-  const caisses = state.data?.caisses;
+  return state.data?.caisses ?? null;
+}
+
+const settleFor = (page: Page): Settle => async (check) => {
+  await expect
+    .poll(async () => {
+      const caisses = await readServerCaisses(page);
+      return caisses !== null && check(caisses);
+    }, { timeout: 15_000 })
+    .toBe(true);
+};
+
+async function serverBalances(page: Page): Promise<Record<string, number>> {
+  const caisses = await readServerCaisses(page);
   const result: Record<string, number> = {};
   for (const envelope of caisses?.envelopes ?? []) {
     const cents = (caisses?.allocations ?? [])
@@ -42,13 +51,14 @@ test("Caisses on an instance: split, withdrawal and allocations stored in the st
   await openImportScreen(page);
   await importAll(page, MONTH_IMPORTS);
 
-  await setUpScenarioCaisses(page);
-  await splitReceipt(page);
+  const settle = settleFor(page);
+  await setUpScenarioCaisses(page, settle);
+  await splitReceipt(page, settle);
   await expect
     .poll(() => serverBalances(page), { timeout: 15_000 })
     .toMatchObject({ ...BALANCES_AFTER_RECEIPT, [ENVELOPES.reserve]: 1750 });
 
-  await withdrawForUrssaf(page);
+  await withdrawForUrssaf(page, settle);
   await expect
     .poll(() => serverBalances(page), { timeout: 15_000 })
     .toMatchObject({ ...BALANCES_AFTER_RECEIPT, [ENVELOPES.reserve]: RESERVE_AFTER_URSSAF });
