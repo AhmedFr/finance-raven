@@ -14,9 +14,11 @@ export const transactions = pgTable(
     counterparty: text("counterparty"),
     fingerprint: text("fingerprint").notNull(),
     categoryId: text("category_id"),
+    categoryRuleId: text("category_rule_id"),
     transferPairId: text("transfer_pair_id"),
     entryId: text("entry_id"),
     taxPaymentRef: text("tax_payment_ref"),
+    expenseRef: text("expense_ref"),
   },
   (t) => [
     unique("transactions_account_fingerprint_unique").on(t.accountId, t.fingerprint),

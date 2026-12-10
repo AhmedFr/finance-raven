@@ -96,4 +96,19 @@ describe("statements import", () => {
     const again = { statement: makeStatement("s1", "acc", csv), transactions: [], balances: [], transferLinks: [], file: null };
     expect((await api.send("POST", "/api/statements/import", again)).status).toBe(409);
   });
+
+  it("stores categoryRuleId and expenseRef of imported transactions", async () => {
+    const tx = makeTransaction("tb1", "acc", { categoryId: "c1", categoryRuleId: "r1", expenseRef: "subscription:sub1" });
+    expect((await api.send("POST", "/api/statements/import", importBody("sb1", "acc", null, [tx]))).status).toBe(200);
+    const stored = (await listTransactions()).find((t) => t.id === "tb1");
+    expect(stored).toMatchObject({ categoryId: "c1", categoryRuleId: "r1", expenseRef: "subscription:sub1" });
+  });
+
+  it("stores null for transactions sent without the budget fields (old client)", async () => {
+    const { categoryRuleId: _r, expenseRef: _e, ...legacy } = makeTransaction("tb2", "acc");
+    const body = { ...importBody("sb2", "acc", null, []), transactions: [{ ...legacy, statementId: "sb2" }] };
+    expect((await api.send("POST", "/api/statements/import", body)).status).toBe(200);
+    const stored = (await listTransactions()).find((t) => t.id === "tb2");
+    expect(stored).toMatchObject({ categoryRuleId: null, expenseRef: null });
+  });
 });

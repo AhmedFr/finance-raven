@@ -35,9 +35,11 @@ export function makeTransaction(id: string, accountId: string, overrides: Partia
     counterparty: null,
     fingerprint: `fp-${id}`,
     categoryId: null,
+    categoryRuleId: null,
     transferPairId: null,
     entryId: null,
     taxPaymentRef: null,
+    expenseRef: null,
     ...overrides,
   };
 }

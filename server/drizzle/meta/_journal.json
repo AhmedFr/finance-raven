@@ -15,6 +15,13 @@
       "when": 1796906038210,
       "tag": "0001_statements",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796909529131,
+      "tag": "0002_budget",
+      "breakpoints": true
     }
   ]
 }

@@ -40,6 +40,23 @@ describe("transactions patch", () => {
   it("rejects an invalid body", async () => {
     expect((await api.send("PATCH", "/api/transactions", { patches: [{ id: "t1", patch: { amount: 5 } }, { nope: 1 }] })).status).toBe(400);
   });
+
+  it("round trips categoryRuleId and expenseRef and clears them with null", async () => {
+    const res = await api.send("PATCH", "/api/transactions", {
+      patches: [{ id: "t1", patch: { categoryId: "c9", categoryRuleId: "r1", expenseRef: "purchase:p1" } }],
+    });
+    expect(res.status).toBe(204);
+    let all = (await (await api.get("/api/transactions")).json()).transactions;
+    expect(all[0]).toMatchObject({ categoryId: "c9", categoryRuleId: "r1", expenseRef: "purchase:p1" });
+    await api.send("PATCH", "/api/transactions", { patches: [{ id: "t1", patch: { categoryRuleId: null, expenseRef: null } }] });
+    all = (await (await api.get("/api/transactions")).json()).transactions;
+    expect(all[0]).toMatchObject({ categoryId: "c9", categoryRuleId: null, expenseRef: null });
+  });
+
+  it("rejects a malformed expenseRef", async () => {
+    const res = await api.send("PATCH", "/api/transactions", { patches: [{ id: "t1", patch: { expenseRef: "bogus" } }] });
+    expect(res.status).toBe(400);
+  });
 });
 
 describe("mappings", () => {

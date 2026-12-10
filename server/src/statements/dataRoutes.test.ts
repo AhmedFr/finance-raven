@@ -51,6 +51,19 @@ describe("statements data export and replace", () => {
     expect((await api.get("/api/statements/sB/file")).status).toBe(404);
   });
 
+  it("round trips categoryRuleId and expenseRef through a replace", async () => {
+    const before = await exportData();
+    const next: StatementsData = {
+      ...before,
+      transactions: [
+        makeTransaction("tr1", "acc2", { categoryId: "c1", categoryRuleId: "r1", expenseRef: "purchase:p1" }),
+        makeTransaction("tr2", "acc2"),
+      ],
+    };
+    expect((await api.send("PUT", "/api/statements-data", next)).status).toBe(204);
+    expect(await exportData()).toEqual(next);
+  });
+
   it("flags statements without a stored file as hasFile false", async () => {
     const before = await exportData();
     const next: StatementsData = {

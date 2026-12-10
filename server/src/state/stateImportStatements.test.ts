@@ -40,6 +40,51 @@ const backupData: StatementsData = {
   mappings: [],
 };
 
+describe("state import of a v5 backup", () => {
+  it("stores the budget and the transactions with their categories and links", async () => {
+    const base = buildDemoData("2026-10-09");
+    const category = { id: "c-sport", label: "Sport", scope: "perso" as const, monthlyTarget: 25, archived: false };
+    const budget = {
+      ...base.budget,
+      categories: [...base.budget.categories, category],
+      totalTarget: 900,
+      rules: [
+        { id: "r1", match: "salle", categoryId: "c-sport", accountId: null, sign: null, priority: 0, createdAt: "2026-10-01T00:00:00.000Z" },
+      ],
+    };
+    const data: StatementsData = {
+      accounts: [makeAccount("v5")],
+      statements: [],
+      transactions: [
+        makeTransaction("v5a", "v5", { categoryId: "c-sport", categoryRuleId: "r1" }),
+        makeTransaction("v5b", "v5", { categoryId: "c-sport", expenseRef: "purchase:p1" }),
+      ],
+      balances: [],
+      mappings: [],
+    };
+    const res = await importText(serializeBackup({ ...base, budget }, data, NOW));
+    expect(res.status).toBe(200);
+    const doc = await res.json();
+    expect(doc.data.budget).toEqual(budget);
+    expect(await exportData()).toEqual(data);
+  });
+
+  it("rejects a v5 backup whose transaction category is unknown and keeps the state", async () => {
+    const before = await (await api.get("/api/state")).json();
+    const base = buildDemoData("2026-10-09");
+    const data: StatementsData = {
+      accounts: [makeAccount("v5x")],
+      statements: [],
+      transactions: [makeTransaction("v5x1", "v5x", { categoryId: "ghost-category" })],
+      balances: [],
+      mappings: [],
+    };
+    const res = await importText(serializeBackup(base, data, NOW));
+    expect(res.status).toBe(400);
+    expect(await (await api.get("/api/state")).json()).toEqual(before);
+  });
+});
+
 describe("state import and statements data", () => {
   it("replaces the statements data with a v4 backup", async () => {
     await api.send("PUT", "/api/accounts/old", makeAccount("old"));
