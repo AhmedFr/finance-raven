@@ -11,6 +11,7 @@ export const NOTIFICATIONS_API_PATHS = {
 
 export const TEST_HOOK_PATHS = {
   run: "/api/test/notifications/run",
+  sent: "/api/test/notifications/sent",
   pushSink: "/__test/push-sink",
   pushSinkEndpoint: (id: string) => `/__test/push-sink/${encodeURIComponent(id)}`,
 } as const;

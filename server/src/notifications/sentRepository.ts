@@ -31,6 +31,10 @@ export async function releaseClaim(db: Executor, key: string): Promise<void> {
   await db.delete(sentNotifications).where(eq(sentNotifications.key, key));
 }
 
+export async function clearSent(db: Executor): Promise<void> {
+  await db.delete(sentNotifications);
+}
+
 export async function storeChannelResults(db: Executor, key: string, channels: ChannelResult[]): Promise<void> {
   await db.update(sentNotifications).set({ channels }).where(eq(sentNotifications.key, key));
 }
