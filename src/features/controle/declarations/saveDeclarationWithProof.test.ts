@@ -1,25 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Declaration, DeclarationInput } from "../../../domain/control/control.types";
 const uploadProof = vi.hoisted(() => vi.fn());
-vi.mock("../../../data/control/instance/uploadProof", () => ({ uploadProof, deleteProof: vi.fn() }));
+const deleteProof = vi.hoisted(() => vi.fn());
+vi.mock("../../../data/control/instance/uploadProof", () => ({ uploadProof, deleteProof }));
 
 import { saveDeclarationWithProof } from "./saveDeclarationWithProof";
 
 const input: DeclarationInput = { periodKey: "m23-23", declaredCa: 1000, declaredContributions: null, filedOn: "2026-12-10", proof: null };
-const saved = (i: DeclarationInput): Declaration => ({ id: "decl-1", ...i });
+const saved = (i: DeclarationInput, id?: string): Declaration => ({ id: id ?? "decl-1", ...i });
 const proofFile = () => new File(["accuse"], "accuse.txt", { type: "text/plain" });
 
 describe("saveDeclarationWithProof", () => {
   it("saves a reference proof directly", async () => {
     const save = vi.fn(saved);
-    const failure = await saveDeclarationWithProof({ mode: "local", save }, { input: { ...input, proof: { kind: "reference", text: "AR 1" } }, file: null, existing: null });
+    const failure = await saveDeclarationWithProof({ mode: "local", save, newId: () => "decl-1" }, { input: { ...input, proof: { kind: "reference", text: "AR 1" } }, file: null, existing: null });
     expect(failure).toBeNull();
     expect(save).toHaveBeenCalledTimes(1);
   });
 
   it("keeps a local file proof with its hash and stored false", async () => {
     const save = vi.fn(saved);
-    const failure = await saveDeclarationWithProof({ mode: "local", save }, { input, file: proofFile(), existing: null });
+    const failure = await saveDeclarationWithProof({ mode: "local", save, newId: () => "decl-1" }, { input, file: proofFile(), existing: null });
     expect(failure).toBeNull();
     expect(save).toHaveBeenCalledTimes(1);
     const proof = save.mock.calls[0][0].proof;
@@ -27,21 +28,34 @@ describe("saveDeclarationWithProof", () => {
     expect(proof?.kind === "file" && proof.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("saves a new declaration first in instance mode, then uploads the file for its id", async () => {
+  it("uploads a new instance proof under a fresh id, then saves once with that id", async () => {
     uploadProof.mockResolvedValueOnce({ kind: "file", fileName: "accuse.txt", sha256: "a".repeat(64), size: 6, mime: "text/plain", stored: true });
     const save = vi.fn(saved);
-    const failure = await saveDeclarationWithProof({ mode: "instance", save }, { input, file: proofFile(), existing: null });
+    const failure = await saveDeclarationWithProof({ mode: "instance", save, newId: () => "decl-new" }, { input, file: proofFile(), existing: null });
     expect(failure).toBeNull();
-    expect(save).toHaveBeenCalledTimes(2);
-    expect(save.mock.calls[0][0].proof).toBeNull();
-    expect(uploadProof).toHaveBeenCalledWith("decl-1", expect.any(File), "text/plain");
-    expect(save.mock.calls[1][0].proof).toMatchObject({ stored: true });
+    expect(uploadProof).toHaveBeenCalledWith("decl-new", expect.any(File), "text/plain");
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][0].proof).toMatchObject({ stored: true });
+    expect(save.mock.calls[0][1]).toBe("decl-new");
   });
 
-  it("reports a failure when the upload fails", async () => {
+  it("saves nothing when the upload fails", async () => {
     uploadProof.mockRejectedValueOnce(new Error("offline"));
     const save = vi.fn(saved);
-    const failure = await saveDeclarationWithProof({ mode: "instance", save }, { input, file: proofFile(), existing: saved(input) });
+    const failure = await saveDeclarationWithProof({ mode: "instance", save, newId: () => "decl-new" }, { input, file: proofFile(), existing: null });
     expect(failure).toBe("Le fichier n'a pas pu être enregistré, réessaie.");
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("aborts without saving when deleting the stored proof fails", async () => {
+    deleteProof.mockRejectedValueOnce(new Error("offline"));
+    const save = vi.fn(saved);
+    const existing = saved({ ...input, proof: { kind: "file", fileName: "a.txt", sha256: "a".repeat(64), size: 6, mime: "text/plain", stored: true } });
+    const failure = await saveDeclarationWithProof(
+      { mode: "instance", save, newId: () => "decl-1" },
+      { input: { ...input, proof: { kind: "reference", text: "AR 1" } }, file: null, existing },
+    );
+    expect(failure).toBe("Le fichier justificatif n'a pas pu être supprimé, réessaie.");
+    expect(save).not.toHaveBeenCalled();
   });
 });

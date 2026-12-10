@@ -12,3 +12,4 @@ export const PROOF_EXTENSION_MIME: Record<string, string> = {
 export const PROOF_TOO_LARGE_MESSAGE = "Ce fichier dépasse 5 Mo.";
 export const PROOF_BAD_TYPE_MESSAGE = "Format accepté : PDF, PNG, JPEG, TXT ou CSV.";
 export const PROOF_FAILED_MESSAGE = "Le fichier n'a pas pu être enregistré, réessaie.";
+export const PROOF_REMOVE_FAILED_MESSAGE = "Le fichier justificatif n'a pas pu être supprimé, réessaie.";

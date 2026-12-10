@@ -8,7 +8,7 @@ import { useLedgerExport } from "./useLedgerExport";
 import styles from "./LedgerSection.module.css";
 
 export function LedgerSection(props: LedgerSectionProps) {
-  const { year, setYear, years, count, download } = useLedgerExport(props);
+  const { year, setYear, years, count, download, error } = useLedgerExport(props);
   const selectId = useId();
   return (
     <div className={styles.block} id="livre">
@@ -27,6 +27,7 @@ export function LedgerSection(props: LedgerSectionProps) {
           Télécharger le livre des recettes
         </Button>
       </div>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
     </div>
   );
 }

@@ -41,4 +41,11 @@ describe("LedgerSection", () => {
     expect(saveFile.mock.calls[0][0]).toBe("livre-des-recettes-2026.csv");
     expect(String(saveFile.mock.calls[0][1])).not.toContain("Mission 2025");
   });
+
+  it("shows an alert when the download fails", async () => {
+    saveFile.mockRejectedValueOnce(new Error("boom"));
+    render(<LedgerSection {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: "Télécharger le livre des recettes" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le téléchargement a échoué");
+  });
 });

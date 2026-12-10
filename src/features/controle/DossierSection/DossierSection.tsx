@@ -5,7 +5,7 @@ import { useControlZip } from "./useControlZip";
 import styles from "./DossierSection.module.css";
 
 export function DossierSection(props: DossierSectionProps) {
-  const { download, busy } = useControlZip(props);
+  const { download, busy, error } = useControlZip(props);
   return (
     <div className={styles.block} id="dossier">
       <h2 className={styles.title}>Dossier de contrôle</h2>
@@ -16,6 +16,7 @@ export function DossierSection(props: DossierSectionProps) {
           Télécharger le dossier zip
         </Button>
       </div>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
     </div>
   );
 }

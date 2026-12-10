@@ -25,7 +25,7 @@ export function NotificationsSettings() {
   const { draft, server } = data;
   return (
     <div className={styles.stack}>
-      <PushSection prefs={draft} server={server} onChange={patch} />
+      <PushSection prefs={draft} server={server} onChange={patch} onCommit={model.commit} />
       <EmailSection prefs={draft} server={server} onChange={patch} />
       <AlertsSection prefs={draft} onChange={patch} />
       <TimingSection prefs={draft} onChange={patch} />

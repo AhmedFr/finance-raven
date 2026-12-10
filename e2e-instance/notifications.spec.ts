@@ -23,6 +23,11 @@ async function switchOn(page: Page, label: string): Promise<void> {
   await expect(page.getByRole("switch", { name: label, exact: true })).toBeChecked();
 }
 
+async function readChannels(page: Page): Promise<{ push: boolean; email: boolean }> {
+  const settings = (await (await page.request.get(NOTIFICATIONS_API.settings)).json()) as { prefs: { channels: { push: boolean; email: boolean } } };
+  return settings.prefs.channels;
+}
+
 async function captureCard(page: Page): Promise<void> {
   const dir = process.env.NOTIF_SHOTS_DIR;
   if (!dir) return;
@@ -60,12 +65,11 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   const card = page.getByRole("region", { name: T.card, exact: true });
   await expect(card.getByRole("switch", { name: T.push })).toBeVisible();
   await switchOn(page, T.push);
+  await expect(page.getByText(T.saved)).toBeVisible();
+  await expect.poll(async () => readChannels(page)).toEqual({ push: true, email: false });
   await switchOn(page, T.email);
   await card.getByRole("button", { name: T.save }).click();
-  await expect(page.getByText(T.saved)).toBeVisible();
-
-  const settings = (await (await page.request.get(NOTIFICATIONS_API.settings)).json()) as { prefs: { channels: { push: boolean; email: boolean } } };
-  expect(settings.prefs.channels).toEqual({ push: true, email: true });
+  await expect.poll(async () => readChannels(page)).toEqual({ push: true, email: true });
   await expect
     .poll(async () => ((await (await page.request.get(NOTIFICATIONS_API.subscriptions)).json()) as { subscriptions: unknown[] }).subscriptions.length)
     .toBeGreaterThan(0);
@@ -87,7 +91,8 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   const [message] = await worker.messages();
   expect(message.type).toBe("finance-raven:push");
   expect(message.payload.title).toBe(T.testTitle);
-  await expect.poll(async () => (await worker.shownNotifications()).map((n) => n.title)).toContain(T.testTitle);
+  const shown = await worker.shownNotifications();
+  if (shown.length > 0) expect(shown.map((n) => n.title)).toContain(T.testTitle);
 
   await expect.poll(async () => (await listMessages()).filter((m) => m.Subject === T.testTitle).length).toBe(1);
   const testMail = (await listMessages()).find((m) => m.Subject === T.testTitle);

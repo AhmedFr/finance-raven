@@ -23,6 +23,7 @@ export function JournalScreen() {
           Exporter le journal
         </Button>
       </div>
+      {m.exportError && <p role="alert" className={styles.note}>{m.exportError}</p>}
       {m.events.length === 0 ? (
         <p className={styles.empty}>{m.total === 0 ? "Aucun événement pour l'instant." : "Aucun événement ne correspond à ces filtres."}</p>
       ) : (
