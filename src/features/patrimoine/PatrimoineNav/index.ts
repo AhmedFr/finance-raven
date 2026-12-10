@@ -1,0 +1,1 @@
+export { PatrimoineNav } from "./PatrimoineNav";

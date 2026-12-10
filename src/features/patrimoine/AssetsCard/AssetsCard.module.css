@@ -1,0 +1,11 @@
+.list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.name { font-size: 15px; overflow-wrap: anywhere; }
+.amount { font: 500 18px var(--font-display); text-align: right; }
+.sub { grid-column: 1 / -1; font-size: 13px; color: var(--ink-3); }
+.empty { color: var(--ink-2); margin-bottom: 16px; }
+.link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius-btn); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); text-decoration: none; font: 400 15px var(--font-body);
+}

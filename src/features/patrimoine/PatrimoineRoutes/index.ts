@@ -1,0 +1,1 @@
+export { PatrimoineRoutes } from "./PatrimoineRoutes";

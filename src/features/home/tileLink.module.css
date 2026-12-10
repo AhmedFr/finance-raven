@@ -1,0 +1,10 @@
+.total { font: 500 28px var(--font-display); letter-spacing: -0.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin: 0; }
+.note { font-size: 13px; color: var(--ink-3); margin: 0; }
+.link {
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius-btn); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); text-decoration: none; font: 400 15px var(--font-body);
+}
+.empty { color: var(--ink-2); margin: 0; }
+.slot { display: flex; flex-direction: column; min-width: 0; }
+.slot > section { flex: 1; }

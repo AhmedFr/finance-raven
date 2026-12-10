@@ -1,0 +1,7 @@
+.label { font-size: 14px; color: var(--lime-ink); opacity: 0.7; }
+.total { font: 500 clamp(32px, 9vw, 44px) var(--font-display); color: var(--lime-ink); overflow-wrap: anywhere; }
+.rows { display: grid; gap: 4px; margin: 12px 0 0; color: var(--lime-ink); }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; min-width: 0; }
+.row dt { margin: 0; }
+.row dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.note { margin-top: 12px; font-size: 14px; color: var(--lime-ink); font-weight: 500; }

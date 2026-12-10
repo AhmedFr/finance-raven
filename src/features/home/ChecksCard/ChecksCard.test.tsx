@@ -1,20 +1,35 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import type { Check } from "../../../domain/checks/checks.types";
-import { CHECK_ICONS } from "./ChecksCard.constants";
+import { CHECK_ICONS, CHECK_LINKS } from "./ChecksCard.constants";
 import { ChecksCard } from "./ChecksCard";
 
-const IDS: Check["id"][] = ["acre", "vfl", "cap", "tva", "fx", "backup"];
+const IDS: Check["id"][] = ["acre", "vfl", "cap", "tva", "fx", "backup", "activity", "reserve", "statement"];
+const renderCard = (checks: Check[]) => render(<MemoryRouter><ChecksCard year={2026} checks={checks} /></MemoryRouter>);
 
 describe("ChecksCard", () => {
-  it("maps every check id to an icon", () => {
-    for (const id of IDS) expect(CHECK_ICONS[id]).toBeDefined();
+  it("maps every check id to an icon and a link", () => {
+    for (const id of IDS) {
+      expect(CHECK_ICONS[id]).toBeDefined();
+      expect(CHECK_LINKS[id]).toMatch(/^\//);
+    }
   });
 
   it("renders one icon badge per check", () => {
     const checks: Check[] = IDS.slice(0, 2).map((id) => ({ id, tone: "warn", title: `t-${id}`, body: "b" }));
-    const { container } = render(<ChecksCard year={2026} checks={checks} />);
+    const { container } = renderCard(checks);
     expect(screen.getByText("t-acre")).toBeInTheDocument();
     expect(container.querySelectorAll("li svg")).toHaveLength(2);
+  });
+
+  it("links the statement alert to the import page", () => {
+    renderCard([{ id: "statement", tone: "warn", title: "Relevé de novembre 2026 manquant", body: "b" }]);
+    expect(screen.getByRole("link", { name: "Ouvrir : Relevé de novembre 2026 manquant" })).toHaveAttribute("href", "/donnees/import");
+  });
+
+  it("shows the empty state", () => {
+    renderCard([]);
+    expect(screen.getByText("Rien à signaler pour 2026.")).toBeInTheDocument();
   });
 });
