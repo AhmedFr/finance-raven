@@ -11,16 +11,18 @@ export async function latestRateDate(db: Db): Promise<string | null> {
 }
 
 export async function insertRates(db: Db, rates: EcbRate[]): Promise<number> {
-  let inserted = 0;
-  for (const part of chunk(rates, ECB_INSERT_CHUNK)) {
-    const rows = await db
-      .insert(ecbRates)
-      .values(part)
-      .onConflictDoNothing()
-      .returning({ date: ecbRates.date });
-    inserted += rows.length;
-  }
-  return inserted;
+  return db.transaction(async (tx) => {
+    let inserted = 0;
+    for (const part of chunk(rates, ECB_INSERT_CHUNK)) {
+      const rows = await tx
+        .insert(ecbRates)
+        .values(part)
+        .onConflictDoNothing()
+        .returning({ date: ecbRates.date });
+      inserted += rows.length;
+    }
+    return inserted;
+  });
 }
 
 export async function listRates(db: Db, from: string, to: string): Promise<EcbRate[]> {

@@ -5,6 +5,7 @@ export const ECB_FILES = {
 } as const;
 
 export const ECB_STALE_DAYS = 4;
+export const ECB_RECENT_WINDOW_DAYS = 85;
 export const ECB_FETCH_TIMEOUT_MS = 20_000;
 export const ECB_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export const ECB_INSERT_CHUNK = 1000;

@@ -2,13 +2,10 @@ import { Hono } from "hono";
 import { STATEMENTS_API_PATHS } from "../../../src/instance/api/statementsContract";
 import type { AppDeps, AppEnv } from "../app.types";
 import { jsonError, requireJson } from "../http";
+import { asciiName, encodeRfc5987, safeMime } from "./downloadHeaders";
 import { readFile } from "./fileRepository";
 import { createImportRoute } from "./importRoute";
 import { listStatements, statementFileName } from "./listRepository";
-
-function asciiName(name: string): string {
-  return name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
-}
 
 export function createStatementRoutes(deps: AppDeps): Hono<AppEnv> {
   const routes = new Hono<AppEnv>();
@@ -24,9 +21,9 @@ export function createStatementRoutes(deps: AppDeps): Hono<AppEnv> {
     const fileName = (await statementFileName(deps.db, id)) ?? "releve";
     return new Response(new Uint8Array(file.bytes), {
       headers: {
-        "Content-Type": file.mime,
+        "Content-Type": safeMime(file.mime),
         "Content-Length": String(file.size),
-        "Content-Disposition": `attachment; filename="${asciiName(fileName)}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+        "Content-Disposition": `attachment; filename="${asciiName(fileName)}"; filename*=UTF-8''${encodeRfc5987(fileName)}`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

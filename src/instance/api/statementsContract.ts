@@ -38,7 +38,7 @@ export const commitImportRequestSchema = z.object({
   transactions: z.array(transactionSchema),
   balances: z.array(balanceSnapshotSchema),
   transferLinks: z.array(transferLinkSchema),
-  file: z.object({ base64: z.string(), mime: z.string().max(100) }).nullable(),
+  file: z.object({ base64: z.string(), mime: z.string().max(100).regex(/^[\w.+-]+\/[\w.+-]+$/) }).nullable(),
 });
 export const commitImportResponseSchema = z.object({
   inserted: z.number().int().min(0),

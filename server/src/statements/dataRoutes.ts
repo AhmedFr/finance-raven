@@ -4,6 +4,7 @@ import {
   replaceStatementsDataRequestSchema,
 } from "../../../src/instance/api/statementsContract";
 import type { AppDeps, AppEnv } from "../app.types";
+import { isUniqueViolation } from "../auth/isUniqueViolation";
 import { jsonError, requireJson } from "../http";
 import { exportStatementsData, replaceStatementsData } from "./dataRepository";
 import { parseBody } from "./parseBody";
@@ -17,7 +18,12 @@ export function createDataRoutes(deps: AppDeps): Hono<AppEnv> {
   routes.put(STATEMENTS_API_PATHS.statementsData, requireJson, async (c) => {
     const data = await parseBody(c, replaceStatementsDataRequestSchema);
     if (!data || hasDanglingReferences(data)) return jsonError(c, 400, "invalid_request");
-    await deps.db.transaction((tx) => replaceStatementsData(tx, data));
+    try {
+      await deps.db.transaction((tx) => replaceStatementsData(tx, data));
+    } catch (error) {
+      if (isUniqueViolation(error)) return jsonError(c, 409, "conflict");
+      throw error;
+    }
     return c.body(null, 204);
   });
 
