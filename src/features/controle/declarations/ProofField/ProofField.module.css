@@ -1,0 +1,6 @@
+.fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.legend { padding: 0; font: 500 14px var(--font-body); color: var(--ink-2); }
+.choices { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 15px var(--font-body); }
+.choice input { width: 22px; height: 22px; flex: none; }
+.current { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }

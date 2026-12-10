@@ -52,6 +52,14 @@ describe("App routing", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Budget du mois" }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sections Budget" })).toBeInTheDocument();
   }, 15000);
+  it("lazy-loads the Contrôle section on /controle", async () => {
+    useAppStore.setState({ onboarded: true });
+    seedStatements();
+    renderAt("/controle");
+    expect(await screen.findByRole("heading", { level: 1, name: "Contrôle" }, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sections Contrôle" })).toBeInTheDocument();
+    expect(await screen.findByTestId("control-points")).toBeInTheDocument();
+  }, 15000);
   it("shows the import screen on /donnees/import", async () => {
     useAppStore.setState({ onboarded: true });
     seedStatements();

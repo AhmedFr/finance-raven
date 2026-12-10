@@ -18,6 +18,7 @@ const DonneesRoutes = lazy(() => import("../../features/donnees/DonneesRoutes").
 const PatrimoineRoutes = lazy(() => import("../../features/patrimoine/PatrimoineRoutes").then((m) => ({ default: m.PatrimoineRoutes })));
 const CaissesRoutes = lazy(() => import("../../features/caisses/CaissesRoutes").then((m) => ({ default: m.CaissesRoutes })));
 const BudgetRoutes = lazy(() => import("../../features/budget/BudgetRoutes").then((m) => ({ default: m.BudgetRoutes })));
+const ControleRoutes = lazy(() => import("../../features/controle/ControleRoutes").then((m) => ({ default: m.ControleRoutes })));
 
 export function App() {
   return (
@@ -37,6 +38,7 @@ export function App() {
           <Route path="budget/*" element={<Suspense fallback={null}><BudgetRoutes /></Suspense>} />
           <Route path="patrimoine/*" element={<Suspense fallback={null}><PatrimoineRoutes /></Suspense>} />
           <Route path="echeances" element={<EcheancesScreen />} />
+          <Route path="controle/*" element={<Suspense fallback={null}><ControleRoutes /></Suspense>} />
           <Route path="reglages" element={<SettingsScreen />} />
         </Route>
       </Route>
