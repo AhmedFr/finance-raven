@@ -1,0 +1,13 @@
+.header { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 12px; flex: none; }
+.mark {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px;
+  background: var(--lime); color: var(--lime-ink); font: 600 11px var(--font-mono);
+}
+.text { flex: 1; min-width: 0; }
+.name { font: 600 14px/1.2 var(--font-body); color: var(--ink); white-space: nowrap; }
+.mode { display: flex; align-items: center; gap: 4px; font: 400 12px/1.3 var(--font-body); color: var(--ink-3); white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.dot[data-tone="good"] { background: var(--good); }
+.dot[data-tone="warn"] { background: var(--warn); }
+.dot[data-tone="crit"] { background: var(--crit); }
+.header:not(:has(.text)) { justify-content: center; padding: 12px 10px; }

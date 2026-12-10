@@ -1,1 +1,5 @@
-export type TabDockProps = Record<string, never>;
+import type { NavBadges } from "../../app/navigation";
+
+export interface TabDockProps {
+  badges: NavBadges;
+}

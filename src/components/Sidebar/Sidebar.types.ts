@@ -1,1 +1,5 @@
-export type SidebarProps = Record<string, never>;
+import type { NavBadges } from "../../app/navigation";
+
+export interface SidebarProps {
+  badges: NavBadges;
+}

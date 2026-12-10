@@ -1,6 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 
 export type NavSectionId = "overview" | "pro" | "perso" | "caisses" | "patrimoine" | "impots" | "donnees";
+export type NavArea = NavSectionId | "footer";
+export type NavBadgeId = "deadlinesOverdue" | "toClassify" | "toDistribute" | "controlTodo";
+export type NavBadges = Record<NavBadgeId, number>;
+export type NavBadgeTone = "neutral" | "crit";
 
 export interface NavPage {
   to: string;
@@ -8,11 +12,18 @@ export interface NavPage {
   match: "exact" | "prefix";
 }
 
+export interface NavItem extends NavPage {
+  id: string;
+  icon: LucideIcon;
+  badge?: NavBadgeId;
+  children?: NavPage[];
+}
+
 export interface NavSection {
   id: NavSectionId;
   label: string;
   icon: LucideIcon;
-  pages: NavPage[];
+  items: NavItem[];
 }
 
 export interface DockTab {
@@ -24,5 +35,17 @@ export interface DockTab {
 
 export interface ActiveNav {
   page: NavPage | null;
-  sectionId: NavSectionId | null;
+  item: NavItem | null;
+  area: NavArea | null;
+}
+
+export interface NavBadgeMeta {
+  label: (n: number) => string;
+  tone: NavBadgeTone;
+}
+
+export interface NavEntry {
+  area: NavArea;
+  item: NavItem;
+  page: NavPage;
 }

@@ -1,0 +1,20 @@
+.button {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--ink-2);
+  font: 400 14px var(--font-body); text-align: left; text-decoration: none; cursor: pointer;
+}
+.icon { flex: none; color: var(--ink-3); }
+.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.button:hover { background: var(--nav-hover); color: var(--ink); }
+.button:hover .icon { color: var(--ink); }
+.button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.sub { min-height: 28px; font-size: 13px; }
+.reserve1 { padding-right: 44px; }
+.reserve2 { padding-right: 72px; }
+.collapsed { justify-content: center; padding: 0; width: 32px; }
+.trail { color: var(--ink); font-weight: 500; }
+.trail .icon { color: var(--ink); }
+.current, .current:hover { background: var(--nav-active); color: var(--ink); font-weight: 500; }
+.current .icon { color: var(--ink); }
+.collapsed.trail { background: var(--nav-active); }
+.current::before, .collapsed.trail::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 14px; margin-top: -7px; border-radius: 2px; background: var(--lime); }

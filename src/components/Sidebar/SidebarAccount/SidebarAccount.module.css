@@ -1,0 +1,7 @@
+.account { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px 0 8px; }
+.avatar { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--ink); font: 600 11px var(--font-mono); }
+.email { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px var(--font-body); color: var(--ink-2); }
+.logout { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--ink-3); cursor: pointer; }
+.logout:hover { background: var(--nav-hover); color: var(--ink); }
+.logout:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.account:not(:has(.email)) { justify-content: center; padding: 0; }

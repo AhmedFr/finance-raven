@@ -28,6 +28,10 @@
   --card-pad: 20px;
   --dock-h: 64px;
   --sidebar-w: 0px;
+  --sidebar-w-full: 256px;
+  --sidebar-w-icon: 48px;
+  --nav-hover: rgba(12, 10, 8, 0.04);
+  --nav-active: rgba(12, 10, 8, 0.06);
   --content-max: 1080px;
   --content-pad: var(--gutter);
   --shadow-float: 0 8px 24px rgba(12, 10, 8, 0.12);
@@ -41,7 +45,8 @@
 
 @media (min-width: 820px) { :root { --section-gap: 40px; --card-pad: 24px; } }
 
-@media (min-width: 1024px) { :root { --dock-h: 0px; --sidebar-w: 248px; --content-max: 1200px; --content-pad: 40px; } }
+@media (min-width: 1024px) { :root { --dock-h: 0px; --sidebar-w: var(--sidebar-w-full); --content-max: 1200px; --content-pad: 40px; }
+  :root[data-sidebar="collapsed"] { --sidebar-w: var(--sidebar-w-icon); } }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -53,6 +58,7 @@
     --good: #5CC28D; --good-soft: #16301F; --warn: #E8B04B; --warn-soft: #352812; --crit: #F08A82; --crit-soft: #3A1C1A;
     --dock-bg: #262624; --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
     --shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.5); --tag-dash: #D6D1CC;
+    --nav-hover: rgba(255, 255, 255, 0.05); --nav-active: rgba(255, 255, 255, 0.08);
     color-scheme: dark;
   }
 }

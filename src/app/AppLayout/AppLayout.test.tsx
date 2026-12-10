@@ -1,9 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAppStore } from "../../store/appStore";
 import { initialState } from "../../store/defaults";
 import { AppLayout } from "./AppLayout";
+
+const { badges } = vi.hoisted(() => ({ badges: { deadlinesOverdue: 2, toClassify: 0, toDistribute: 0, controlTodo: 0 } }));
+vi.mock("../navigation/badges/useNavBadges", () => ({ useNavBadges: () => badges }));
 
 const original = window.matchMedia;
 const mockDesktop = (matches: boolean) => {
@@ -38,7 +41,9 @@ describe("AppLayout", () => {
     renderLayout();
     expect(screen.getAllByRole("navigation", { name: "Navigation principale" })).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Plus" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Règle de répartition" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Réglages" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Replier la navigation" })).toHaveLength(2);
+    expect(screen.getByText("2 en retard")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Page" })).toBeInTheDocument();
   });
 });
