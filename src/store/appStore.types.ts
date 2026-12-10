@@ -4,6 +4,10 @@ import type {
 } from "../domain/model.types";
 import type { Allocation, CaissesData, Envelope, SplitRule } from "../domain/caisses/caisses.types";
 import type { ExpensesData, Purchase, Subscription, SubscriptionPrice } from "../domain/expenses/expenses.types";
+import type {
+  BudgetData, Category, CategoryInput, CategoryPatch, CategoryRule, CategoryRuleInput, CategoryRulePatch,
+} from "../domain/budget/budget.types";
+import type { Debt, DebtInput, DebtPatch, DebtRepayment, RepaymentInput } from "../domain/debts/debts.types";
 
 export interface AppData {
   profile: Profile;
@@ -13,6 +17,7 @@ export interface AppData {
   bascule: BasculeData;
   expenses: ExpensesData;
   caisses: CaissesData;
+  budget: BudgetData;
 }
 
 export interface AppState extends AppData {
@@ -86,6 +91,21 @@ export interface AppActions {
   addAllocations(inputs: AllocationInput[]): Allocation[];
   removeAllocation(id: string): void;
   dismissProposal(key: string): void;
+  addCategory(input: CategoryInput): Category;
+  updateCategory(id: string, patch: CategoryPatch): void;
+  setCategoryArchived(id: string, archived: boolean): void;
+  removeCategory(id: string): boolean;
+  mergeCategory(fromId: string, toId: string): boolean;
+  addRule(input: CategoryRuleInput): CategoryRule;
+  updateRule(id: string, patch: CategoryRulePatch): void;
+  removeRule(id: string): void;
+  moveRule(id: string, direction: "up" | "down"): void;
+  setTotalTarget(value: number | null): void;
+  addDebt(input: DebtInput): Debt;
+  updateDebt(id: string, patch: DebtPatch): void;
+  removeDebt(id: string): void;
+  addRepayment(debtId: string, input: RepaymentInput): DebtRepayment | null;
+  removeRepayment(debtId: string, repaymentId: string): void;
 }
 
 export type AppStore = AppState & AppActions;

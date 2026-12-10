@@ -1,8 +1,10 @@
 import type { StatementsData } from "../domain/statements/statements.types";
 import type { AppData } from "../store/appStore.types";
 import { defaultCaisses, hasOrphanCaisses } from "../domain/caisses";
-import { defaultBascule, defaultExpenses } from "../store/defaults";
+import { defaultBascule, defaultBudgetData, defaultExpenses } from "../store/defaults";
+import { BACKUP_VERSION } from "./backup.constants";
 import { backupSchema } from "./backup.schema";
+import { hasOrphanBudget } from "./budgetIntegrity";
 import { hasOrphanStatements } from "./statementsIntegrity";
 
 export const BACKUP_ERRORS = {
@@ -11,6 +13,7 @@ export const BACKUP_ERRORS = {
   orphan: "Sauvegarde incohérente : un encaissement référence une source inconnue.",
   orphanBascule: "Sauvegarde incohérente : une projection ou une activité référence une source inconnue.",
   orphanCaisses: "Sauvegarde incohérente : une affectation ou la règle de répartition référence une caisse inconnue.",
+  orphanBudget: "Sauvegarde incohérente : une règle, une dépense ou une transaction référence une catégorie inconnue.",
   orphanStatements: "Sauvegarde incohérente : une transaction, un relevé ou un solde référence un compte inconnu.",
 } as const;
 
@@ -19,9 +22,9 @@ export type ParseResult =
   | { ok: false; error: string };
 
 export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
-  const { profile, sources, entries, paid, bascule, expenses, caisses } = data;
+  const { profile, sources, entries, paid, bascule, expenses, caisses, budget } = data;
   return JSON.stringify(
-    { app: "finance-raven", version: 5, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, statements } },
+    { app: "finance-raven", version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, statements } },
     null,
     2,
   );
@@ -43,10 +46,12 @@ export function parseBackup(text: string): ParseResult {
   const expenses = "expenses" in data ? data.expenses : defaultExpenses();
   const caisses = "caisses" in data ? data.caisses : defaultCaisses();
   if (hasOrphanCaisses(caisses)) return { ok: false, error: BACKUP_ERRORS.orphanCaisses };
+  const budget = "budget" in data ? data.budget : defaultBudgetData();
   const referenced = [...bascule.projections.map((p) => p.sourceId), ...bascule.activities.flatMap((a) => a.sourceIds)];
   if (referenced.some((id) => !sourceIds.has(id))) return { ok: false, error: BACKUP_ERRORS.orphanBascule };
   const statements = "statements" in data ? data.statements : null;
   if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
+  if ("budget" in data && hasOrphanBudget(budget, expenses, statements)) return { ok: false, error: BACKUP_ERRORS.orphanBudget };
   const { profile, sources, entries, paid } = data;
-  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses } as AppData, statements, exportedAt };
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget }, statements, exportedAt };
 }

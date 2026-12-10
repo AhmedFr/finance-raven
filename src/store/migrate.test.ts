@@ -1,20 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { STORAGE_KEY } from "./appStore.constants";
 import { useAppStore } from "./appStore";
-import { defaultBascule, defaultExpenses } from "./defaults";
+import { defaultBascule, defaultBudgetData, defaultExpenses } from "./defaults";
 import { caissesSchema } from "../backup/backup.schema";
 import { defaultCaisses } from "../domain/caisses";
-import { fillCaisses, fillExpenses, migrateState } from "./migrate";
+import { fillBudget, fillCaisses, fillExpenses, migrateState } from "./migrate";
 import { PERSISTED_V1 } from "./persistedV1.fixture";
 
 describe("migrateState", () => {
   it("keeps every v1 field identical and adds default bascule", () => {
     const migrated = migrateState(structuredClone(PERSISTED_V1), 1);
-    const { bascule, expenses, caisses, ...rest } = migrated;
+    const { bascule, expenses, caisses, budget, ...rest } = migrated;
     expect(rest).toEqual(PERSISTED_V1);
     expect(bascule).toEqual(defaultBascule());
     expect(expenses).toEqual(defaultExpenses());
     expect(caisses).toEqual(defaultCaisses());
+    expect(budget).toEqual(defaultBudgetData());
   });
 
   it("handles version 0 and empty payloads", () => {
@@ -150,5 +151,32 @@ describe("rehydration from a v1 payload", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { expenses }, version: 3 }));
     await useAppStore.persist.rehydrate();
     expect(useAppStore.getState().expenses).toEqual(expenses);
+  });
+});
+
+describe("budget migration", () => {
+  const legacyIds = ["logiciels-services", "materiel", "telephone-internet", "formation", "transport", "maison", "loisirs", "sante", "autre"];
+  const purchases = [{ id: "p1", date: "2026-10-05", label: "Clavier", amount: 90, currency: "EUR", scope: "pro", categoryId: "materiel", notes: "" }];
+
+  it("gives a persisted v3 state the default categories with the legacy ids and keeps categoryId", () => {
+    const s = migrateState({ expenses: { purchases, subscriptions: [] }, bascule: defaultBascule() }, 3);
+    expect(s.budget).toEqual(defaultBudgetData());
+    const ids = s.budget.categories.map((c) => c.id);
+    for (const id of legacyIds) expect(ids).toContain(id);
+    expect(s.expenses.purchases[0].categoryId).toBe("materiel");
+    expect(ids).toContain(s.expenses.purchases[0].categoryId);
+  });
+
+  it("gives the v1 fixture the default budget", () => {
+    expect(migrateState(structuredClone(PERSISTED_V1), 1).budget.categories.map((c) => c.id)).toEqual(
+      expect.arrayContaining(legacyIds),
+    );
+  });
+
+  it("keeps a v4 budget and fills partial or invalid ones", () => {
+    const budget = { categories: [], rules: [], totalTarget: 1500, debts: [] };
+    expect(migrateState({ budget }, 4).budget).toEqual(budget);
+    expect(fillBudget({ categories: "x", rules: 3, totalTarget: "y", debts: null })).toEqual(defaultBudgetData());
+    expect(fillBudget(undefined)).toEqual(defaultBudgetData());
   });
 });

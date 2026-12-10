@@ -6,6 +6,7 @@ import { defaultCaisses } from "../domain/caisses";
 import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
 import { buildDemoBascule } from "./demoBascule";
+import { buildDemoBudget } from "./demoBudget";
 import { buildDemoExpenses } from "./demoExpenses";
 
 const DEMO_SOURCES: Source[] = [
@@ -40,5 +41,6 @@ export function buildDemoData(today: string): AppData {
     profile, sources: DEMO_SOURCES.map((s) => ({ ...s })), entries, paid, bascule: buildDemoBascule(today),
     expenses: buildDemoExpenses(today),
     caisses: defaultCaisses(),
+    budget: buildDemoBudget(today),
   };
 }

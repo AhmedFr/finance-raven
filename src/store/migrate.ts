@@ -5,7 +5,8 @@ import { allocationSchema, envelopeSchema, splitStepSchema } from "../backup/bac
 import type { CaissesData, SplitStep } from "../domain/caisses/caisses.types";
 import type { ExpensesData } from "../domain/expenses/expenses.types";
 import { defaultCaisses } from "../domain/caisses";
-import { defaultBascule, defaultExpenses, initialState } from "./defaults";
+import type { BudgetData } from "../domain/budget/budget.types";
+import { defaultBascule, defaultBudgetData, defaultExpenses, initialState } from "./defaults";
 
 const LIST_KEYS = ["activities", "projections", "scenarios", "questions", "charges"] as const;
 
@@ -66,12 +67,24 @@ export function fillCaisses(partial: unknown): CaissesData {
   };
 }
 
+export function fillBudget(partial: unknown): BudgetData {
+  const base = defaultBudgetData();
+  if (typeof partial !== "object" || partial === null) return base;
+  const given = partial as Partial<BudgetData>;
+  return {
+    categories: Array.isArray(given.categories) ? given.categories : base.categories,
+    rules: Array.isArray(given.rules) ? given.rules : base.rules,
+    totalTarget: typeof given.totalTarget === "number" ? given.totalTarget : null,
+    debts: Array.isArray(given.debts) ? given.debts : base.debts,
+  };
+}
+
 export function mergePersisted(persisted: unknown, current: AppStore): AppStore {
   const raw = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<AppStore>;
-  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses) };
+  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), budget: fillBudget(raw.budget) };
 }
 
 export function migrateState(persisted: unknown, _version: number): AppState {
   const raw = (persisted ?? {}) as Partial<AppState>;
-  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses) };
+  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), budget: fillBudget(raw.budget) };
 }

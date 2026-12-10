@@ -15,15 +15,15 @@ import styles from "./BackupSection.module.css";
 
 export function BackupSection() {
   const instance = useInstanceStatus((s) => s.mode === "instance");
-  const { profile, sources, entries, paid, bascule, expenses, caisses, lastExportAt, markExported } = useAppStore(
-    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, lastExportAt: s.lastExportAt, markExported: s.markExported })),
+  const { profile, sources, entries, paid, bascule, expenses, caisses, budget, lastExportAt, markExported } = useAppStore(
+    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, budget: s.budget, budget, lastExportAt: s.lastExportAt, markExported: s.markExported })),
   );
   const [error, setError] = useState<string | null>(null);
   const exportNow = async () => {
     const now = new Date();
     setError(null);
     try {
-      const text = await exportBackupText({ profile, sources, entries, paid, bascule, expenses, caisses }, now);
+      const text = await exportBackupText({ profile, sources, entries, paid, bascule, expenses, caisses, budget }, now);
       const saved = await saveFile(`finance-raven-${todayIso(now)}.json`, text);
       if (saved) markExported(now.toISOString());
     } catch {
