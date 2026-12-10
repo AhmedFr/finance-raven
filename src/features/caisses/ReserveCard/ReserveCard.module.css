@@ -1,0 +1,5 @@
+.rows { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.row dt { color: var(--ink-2); }
+.row dd { margin: 0; white-space: nowrap; }
+.alert { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--warn); font-weight: 500; font-size: 14px; }

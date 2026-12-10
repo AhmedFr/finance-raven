@@ -1,0 +1,1 @@
+export { SplitRuleScreen } from "./SplitRuleScreen";

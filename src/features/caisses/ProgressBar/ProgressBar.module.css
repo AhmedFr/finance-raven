@@ -1,0 +1,2 @@
+.track { height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; min-width: 0; }
+.fill { display: block; height: 100%; border-radius: 999px; background: var(--good); }

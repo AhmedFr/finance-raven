@@ -1,6 +1,7 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { YearSwitch } from "../../../components/YearSwitch";
 import { getPreset } from "../../../domain/rules/rules";
+import { CaissesCard } from "../../caisses/CaissesCard";
 import { ChecksCard } from "../ChecksCard";
 import { InstallHint } from "../InstallHint";
 import { KeepAsideHero } from "../KeepAsideHero";
@@ -17,6 +18,7 @@ export function HomeScreen() {
       </ScreenHeader>
       <InstallHint />
       <KeepAsideHero keep={d.keep} vfl={d.profile.versementLiberatoire} nextDueStatus={d.nextDueStatus} />
+      <CaissesCard />
       <KpiRow year={d.year} stats={d.stats} netReceived={d.netReceived} monthlyBudget={d.profile.monthlyBudget} cap={d.cap} isCreationYear={d.isCreationYear} />
       <MonthlyChartCard year={d.year} series={d.series} />
       <ChecksCard year={d.year} checks={d.checks} />
