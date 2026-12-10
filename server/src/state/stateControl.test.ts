@@ -75,7 +75,10 @@ describe("state control", () => {
     expect(res.status).toBe(200);
     const doc = await (await get()).json();
     expect(doc.schemaVersion).toBe(STORE_VERSION);
-    expect(doc.data.control).toEqual(control);
+    expect(doc.data.control.declarations).toEqual(control.declarations);
+    const events = doc.data.control.journal.events;
+    expect(events[events.length - 1]).toMatchObject({ kind: "backup_imported" });
+    expect(events).toHaveLength(control.journal.events.length + 1);
   });
 
   it("gives an imported v6 backup the default control data", async () => {
@@ -83,6 +86,8 @@ describe("state control", () => {
     const { control: _c, ...data } = json.data;
     const res = await h.app.request("/api/state/import", { method: "POST", headers: headers(), body: JSON.stringify({ ...json, version: 6, data }) });
     expect(res.status).toBe(200);
-    expect((await (await get()).json()).data.control).toEqual(defaultControl());
+    const imported = (await (await get()).json()).data.control;
+    expect(imported.declarations).toEqual(defaultControl().declarations);
+    expect(imported.journal.events.map((e: { kind: string }) => e.kind)).toEqual(["backup_imported"]);
   });
 });

@@ -27,10 +27,8 @@ export async function deliverPush(db: Executor, sender: PushSender, alerts: Aler
       results.push({ channel: "push", ok: false, detail: NO_DEVICE_DETAIL });
       continue;
     }
-    let delivered = 0;
-    for (const device of devices) {
-      if (await sendToDevice(db, sender, device, alert, at)) delivered += 1;
-    }
+    const settled = await Promise.allSettled(devices.map((device) => sendToDevice(db, sender, device, alert, at)));
+    const delivered = settled.filter((entry) => entry.status === "fulfilled" && entry.value).length;
     results.push({ channel: "push", ok: delivered > 0, detail: `${delivered}/${devices.length}` });
   }
   return results;

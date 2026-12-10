@@ -45,4 +45,33 @@ describe("push sender", () => {
     expect(outcome.ok).toBe(false);
     expect(recorder.calls).toHaveLength(0);
   });
+
+  it("asks for manual redirects and treats a 3xx answer as a failure", async () => {
+    const recorder = recordingFetch(() => 307);
+    const sender = createPushSender(vapidConfig(), recorder.fetchImpl);
+    expect(await sender.send(target("https://push.example.test/x"), payload)).toEqual({ ok: false, status: 307, gone: false });
+  });
+
+  it("refuses to send to a host resolving to a private address", async () => {
+    const recorder = recordingFetch();
+    const sender = createPushSender(vapidConfig(), recorder.fetchImpl, { resolveHost: async () => ["10.0.0.7"] });
+    expect(await sender.send(target("https://push.example.test/x"), payload)).toEqual({ ok: false, status: 0, gone: false });
+    expect(recorder.calls).toHaveLength(0);
+  });
+
+  it("sends when every resolved address is public", async () => {
+    const recorder = recordingFetch();
+    const sender = createPushSender(vapidConfig(), recorder.fetchImpl, { resolveHost: async () => ["8.8.8.8"] });
+    expect((await sender.send(target("https://push.example.test/x"), payload)).ok).toBe(true);
+    expect(recorder.calls).toHaveLength(1);
+  });
+
+  it("gives up on an endpoint that never answers", async () => {
+    const hanging = ((_input: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      })) as typeof fetch;
+    const sender = createPushSender(vapidConfig(), hanging, { timeoutMs: 20 });
+    expect(await sender.send(target("https://push.example.test/x"), payload)).toEqual({ ok: false, status: 0, gone: false });
+  });
 });
