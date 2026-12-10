@@ -11,6 +11,7 @@ const api = createInstanceApi((input, init) => fetch(input, init));
 const adapter = createInstanceAdapter({
   api,
   cache: createBrowserCache(),
+  getUser: () => instanceStatusStore.getState().user?.email ?? null,
   onStatus: (patch) => instanceStatusStore.setState(patch),
   onRemoteDocument: () => void appStoreBinding.rehydrate(),
 });
