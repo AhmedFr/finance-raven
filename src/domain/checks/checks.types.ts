@@ -1,8 +1,9 @@
 import type { Activity, Tone } from "../model.types";
 import type { ReserveStatus } from "../caisses/caisses.types";
 import type { Ledger } from "../ledger/ledger.types";
+import type { MissingStatement } from "./missingStatements";
 
-export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup" | "activity" | "reserve";
+export type CheckId = "acre" | "vfl" | "cap" | "tva" | "fx" | "backup" | "activity" | "reserve" | "statement";
 
 export interface Check {
   id: CheckId;
@@ -19,4 +20,5 @@ export interface ChecksInput {
   activities?: Activity[];
   dataOnServer?: boolean;
   reserve?: ReserveStatus | null;
+  missingStatements?: MissingStatement[];
 }
