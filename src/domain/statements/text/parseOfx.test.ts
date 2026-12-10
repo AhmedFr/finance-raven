@@ -32,6 +32,24 @@ describe("parseOfx", () => {
     expect(statement.ledger?.amount).toBe(2444.5);
   });
 
+  it("skips a transaction without TRNAMT and counts it", () => {
+    const doc = parseOfx(
+      "<OFX><STMTRS><CURDEF>EUR<STMTTRN><DTPOSTED>20261104<FITID>1<TRNAMT>-5.00<NAME>ok</STMTTRN><STMTTRN><DTPOSTED>20261104<FITID>2<NAME>noamt</STMTTRN></STMTRS></OFX>",
+    );
+    expect(doc.statements[0].transactions.map((tx) => tx.fitid)).toEqual(["1"]);
+    expect(doc.skipped).toBe(1);
+  });
+
+  it.each([
+    ["-1.234,50", -1234.5],
+    ["-1,234.50", -1234.5],
+    ["-12,5", -12.5],
+    ["-12.5", -12.5],
+  ])("reads the TRNAMT %s", (value, expected) => {
+    const doc = parseOfx(`<OFX><STMTRS><STMTTRN><DTPOSTED>20261104<TRNAMT>${value}<NAME>x</STMTTRN></STMTRS></OFX>`);
+    expect(doc.statements[0].transactions[0].amount).toBe(expected);
+  });
+
   it("does not take plain CSV for OFX", () => {
     expect(isOfx("Date;Montant\n1;2")).toBe(false);
   });

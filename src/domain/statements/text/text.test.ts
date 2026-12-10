@@ -57,6 +57,10 @@ describe("parseAmount", () => {
     ["$ 3,000.00", ".", 3000],
     ["+7,1", ",", 7.1],
     ["1.234,56", ",", 1234.56],
+    ["1234.56", ",", 1234.56],
+    ["12.5", ",", 12.5],
+    ["1.234", ",", 1234],
+    ["1.234.567", ",", 1234567],
   ] as const)("reads %s", (text, decimal, expected) => {
     expect(parseAmount(text, decimal)).toBe(expected);
   });

@@ -105,6 +105,42 @@ describe("wise", () => {
     expect(result.rows.map((row) => row.rawLabel)).toEqual(["Start", "First", "Second"]);
     expect(result.endBalances.EUR?.amount).toBe(90);
   });
+
+  const wiseHeader = '"TransferWise ID","Date","Amount","Currency","Description","Payment Reference","Running Balance"';
+
+  it("takes the latest balance of a newest first file whose rows share one date", () => {
+    const text = [
+      wiseHeader,
+      '"B","03-11-2026","-5.00","EUR","Second","","95.00"',
+      '"A","03-11-2026","-5.00","EUR","First","","100.00"',
+    ].join("\n");
+    const result = success(read(utf8(text)));
+    expect(result.rows.map((row) => row.rawLabel)).toEqual(["First", "Second"]);
+    expect(result.endBalances.EUR).toEqual({ date: "2026-11-03", amount: 95 });
+  });
+
+  it("keeps the order of an oldest first file whose rows share one date", () => {
+    const text = [
+      wiseHeader,
+      '"A","03-11-2026","-5.00","EUR","First","","100.00"',
+      '"B","03-11-2026","-5.00","EUR","Second","","95.00"',
+    ].join("\n");
+    const result = success(read(utf8(text)));
+    expect(result.rows.map((row) => row.rawLabel)).toEqual(["First", "Second"]);
+    expect(result.endBalances.EUR?.amount).toBe(95);
+  });
+
+  it("detects the order from the first pair of rows with different dates", () => {
+    const text = [
+      wiseHeader,
+      '"C","05-11-2026","-5.00","EUR","Third","","80.00"',
+      '"B","03-11-2026","-5.00","EUR","Second","","85.00"',
+      '"A","03-11-2026","-5.00","EUR","First","","90.00"',
+    ].join("\n");
+    const result = success(read(utf8(text)));
+    expect(result.rows.map((row) => row.rawLabel)).toEqual(["First", "Second", "Third"]);
+    expect(result.endBalances.EUR).toEqual({ date: "2026-11-05", amount: 80 });
+  });
 });
 
 describe("revolut", () => {
