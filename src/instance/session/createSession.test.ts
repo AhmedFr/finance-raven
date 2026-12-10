@@ -130,4 +130,89 @@ describe("instance session", () => {
     session.dismissNotice();
     expect(status.getState().notice).toBeNull();
   });
+
+  it("shows the login phase before the probe answers on logout", async () => {
+    const { session, status, probe } = setup();
+    await session.startInstance(instanceInfo({ user: { email: "owner@example.test" } }));
+    let release: (info: ReturnType<typeof instanceInfo>) => void = () => undefined;
+    probe.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
+    const pending = session.logout();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(status.getState()).toMatchObject({ phase: "login", user: null });
+    release(instanceInfo({ passkeyAvailable: true }));
+    await pending;
+    expect(status.getState().info?.passkeyAvailable).toBe(true);
+  });
+
+  it("keeps the session and the cache when logout fails on the network", async () => {
+    vi.useFakeTimers();
+    const { session, status, cache, api, binding, adapterApi, adapter } = setup();
+    await session.startInstance(instanceInfo({ user: { email: "owner@example.test" } }));
+    binding.reset.mockClear();
+    api.logout.mockRejectedValueOnce(new ApiError(0, "network", "x"));
+    await expect(session.logout()).rejects.toMatchObject({ code: "network" });
+    expect(status.getState()).toMatchObject({ phase: "ready", user: { email: "owner@example.test" } });
+    expect(cache.map.has(INSTANCE_CACHE_KEY)).toBe(true);
+    expect(binding.reset).not.toHaveBeenCalled();
+    adapter.storage.setItem("k", persisted({ lastExportAt: "after" }));
+    await vi.advanceTimersByTimeAsync(800);
+    expect(adapterApi.putState).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("logs out cleanly while a PUT is in flight", async () => {
+    vi.useFakeTimers();
+    const { session, status, cache, adapterApi, adapter } = setup();
+    await session.startInstance(instanceInfo({ user: { email: "owner@example.test" } }));
+    let release: () => void = () => undefined;
+    adapterApi.putState.mockImplementationOnce(async () => {
+      await new Promise<void>((resolve) => { release = resolve; });
+      return { kind: "ok", revision: 2, updatedAt: "x" };
+    });
+    adapter.storage.setItem("k", persisted({ lastExportAt: "a" }));
+    await vi.advanceTimersByTimeAsync(800);
+    await session.logout();
+    release();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(cache.map.has(INSTANCE_CACHE_KEY)).toBe(false);
+    expect(adapterApi.putState).toHaveBeenCalledTimes(1);
+    expect(status.getState().phase).toBe("login");
+    vi.useRealTimers();
+  });
+
+  it("suspends the adapter during an import so no PUT or conflict is raised", async () => {
+    vi.useFakeTimers();
+    const { session, status, adapterApi, adapter, api } = setup();
+    await session.startInstance(instanceInfo({ user: { email: "owner@example.test" } }));
+    adapter.storage.setItem("k", persisted({ lastExportAt: "unsaved" }));
+    let release: () => void = () => undefined;
+    api.importState.mockImplementationOnce(async () => {
+      await new Promise<void>((resolve) => { release = resolve; });
+      return stateDoc(5, { lastExportAt: "imported" });
+    });
+    const pending = session.importBackupToInstance("{}");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(adapterApi.putState).not.toHaveBeenCalled();
+    release();
+    await pending;
+    adapter.storage.setItem("k", persisted({ lastExportAt: "next" }));
+    await vi.advanceTimersByTimeAsync(800);
+    expect(adapterApi.putState).toHaveBeenCalledTimes(1);
+    expect(adapterApi.putState.mock.calls[0][0].baseRevision).toBe(5);
+    expect(status.getState().notice?.kind).toBe("imported");
+    vi.useRealTimers();
+  });
+
+  it("resumes the adapter when the import fails", async () => {
+    vi.useFakeTimers();
+    const { session, adapterApi, adapter, api } = setup();
+    await session.startInstance(instanceInfo({ user: { email: "owner@example.test" } }));
+    api.importState.mockRejectedValueOnce(new ApiError(0, "network", "x"));
+    await expect(session.importBackupToInstance("{}")).rejects.toMatchObject({ code: "network" });
+    adapter.storage.setItem("k", persisted({ lastExportAt: "after" }));
+    await vi.advanceTimersByTimeAsync(800);
+    expect(adapterApi.putState).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
 });

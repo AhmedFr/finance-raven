@@ -12,3 +12,6 @@ export const passkeyCountLabel = (count: number) => {
   if (count === 0) return "Aucune passkey";
   return count === 1 ? "1 passkey" : `${count} passkeys`;
 };
+
+export const LOGOUT_OFFLINE_MESSAGE = "Déconnexion impossible hors ligne.";
+export const LOGOUT_FAILED_MESSAGE = "Déconnexion impossible.";

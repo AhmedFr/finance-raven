@@ -3,19 +3,21 @@ import { Navigate, useNavigate } from "react-router";
 import { Button } from "../../../components/Button";
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { useToday } from "../../../hooks/useToday";
+import { useInstanceStatus } from "../../../instance";
 import { useAppStore } from "../../../store/appStore";
 import { ImportBackupButton } from "../../backup/ImportBackupButton";
 import { ActivityStep } from "../ActivityStep";
 import { ProfileStep } from "../ProfileStep";
 import { SourcesStep } from "../SourcesStep";
 import { useOnboardingDraft } from "../useOnboardingDraft";
-import { STEPS } from "./OnboardingScreen.constants";
+import { INSTANCE_LEDE_TAIL, LOCAL_LEDE_TAIL, STEPS } from "./OnboardingScreen.constants";
 import styles from "./OnboardingScreen.module.css";
 
 export function OnboardingScreen() {
   const onboarded = useAppStore((s) => s.onboarded);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const loadDemo = useAppStore((s) => s.loadDemo);
+  const instance = useInstanceStatus((s) => s.mode === "instance");
   const navigate = useNavigate();
   const today = useToday();
   const draft = useOnboardingDraft(today);
@@ -29,7 +31,7 @@ export function OnboardingScreen() {
   return (
     <main className={styles.main}>
       <ScreenHeader eyebrow={`Étape ${step + 1} sur ${STEPS.length} · ${STEPS[step]}`} title="Bienvenue" />
-      <p className={styles.lede}>finance-raven calcule ce que tu dois garder pour l'URSSAF et les impôts. Tout reste sur cet appareil.</p>
+      <p className={styles.lede}>finance-raven calcule ce que tu dois garder pour l'URSSAF et les impôts. {instance ? INSTANCE_LEDE_TAIL : LOCAL_LEDE_TAIL}</p>
       {step === 0 && <ActivityStep value={draft.profile.activity} onChange={(activity) => draft.patchProfile({ activity })} />}
       {step === 1 && <ProfileStep profile={draft.profile} onChange={draft.patchProfile} />}
       {step === 2 && <SourcesStep sources={draft.sources} onAdd={draft.addSource} onUpdate={draft.updateSource} onRemove={draft.removeSource} />}

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { instanceStatusStore } from "../../../instance/status/instanceStatus.store";
 import { useAppStore } from "../../../store/appStore";
 import { initialState } from "../../../store/defaults";
 import { LandingScreen } from "./LandingScreen";
@@ -18,7 +19,10 @@ const renderLanding = () => render(
   </MemoryRouter>,
 );
 
-beforeEach(() => useAppStore.setState(initialState("2026-10-09")));
+beforeEach(() => {
+  useAppStore.setState(initialState("2026-10-09"));
+  instanceStatusStore.setState({ mode: "local" });
+});
 
 describe("LandingScreen", () => {
   it("presents the app with its three points and the privacy promise", () => {
@@ -40,5 +44,19 @@ describe("LandingScreen", () => {
     useAppStore.setState({ onboarded: true });
     renderLanding();
     expect(screen.getByText("home")).toBeInTheDocument();
+  });
+
+  it("keeps the local wording in local mode", () => {
+    renderLanding();
+    expect(screen.getByText(/Sans compte, sans serveur\./)).toBeInTheDocument();
+    expect(screen.getByText("Tes données restent sur cet appareil : pas de compte, pas de serveur, pas de traceur.")).toBeInTheDocument();
+  });
+
+  it("uses instance wording in instance mode", () => {
+    instanceStatusStore.setState({ mode: "instance" });
+    renderLanding();
+    expect(screen.queryByText(/sans serveur/)).toBeNull();
+    expect(screen.queryByText(/cet appareil/)).toBeNull();
+    expect(screen.getByText("Tes données restent sur ton instance, pas de traceur.")).toBeInTheDocument();
   });
 });

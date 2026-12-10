@@ -45,4 +45,12 @@ describe("InstanceSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
     await waitFor(() => expect(instanceModule.logout).toHaveBeenCalledOnce());
   });
+
+  it("explains that logout needs a connection", async () => {
+    instanceModule.logout.mockRejectedValue(Object.assign(new Error("x"), { status: 0, code: "network", isApiError: true }));
+    render(<InstanceSection />);
+    await userEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Déconnexion impossible hors ligne.");
+    expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeEnabled();
+  });
 });

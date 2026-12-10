@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
+import { instanceStatusStore } from "../../../instance/status/instanceStatus.store";
 import { useAppStore } from "../../../store/appStore";
 import { initialState } from "../../../store/defaults";
 import { OnboardingScreen } from "./OnboardingScreen";
@@ -16,7 +17,10 @@ const renderIt = () =>
     </MemoryRouter>,
   );
 
-beforeEach(() => useAppStore.setState(initialState("2026-10-09")));
+beforeEach(() => {
+  useAppStore.setState(initialState("2026-10-09"));
+  instanceStatusStore.setState({ mode: "local" });
+});
 
 describe("OnboardingScreen", () => {
   it("walks through the 3 steps and saves profile and sources", async () => {
@@ -51,5 +55,15 @@ describe("OnboardingScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: /données de démo/ }));
     expect(useAppStore.getState().entries.length).toBeGreaterThan(0);
     expect(screen.getByText("home")).toBeInTheDocument();
+  });
+
+  it("words the lede for the current mode", () => {
+    const { unmount } = renderIt();
+    expect(screen.getByText(/Tout reste sur cet appareil\./)).toBeInTheDocument();
+    unmount();
+    instanceStatusStore.setState({ mode: "instance" });
+    renderIt();
+    expect(screen.queryByText(/cet appareil/)).toBeNull();
+    expect(screen.getByText(/Tout reste sur ton instance\./)).toBeInTheDocument();
   });
 });
