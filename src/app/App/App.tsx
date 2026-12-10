@@ -15,6 +15,7 @@ const LandingScreen = lazy(() => import("../../features/landing/LandingScreen").
 const BasculeRoutes = lazy(() => import("../../features/bascule/BasculeRoutes").then((m) => ({ default: m.BasculeRoutes })));
 const DonneesRoutes = lazy(() => import("../../features/donnees/DonneesRoutes").then((m) => ({ default: m.DonneesRoutes })));
 const CaissesRoutes = lazy(() => import("../../features/caisses/CaissesRoutes").then((m) => ({ default: m.CaissesRoutes })));
+const BudgetRoutes = lazy(() => import("../../features/budget/BudgetRoutes").then((m) => ({ default: m.BudgetRoutes })));
 
 export function App() {
   return (
@@ -31,6 +32,7 @@ export function App() {
           <Route path="bascule/*" element={<Suspense fallback={null}><BasculeRoutes /></Suspense>} />
           <Route path="donnees/*" element={<Suspense fallback={null}><DonneesRoutes /></Suspense>} />
           <Route path="caisses/*" element={<Suspense fallback={null}><CaissesRoutes /></Suspense>} />
+          <Route path="budget/*" element={<Suspense fallback={null}><BudgetRoutes /></Suspense>} />
           <Route path="reglages" element={<SettingsScreen />} />
         </Route>
       </Route>

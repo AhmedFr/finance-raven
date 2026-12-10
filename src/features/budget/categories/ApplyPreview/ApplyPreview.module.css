@@ -1,0 +1,2 @@
+.text { margin: 0 0 12px; color: var(--ink-2); }
+.error { color: var(--crit); font-weight: 500; }

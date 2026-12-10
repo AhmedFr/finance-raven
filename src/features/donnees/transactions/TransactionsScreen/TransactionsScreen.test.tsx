@@ -12,6 +12,16 @@ import { TransactionsScreen } from "./TransactionsScreen";
 
 const applySuggestion = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const createEntry = vi.hoisted(() => vi.fn().mockResolvedValue({}));
+const budgetMocks = vi.hoisted(() => ({
+  setTransactionCategory: vi.fn().mockResolvedValue(undefined),
+  createRuleFromTransaction: vi.fn().mockResolvedValue({}),
+  unlinkExpense: vi.fn().mockResolvedValue(undefined),
+  createPurchaseFromTransaction: vi.fn().mockResolvedValue({}),
+}));
+vi.mock("../../../../data/budget", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../data/budget")>()),
+  ...budgetMocks,
+}));
 vi.mock("../../data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../data")>()),
   applySuggestion,
@@ -30,6 +40,7 @@ const renderScreen = () => render(<MemoryRouter><TransactionsScreen /></MemoryRo
 beforeEach(() => {
   applySuggestion.mockClear();
   createEntry.mockClear();
+  Object.values(budgetMocks).forEach((m) => m.mockClear());
   useAppStore.setState({ ...initialState("2026-11-20"), onboarded: true, sources: [nord], entries: [prevu] });
   seedStatements({ accounts, transactions: [receipt, out, inn] });
 });
@@ -121,5 +132,59 @@ describe("TransactionsScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Afficher plus" }));
     expect(screen.getAllByTestId("transaction-row")).toHaveLength(230);
     expect(screen.queryByRole("button", { name: "Afficher plus" })).not.toBeInTheDocument();
+  });
+
+  it("links to the budget", () => {
+    renderScreen();
+    expect(screen.getByRole("link", { name: "Voir le budget" })).toHaveAttribute("href", "/budget");
+  });
+
+  it("shows the category badge of a categorised transaction", () => {
+    seedStatements({ accounts, transactions: [{ ...out, categoryId: "courses" }, inn] });
+    renderScreen();
+    expect(screen.getAllByTestId("category-badge")).toHaveLength(1);
+    expect(screen.getByTestId("category-badge")).toHaveTextContent("Courses");
+  });
+
+  it("sets a manual category from the sheet and keeps it open", async () => {
+    renderScreen();
+    await userEvent.click(screen.getByText("Sent money"));
+    const dialog = screen.getByRole("dialog");
+    await userEvent.selectOptions(within(dialog).getByRole("combobox", { name: "Catégorie" }), "courses");
+    expect(budgetMocks.setTransactionCategory).toHaveBeenCalledWith("t-out", "courses");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("creates a rule from the sheet", async () => {
+    seedStatements({ accounts, transactions: [{ ...out, rawLabel: "Supermarché Casino", categoryId: "courses" }] });
+    renderScreen();
+    await userEvent.click(screen.getByText("Supermarché Casino"));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("textbox", { name: "Le libellé contient" })).toHaveValue("SUPERMARCHE CASINO");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Toujours classer ici" }));
+    expect(budgetMocks.createRuleFromTransaction).toHaveBeenCalledWith("t-out", expect.objectContaining({ match: "SUPERMARCHE CASINO", categoryId: "courses" }));
+  });
+
+  it("creates a purchase from an outflow and hides the Dépenses section for an inflow", async () => {
+    renderScreen();
+    await userEvent.click(screen.getByText("Sent money"));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Créer un achat" }));
+    expect(budgetMocks.createPurchaseFromTransaction).toHaveBeenCalledWith("t-out", null);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByText("VIR SEPA RECU"));
+    expect(within(screen.getByRole("dialog")).queryByRole("region", { name: "Dépenses" })).toBeNull();
+  });
+
+  it("unlinks a linked expense", async () => {
+    useAppStore.setState({
+      expenses: { subscriptions: [], purchases: [{ id: "p1", date: "2026-11-12", label: "Casque", amount: 15, currency: "EUR", scope: "pro", categoryId: "materiel", notes: "" }] },
+    });
+    seedStatements({ accounts, transactions: [{ ...out, expenseRef: "purchase:p1" }] });
+    renderScreen();
+    await userEvent.click(screen.getByText("Sent money"));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Rapprochée de Casque")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Dissocier" }));
+    expect(budgetMocks.unlinkExpense).toHaveBeenCalledWith("t-out");
   });
 });

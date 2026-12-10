@@ -1,0 +1,5 @@
+.body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.name { color: var(--ink-2); font-size: 14px; }
+.big { font-size: 28px; font-weight: 500; }
+.note { font-size: 12px; color: var(--warn); }

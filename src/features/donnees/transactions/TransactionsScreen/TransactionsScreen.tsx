@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { Button } from "../../../../components/Button";
 import { Toast } from "../../../../components/Toast";
 import { SuggestionCard } from "../SuggestionCard";
@@ -38,6 +39,7 @@ export function TransactionsScreen() {
           ))}
         </section>
       )}
+      <Link to="/budget" className={styles.link}>Voir le budget</Link>
       <TransactionFilters accounts={m.accounts} value={m.filters} onChange={m.patchFilters} />
       <p className={styles.count} data-testid="transactions-count">{m.filtered.length} transactions</p>
       <div className={styles.list}>

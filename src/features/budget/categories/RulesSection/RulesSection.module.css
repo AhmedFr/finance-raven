@@ -1,0 +1,4 @@
+.section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.title { font: 500 20px var(--font-display); margin: 0; }
+.hint { color: var(--ink-2); font-size: 14px; margin: 0; }
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; }

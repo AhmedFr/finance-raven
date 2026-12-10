@@ -45,6 +45,13 @@ describe("App routing", () => {
     expect(screen.getByRole("navigation", { name: "Sections Données" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Ajouter un compte" })).toBeInTheDocument();
   }, 15000);
+  it("lazy-loads the Budget section on /budget", async () => {
+    useAppStore.setState({ onboarded: true });
+    seedStatements();
+    renderAt("/budget");
+    expect(await screen.findByRole("heading", { level: 1, name: "Budget du mois" }, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sections Budget" })).toBeInTheDocument();
+  }, 15000);
   it("shows the import screen on /donnees/import", async () => {
     useAppStore.setState({ onboarded: true });
     seedStatements();

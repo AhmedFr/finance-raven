@@ -12,7 +12,7 @@ import { useSubscriptionSheet } from "../useSubscriptionSheet";
 import { SUBSCRIPTIONS_FR as T } from "./SubscriptionsSection.constants";
 import styles from "./SubscriptionsSection.module.css";
 
-export function SubscriptionsSection({ subscriptions, today }: SubscriptionsSectionProps) {
+export function SubscriptionsSection({ subscriptions, today, paidIds }: SubscriptionsSectionProps) {
   const removeSubscription = useAppStore((s) => s.removeSubscription);
   const sheet = useSubscriptionSheet();
   const { state } = sheet;
@@ -31,6 +31,7 @@ export function SubscriptionsSection({ subscriptions, today }: SubscriptionsSect
               key={s.id}
               subscription={s}
               today={today}
+              paid={paidIds?.has(s.id) ?? false}
               confirmingDelete={sheet.confirmingId === s.id}
               onEdit={() => sheet.openEdit(s.id)}
               onChangePrice={() => sheet.openPrice(s.id)}

@@ -1,0 +1,2 @@
+.offer { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: var(--radius-tile); background: var(--lime-soft); color: var(--lime-ink); font-size: 14px; min-width: 0; }
+@media (prefers-color-scheme: dark) { .offer { background: var(--surface); color: var(--ink); } }

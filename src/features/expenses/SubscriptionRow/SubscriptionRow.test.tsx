@@ -19,6 +19,14 @@ const base: SubscriptionRowProps = {
 const renderRow = (props: Partial<SubscriptionRowProps> = {}) => render(<ul><SubscriptionRow {...base} {...props} /></ul>);
 
 describe("SubscriptionRow", () => {
+  it("shows the paid pill only when paid", () => {
+    const { unmount } = renderRow();
+    expect(screen.queryByTestId("subscription-paid")).toBeNull();
+    unmount();
+    renderRow({ paid: true });
+    expect(screen.getByTestId("subscription-paid")).toHaveTextContent("Payé ce mois-ci");
+  });
+
   it("shows price, scope, category, plan and the next change", () => {
     renderRow();
     const row = screen.getByTestId("subscription-row");

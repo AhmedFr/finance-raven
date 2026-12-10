@@ -8,7 +8,7 @@ const accounts: Account[] = [
 ];
 const tx = (id: string, accountId: string, date: string, amount: number, extra: Partial<Transaction> = {}): Transaction => ({
   id, accountId, statementId: null, date, amount, currency: "EUR", rawLabel: id, counterparty: null, fingerprint: id,
-  categoryId: null, transferPairId: null, entryId: null, taxPaymentRef: null, ...extra,
+  categoryId: null, categoryRuleId: null, transferPairId: null, entryId: null, taxPaymentRef: null, expenseRef: null, ...extra,
 });
 const all = [
   tx("a", "pro", "2026-11-06", 3000),

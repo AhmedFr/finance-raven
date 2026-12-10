@@ -3,6 +3,7 @@ import { draftEntryFromTransaction } from "../../../../domain/reconciliation";
 import { transferCandidates } from "../../../../domain/statements";
 import { requestProposal } from "../../../caisses/proposal";
 import { useAppStore } from "../../../../store/appStore";
+import { useTransactionBudget } from "./useTransactionBudget";
 import { createEntryFromTransaction, useRates, useStatementsData, useStatementsStore } from "../../data";
 
 export function useTransactionSheet(transactionId: string | null, onClose: () => void) {
@@ -28,12 +29,12 @@ export function useTransactionSheet(transactionId: string | null, onClose: () =>
     [transaction, eligible, sources, ecb],
   );
 
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (action: () => Promise<unknown>, close = true) => {
     setBusy(true);
     setError(null);
     try {
       await action();
-      onClose();
+      if (close) onClose();
     } catch {
       setError("L'opération a échoué, réessaie.");
     } finally {
@@ -41,8 +42,10 @@ export function useTransactionSheet(transactionId: string | null, onClose: () =>
     }
   };
 
+  const budget = useTransactionBudget(transaction, run);
+
   return {
-    transaction, accountLabel, candidates: candidates.map((t) => ({ transaction: t, accountLabel: accountLabel(t.accountId) })),
+    budget, transaction, accountLabel, candidates: candidates.map((t) => ({ transaction: t, accountLabel: accountLabel(t.accountId) })),
     draft, sources, busy, error,
     unpair: () => transaction?.transferPairId && run(() => unpairTransfer(transaction.transferPairId as string)),
     pair: (otherId: string) => transaction && run(() => pairTransfer(transaction.id, otherId)),

@@ -4,3 +4,7 @@
 .count { color: var(--ink-2); font-size: 14px; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .error { color: var(--crit); font-weight: 500; }
+.link {
+  display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: var(--radius-btn);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none;
+}

@@ -3,7 +3,7 @@ import { formatEur } from "../../../domain/format/format";
 import { PurchaseRow } from "../PurchaseRow";
 import styles from "./PurchaseGroup.module.css";
 
-export function PurchaseGroup({ group, fx, onOpen }: PurchaseGroupProps) {
+export function PurchaseGroup({ group, fx, linkedIds, onOpen }: PurchaseGroupProps) {
   return (
     <section className={styles.group} aria-label={group.label}>
       <header className={styles.head}>
@@ -12,7 +12,7 @@ export function PurchaseGroup({ group, fx, onOpen }: PurchaseGroupProps) {
       </header>
       <ul className={styles.items}>
         {group.purchases.map((p) => (
-          <li key={p.id}><PurchaseRow purchase={p} fx={fx} onOpen={() => onOpen(p.id)} /></li>
+          <li key={p.id}><PurchaseRow purchase={p} fx={fx} linked={linkedIds?.has(p.id) ?? false} onOpen={() => onOpen(p.id)} /></li>
         ))}
       </ul>
     </section>

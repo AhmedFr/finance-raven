@@ -1,0 +1,8 @@
+.form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.error { color: var(--crit); font-weight: 500; }
+.actions {
+  position: sticky; bottom: 0; z-index: 1; background: var(--bg);
+  border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+}
+.actions > :first-child { margin-right: auto; }

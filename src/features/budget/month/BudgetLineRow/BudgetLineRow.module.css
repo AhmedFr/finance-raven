@@ -1,0 +1,5 @@
+.line { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--radius-tile); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.label { font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.actual { white-space: nowrap; }
+.sub { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }

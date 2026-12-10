@@ -5,7 +5,7 @@ import { Card } from "../../../components/Card";
 import { PurchaseGroup } from "../PurchaseGroup";
 import styles from "./PurchaseSection.module.css";
 
-export function PurchaseSection({ groups, fx, onAdd, onOpen }: PurchaseSectionProps) {
+export function PurchaseSection({ groups, fx, linkedIds, onAdd, onOpen }: PurchaseSectionProps) {
   return (
     <Card
       title="Achats"
@@ -15,7 +15,7 @@ export function PurchaseSection({ groups, fx, onAdd, onOpen }: PurchaseSectionPr
         <p className={styles.empty}>Aucun achat pour l'instant.</p>
       ) : (
         <div className={styles.groups}>
-          {groups.map((g) => <PurchaseGroup key={g.monthIndex} group={g} fx={fx} onOpen={onOpen} />)}
+          {groups.map((g) => <PurchaseGroup key={g.monthIndex} group={g} fx={fx} linkedIds={linkedIds} onOpen={onOpen} />)}
         </div>
       )}
     </Card>

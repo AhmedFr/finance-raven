@@ -4,9 +4,9 @@ import type { ExpenseScope } from "../../../domain/expenses/expenses.types";
 import type { PurchaseFormProps } from "./PurchaseForm.types";
 import { Button } from "../../../components/Button";
 import { Field } from "../../../components/Field";
-import { EXPENSE_CATEGORIES } from "../../../domain/expenses/expenses.constants";
 import { CURRENCIES, FR } from "../../../i18n/fr";
 import { EXPENSES_FR, SCOPES } from "../../../i18n/expenses";
+import { useCategoryOptions } from "../useCategoryOptions";
 import { usePurchaseForm } from "./usePurchaseForm";
 import styles from "./PurchaseForm.module.css";
 
@@ -15,6 +15,7 @@ export function PurchaseForm(props: PurchaseFormProps) {
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
   const { draft } = f;
+  const categories = useCategoryOptions(draft.categoryId);
   return (
     <form className={styles.form} onSubmit={f.submit} noValidate>
       <Field label="Date d'achat" htmlFor={id("date")}>
@@ -38,7 +39,7 @@ export function PurchaseForm(props: PurchaseFormProps) {
       </Field>
       <Field label="Catégorie" htmlFor={id("category")} className={styles.wide}>
         <select id={id("category")} value={draft.categoryId} onChange={(e) => f.set("categoryId", e.target.value)}>
-          {EXPENSE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
       </Field>
       <Field label="Notes" htmlFor={id("notes")} className={styles.wide}>

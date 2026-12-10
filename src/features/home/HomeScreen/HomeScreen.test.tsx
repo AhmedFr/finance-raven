@@ -21,6 +21,8 @@ describe("HomeScreen", () => {
     expect(screen.getByText(`Encaissé ${y}`)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: new RegExp(`Encaissements ${y}`) })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "À vérifier" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Budget" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voir le budget" })).toHaveAttribute("href", "/budget");
     expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
   });
 

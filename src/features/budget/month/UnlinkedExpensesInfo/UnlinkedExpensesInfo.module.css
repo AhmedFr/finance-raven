@@ -1,0 +1,2 @@
+.info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 14px; border-radius: var(--radius-tile); background: var(--surface-2); font-size: 14px; color: var(--ink-2); min-width: 0; }
+.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; }

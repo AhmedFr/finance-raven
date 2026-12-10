@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { Purchase } from "../../../domain/expenses/expenses.types";
 import type { PurchaseInput } from "../../../store/appStore.types";
 import type { PurchaseDraft, PurchaseFormProps } from "./PurchaseForm.types";
-import { DEFAULT_CATEGORY_ID } from "../../../domain/expenses/expenses.constants";
+import { DEFAULT_CATEGORY_ID } from "../../../domain/budget";
 import { toNullableNumber } from "../../../lib/numbers";
 
 export function initialDraft(initial: Purchase | null, defaultDate: string): PurchaseDraft {

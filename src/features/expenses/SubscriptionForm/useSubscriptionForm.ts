@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Subscription } from "../../../domain/expenses/expenses.types";
 import type { SubscriptionDraft, SubscriptionFormValues } from "./SubscriptionForm.types";
-import { DEFAULT_CATEGORY_ID } from "../../../domain/expenses";
+import { DEFAULT_CATEGORY_ID } from "../../../domain/budget";
 import { priceDraftToInput } from "../PriceFields";
 import { DATE_ERROR, LABEL_ERROR } from "./SubscriptionForm.constants";
 
