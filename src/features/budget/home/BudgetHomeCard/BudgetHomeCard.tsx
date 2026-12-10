@@ -1,6 +1,7 @@
 import { useBudgetView } from "../../../../data/budget";
 import { monthOf } from "../../../../domain/budget";
 import { todayIso } from "../../../../domain/dates/dates";
+import { filterQueueItems } from "../../month/UncategorizedQueue/filterQueueItems";
 import { BudgetHomeCardView } from "../BudgetHomeCardView";
 
 export function BudgetHomeCard() {
@@ -9,7 +10,7 @@ export function BudgetHomeCard() {
     <BudgetHomeCardView
       total={view.budget.total}
       target={view.budget.totalTarget}
-      toClassify={view.budget.uncategorized.length}
+      toClassify={filterQueueItems(view.budget.uncategorized, false).length}
       hasAccounts={view.hasAccounts}
     />
   );

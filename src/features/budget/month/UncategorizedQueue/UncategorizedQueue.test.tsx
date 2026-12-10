@@ -10,14 +10,31 @@ const item = { transaction: makeTransaction({ id: "t1", rawLabel: "BOULANGERIE P
 
 function setup(patch: Partial<UncategorizedQueueProps> = {}) {
   const props: UncategorizedQueueProps = {
-    count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, ruleOn: false, match: "BOULANGERIE PAUL", busy: false,
-    onPick: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(), ...patch,
+    count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, showInflows: false, hasInflows: true, ruleOn: false, match: "BOULANGERIE PAUL", busy: false,
+    onPick: vi.fn(), onShowInflowsChange: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(), ...patch,
   };
   render(<UncategorizedQueue {...props} />);
   return props;
 }
 
 describe("UncategorizedQueue", () => {
+  it("shows the inflows toggle and reports changes", async () => {
+    const p = setup();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Afficher aussi les entrées" }));
+    expect(p.onShowInflowsChange).toHaveBeenCalledWith(true);
+  });
+
+  it("keeps the toggle and the done status when the filtered queue is empty", () => {
+    setup({ count: 0, item: null });
+    expect(screen.getByRole("status")).toHaveTextContent("Tout est classé");
+    expect(screen.getByRole("checkbox", { name: "Afficher aussi les entrées" })).toBeInTheDocument();
+  });
+
+  it("hides the toggle when there are no inflows", () => {
+    setup({ hasInflows: false });
+    expect(screen.queryByRole("checkbox", { name: "Afficher aussi les entrées" })).not.toBeInTheDocument();
+  });
+
   it("shows the count and the current item", () => {
     setup();
     expect(screen.getByRole("region", { name: "À classer" })).toBeInTheDocument();
@@ -83,8 +100,8 @@ describe("UncategorizedQueue", () => {
   it("keeps focus in the queue after the item changes and moves it to the status when empty", () => {
     const next = { transaction: makeTransaction({ id: "t2", rawLabel: "CINEMA", amount: -10 }), eur: -10 };
     const props: UncategorizedQueueProps = {
-      count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, ruleOn: false, match: "", busy: false,
-      onPick: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(),
+      count: 2, item, accountLabel: "Revolut", chips: CATEGORIES, showInflows: false, hasInflows: true, ruleOn: false, match: "", busy: false,
+      onPick: vi.fn(), onShowInflowsChange: vi.fn(), onSkip: vi.fn(), onRuleToggle: vi.fn(), onMatchChange: vi.fn(),
     };
     const view = render(<UncategorizedQueue {...props} />);
     screen.getByRole("button", { name: "Courses" }).focus();

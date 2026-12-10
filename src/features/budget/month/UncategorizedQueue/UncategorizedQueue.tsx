@@ -40,6 +40,12 @@ export function UncategorizedQueue(p: UncategorizedQueueProps) {
       <p className={styles.count} data-testid="uncategorized-count">
         {p.count} {p.count > 1 ? "transactions" : "transaction"} à classer
       </p>
+      {p.hasInflows && (
+        <label className={styles.check}>
+          <input type="checkbox" checked={p.showInflows} onChange={(e) => p.onShowInflowsChange(e.target.checked)} />
+          <span>Afficher aussi les entrées</span>
+        </label>
+      )}
       {item && (
         <div ref={queueRef} tabIndex={-1} className={styles.queue} data-testid="uncategorized-queue" onKeyDown={onKeyDown}>
           <div className={styles.item} data-testid="uncategorized-item">

@@ -6,10 +6,13 @@ export interface UncategorizedQueueProps {
   item: UncategorizedItem | null;
   accountLabel: string;
   chips: Category[];
+  showInflows: boolean;
+  hasInflows: boolean;
   ruleOn: boolean;
   match: string;
   busy: boolean;
   onPick: (categoryId: string) => void;
+  onShowInflowsChange: (on: boolean) => void;
   onSkip: () => void;
   onRuleToggle: (on: boolean) => void;
   onMatchChange: (value: string) => void;

@@ -10,8 +10,8 @@ const meta = {
   title: "Budget/UncategorizedQueue",
   component: UncategorizedQueue,
   args: {
-    count: 3, item, accountLabel: "Revolut", chips: CATEGORIES, ruleOn: false, match: "BOULANGERIE PAUL", busy: false,
-    onPick: fn(), onSkip: fn(), onRuleToggle: fn(), onMatchChange: fn(),
+    count: 3, item, accountLabel: "Revolut", chips: CATEGORIES, showInflows: false, hasInflows: true, ruleOn: false, match: "BOULANGERIE PAUL", busy: false,
+    onPick: fn(), onShowInflowsChange: fn(), onSkip: fn(), onRuleToggle: fn(), onMatchChange: fn(),
   },
 } satisfies Meta<typeof UncategorizedQueue>;
 export default meta;
@@ -20,3 +20,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const WithRule: Story = { args: { ruleOn: true } };
 export const AllDone: Story = { args: { count: 0, item: null } };
+export const InflowsShown: Story = { args: { showInflows: true } };
+export const OnlyInflowsLeft: Story = { args: { count: 0, item: null } };
