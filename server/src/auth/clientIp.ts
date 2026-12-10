@@ -5,8 +5,9 @@ import { UNKNOWN_IP } from "./auth.constants";
 
 export function clientIp(c: Context, config: AppConfig): string {
   if (config.trustProxy) {
-    const first = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
-    if (first) return first;
+    const hops = c.req.header("x-forwarded-for")?.split(",") ?? [];
+    const last = hops[hops.length - 1]?.trim();
+    if (last) return last;
   }
   try {
     return getConnInfo(c).remote.address ?? UNKNOWN_IP;

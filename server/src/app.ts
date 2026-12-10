@@ -1,10 +1,12 @@
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createAuthRoutes, requireUser, sessionMiddleware } from "./auth";
 import type { AppDeps, AppEnv } from "./app.types";
-import { jsonError, requestLog } from "./http";
+import { httpErrorCode, jsonError, requestLog } from "./http";
 import type { LogWriter } from "./http";
 import { createInstanceRoutes } from "./instance";
 import { createStateRoutes } from "./state";
@@ -36,6 +38,9 @@ export function createApp(deps: AppDeps, options: AppOptions = {}): Hono<AppEnv>
   if (deps.config.webDist !== null) app.route("/", createStaticRoutes(deps.config.webDist));
 
   app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+      return jsonError(c, err.status as ContentfulStatusCode, httpErrorCode(err.status));
+    }
     log(JSON.stringify({ level: "error", method: c.req.method, path: c.req.path, message: err.message }));
     return jsonError(c, 500, "internal");
   });

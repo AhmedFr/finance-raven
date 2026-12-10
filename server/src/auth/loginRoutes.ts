@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppDeps, AppEnv } from "../app.types";
 import { loginRequestSchema } from "./apiContract";
-import { apiError, rateLimited } from "./apiError";
+import { jsonError, rateLimited } from "../http";
 import { clientIp } from "./clientIp";
 import { findOwnerByEmail } from "./owner";
 import { parseJson } from "./parseJson";
@@ -16,16 +16,14 @@ export function loginRoutes(deps: AppDeps, limiter: RateLimiter): Hono<AppEnv> {
 
   app.post("/auth/login", async (c) => {
     const ip = clientIp(c, deps.config);
-    const wait = limiter.retryAfterSeconds(ip);
-    if (wait !== null) return rateLimited(c, wait);
     const body = await parseJson(c, loginRequestSchema);
-    if (!body) return apiError(c, 400, "invalid_request");
+    if (!body) return jsonError(c, 400, "invalid_request");
+    const slot = limiter.reserve(ip);
+    if (slot.retryAfterSeconds !== null) return rateLimited(c, slot.retryAfterSeconds);
     const owner = await findOwnerByEmail(deps.db, body.email);
     const valid = owner ? await verifyPassword(body.password, owner.passwordHash) : await verifyAgainstDummy(body.password);
-    if (!owner || !valid) {
-      limiter.fail(ip);
-      return apiError(c, 401, "invalid_credentials");
-    }
+    if (!owner || !valid) return jsonError(c, 401, "invalid_credentials");
+    slot.release();
     limiter.clear(ip);
     return startSession(c, deps, { id: owner.id, email: owner.email }, 200);
   });

@@ -25,6 +25,13 @@ query="select coalesce((select revision::text || ':' || md5(data::text) from app
 source_fp="$(psql "$DATABASE_URL" -Atc "$query")"
 restored_fp="$(psql "$restore_url" -Atc "$query")"
 
+case "$source_fp" in
+  none\|0|"")
+    echo "source instance has no state: import data first" >&2
+    exit 1
+    ;;
+esac
+
 echo "source:   $source_fp"
 echo "restored: $restored_fp"
 if [ "$source_fp" != "$restored_fp" ]; then

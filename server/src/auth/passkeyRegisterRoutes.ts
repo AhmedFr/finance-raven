@@ -5,7 +5,7 @@ import type { AppDeps, AppEnv } from "../app.types";
 import { passkeys } from "../db/schema";
 import { passkeyRegisterVerifyRequestSchema } from "./apiContract";
 import type { Passkey, WebauthnOptionsResponse } from "./apiContract";
-import { apiError } from "./apiError";
+import { jsonError } from "../http";
 import { consumeChallenge, createChallenge } from "./challenges";
 import { parseJson } from "./parseJson";
 import { PASSKEY_LABEL_PREFIX } from "./auth.constants";
@@ -18,7 +18,7 @@ export function passkeyRegisterRoutes(deps: AppDeps): Hono<AppEnv> {
 
   app.post("/auth/passkey/register/options", async (c) => {
     const user = c.var.user;
-    if (!user) return apiError(c, 401, "unauthorized");
+    if (!user) return jsonError(c, 401, "unauthorized");
     const existing = await listPasskeyRows(deps.db);
     const options = await generateRegistrationOptions({
       rpName: deps.config.rpName,
@@ -36,11 +36,11 @@ export function passkeyRegisterRoutes(deps: AppDeps): Hono<AppEnv> {
 
   app.post("/auth/passkey/register/verify", async (c) => {
     const user = c.var.user;
-    if (!user) return apiError(c, 401, "unauthorized");
+    if (!user) return jsonError(c, 401, "unauthorized");
     const body = await parseJson(c, passkeyRegisterVerifyRequestSchema);
-    if (!body) return apiError(c, 400, "invalid_request");
+    if (!body) return jsonError(c, 400, "invalid_request");
     const stored = await consumeChallenge(deps, body.challengeId, "registration");
-    if (!stored || stored.userId !== user.id) return apiError(c, 400, "challenge_expired");
+    if (!stored || stored.userId !== user.id) return jsonError(c, 400, "challenge_expired");
     try {
       const result = await verifyRegistrationResponse({
         response: body.response as unknown as RegistrationResponseJSON,
@@ -48,7 +48,7 @@ export function passkeyRegisterRoutes(deps: AppDeps): Hono<AppEnv> {
         expectedOrigin: deps.config.origin,
         expectedRPID: deps.config.rpId,
       });
-      if (!result.verified) return apiError(c, 400, "passkey_failed");
+      if (!result.verified) return jsonError(c, 400, "passkey_failed");
       const { credential, credentialDeviceType, credentialBackedUp } = result.registrationInfo;
       const now = deps.now();
       const label = body.label || `${PASSKEY_LABEL_PREFIX} ${now.toISOString().slice(0, 10)}`;
@@ -66,7 +66,7 @@ export function passkeyRegisterRoutes(deps: AppDeps): Hono<AppEnv> {
       const created: Passkey = { id: credential.id, label, createdAt: now.toISOString(), lastUsedAt: null };
       return c.json(created, 201);
     } catch {
-      return apiError(c, 400, "passkey_failed");
+      return jsonError(c, 400, "passkey_failed");
     }
   });
 
