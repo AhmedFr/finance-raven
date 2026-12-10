@@ -13,7 +13,7 @@ export function PriceChangeSheet({ subscription, today, onClose }: PriceChangeSh
           subscription={subscription}
           today={today}
           onCancel={onClose}
-          onSubmit={(price) => { changeSubscriptionPrice(subscription.id, price); onClose(); }}
+          onSubmit={(price) => { if (changeSubscriptionPrice(subscription.id, price)) onClose(); }}
         />
       )}
     </Drawer>

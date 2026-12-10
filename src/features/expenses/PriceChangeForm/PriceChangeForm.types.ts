@@ -11,5 +11,6 @@ export interface PriceChangeFormProps {
 export interface PriceChangeFormArgs {
   current: SubscriptionPrice;
   today: string;
+  endDate: string | null;
   onSubmit: (price: PriceInput) => void;
 }

@@ -67,8 +67,20 @@ describe("subscriptions", () => {
 
   it("ignores a price change on an unknown id", () => {
     const s = store().addSubscription(subInput());
-    store().changeSubscriptionPrice("ghost", priceInput({ from: "2026-11-01" }));
+    expect(store().changeSubscriptionPrice("ghost", priceInput({ from: "2026-11-01" }))).toBe(false);
     expect(store().expenses.subscriptions).toEqual([s]);
+  });
+
+  it("refuses a price change dated after the end date and leaves the state unchanged", () => {
+    const s = store().addSubscription({ ...subInput(), endDate: "2026-12-31" });
+    expect(store().changeSubscriptionPrice(s.id, priceInput({ from: "2027-01-01", amount: 20 }))).toBe(false);
+    expect(store().expenses.subscriptions).toEqual([s]);
+  });
+
+  it("allows a price change dated on the end date", () => {
+    const s = store().addSubscription({ ...subInput(), endDate: "2026-12-31" });
+    expect(store().changeSubscriptionPrice(s.id, priceInput({ from: "2026-12-31", amount: 20 }))).toBe(true);
+    expect(store().expenses.subscriptions[0].prices).toHaveLength(2);
   });
 
   it("removes a price but never the last one", () => {
