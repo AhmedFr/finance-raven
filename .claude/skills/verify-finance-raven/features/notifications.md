@@ -1,6 +1,6 @@
 # notifications
 
-The Réglages card "Notifications": reminders by push and by e-mail, sent by the self-hosted server. Also called "notifications", "rappels", "alertes".
+The page `/reglages/notifications` (nav section Données, page "Notifications"), holding the card "Notifications": reminders by push and by e-mail, sent by the self-hosted server. Also called "notifications", "rappels", "alertes".
 
 ## Sub-features
 
@@ -13,13 +13,13 @@ The Réglages card "Notifications": reminders by push and by e-mail, sent by the
 
 ## How to get to it (user POV)
 
-- Réglages, card "Notifications". Instance mode needs a signed in session; local mode shows the explanation only.
+- Nav: sidebar or "Plus" sheet, section Données, link "Notifications" (`/reglages/notifications`). Instance mode needs a signed in session; local mode shows the explanation only.
 
 ## Driving it with proof CLI and Playwright
 
 - Playwright instance: `e2e-instance/notifications.spec.ts` (needs the compose stack with `TEST_HOOKS=true`, VAPID keys and Mailpit; `MAILPIT_URL`, default `http://localhost:8025`). Helpers in `e2e-instance/helpers/{pushKeys,decryptPush,fakePushSubscription,serviceWorkerPush,mailpit,testHooks}.ts`, constants in `e2e-instance/notifications.constants.ts`. Captures with `NOTIF_SHOTS_DIR` (card at 360 px, light and dark).
 - No third-party push service is contacted: an init script replaces `PushManager.prototype.subscribe` and `getSubscription` with a fake subscription whose endpoint is `http://127.0.0.1:8080/__test/push-sink/<id>` and whose keys the test generated. The server really encrypts (VAPID, aes128gcm) and posts to its own sink; the test decrypts the body (RFC 8291 with node crypto) and hands the plaintext to the real service worker with CDP `ServiceWorker.deliverPushMessage`. The assertions read the `finance-raven:push` message and `registration.getNotifications()`.
-- Flow: session, import `fixtures/releves/base-backup.json`, `PUT /api/accounts/acc-notifications-e2e` (no statement), Réglages: push on, e-mail on, "Enregistrer", "Envoyer une notification de test" (sink, SW, Mailpit), then `POST /api/test/notifications/run` at the fixture instant `2026-12-26T09:00:00+01:00` (Paris, outside quiet hours 21:00-08:00): the URSSAF payment due on 2026-12-31 is within the 7 lead days and, from the 5th, the November statement of the new account is missing. Running the same instant again sends nothing.
+- Flow: session, import `fixtures/releves/base-backup.json`, `PUT /api/accounts/acc-notifications-e2e` (no statement), `/reglages/notifications`: push on, e-mail on, "Enregistrer", "Envoyer une notification de test" (sink, SW, Mailpit), then `POST /api/test/notifications/run` at the fixture instant `2026-12-26T09:00:00+01:00` (Paris, outside quiet hours 21:00-08:00): the URSSAF payment due on 2026-12-31 is within the 7 lead days and, from the 5th, the November statement of the new account is missing. Running the same instant again sends nothing.
 - Proof CLI cannot drive push permission or the service worker: use the Playwright spec.
 
 ## Gotchas

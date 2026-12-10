@@ -27,14 +27,8 @@ export const ALERT_KIND_LABELS: Record<AlertKind, string> = {
   weekly_summary: "Résumé de la semaine",
 };
 
-export const MONTH_NAMES = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-];
-
 export const THRESHOLD_CHECK_IDS = ["cap", "tva"] as const;
 export const NOTIFIED_DEADLINE_KINDS = ["urssaf", "ir", "cfe", "bascule"] as const;
-export const PROJECTION_HORIZON_YEARS = 4;
 export const PUSH_PAYLOAD_MAX_BYTES = 3000;
 export const TEST_KEY_PREFIX = "test:";
 export const TEST_ALERT_TITLE = "Notification de test";

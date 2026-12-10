@@ -15,7 +15,7 @@ The accounting control screens: `/controle` (checklist), `/controle/declarations
 
 ## How to get to it (user POV)
 
-- Réglages, card "Contrôle", or `/controle`. The sub-nav switches between the three screens.
+- Nav: sidebar or "Plus" sheet, section Pro, links "Contrôle", "Déclarations", "Journal"; also the Réglages card "Contrôle", or `/controle`. The Accueil card "À vérifier" shows "N points de contrôle à traiter" with a link to `/controle` when a point is "À faire". The sub-nav switches between the three screens.
 
 ## Driving it with proof CLI and Playwright
 

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { serializeBackup } from "../../../src/backup/backup";
+import { BACKUP_VERSION } from "../../../src/backup/backup.constants";
 import { buildDemoData } from "../../../src/store/demo";
 import { createHarness } from "../../test/appHarness";
 import type { Harness } from "../../test/appHarness";
@@ -43,7 +44,6 @@ describe("state patrimoine", () => {
       await t.t.db.insert(appState).values({ revision: 3, schemaVersion: 5, data: legacy as unknown as AppState });
       const doc = await (await t.app.request("/api/state", { headers: { cookie: c } })).json();
       expect(doc.revision).toBe(3);
-      expect(doc.schemaVersion).toBe(6);
       expect(doc.schemaVersion).toBe(STORE_VERSION);
       expect(doc.data.patrimoine).toEqual({ assets: [] });
     } finally {
@@ -62,7 +62,7 @@ describe("state patrimoine", () => {
   it("keeps the assets of a v7 backup on import", async () => {
     const demo = buildDemoData(TODAY);
     const text = serializeBackup({ ...demo, patrimoine: { assets } }, EMPTY, new Date("2026-12-10T10:00:00Z"));
-    expect(JSON.parse(text).version).toBe(7);
+    expect(JSON.parse(text).version).toBe(BACKUP_VERSION);
     const res = await importText(text);
     expect(res.status).toBe(200);
     const doc = await res.json();

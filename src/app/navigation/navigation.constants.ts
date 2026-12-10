@@ -19,6 +19,9 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: "/bascule/simulateur", label: "Simulateur", match: "prefix" },
       { to: "/bascule/activites", label: "Activités", match: "prefix" },
       { to: "/bascule/dossier", label: "Dossier", match: "prefix" },
+      { to: "/controle", label: "Contrôle", match: "exact" },
+      { to: "/controle/declarations", label: "Déclarations", match: "prefix" },
+      { to: "/controle/journal", label: "Journal", match: "prefix" },
     ],
   },
   {
@@ -55,6 +58,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { to: "/donnees/import", label: "Importer un relevé", match: "prefix" },
       { to: "/donnees/transactions", label: "Transactions", match: "prefix" },
       { to: "/reglages", label: "Réglages", match: "prefix" },
+      { to: "/reglages/notifications", label: "Notifications", match: "prefix" },
     ],
   },
 ];

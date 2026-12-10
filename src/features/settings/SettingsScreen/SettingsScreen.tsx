@@ -1,7 +1,6 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { useInstanceStatus } from "../../../instance";
 import { CaissesSection } from "../../caisses/CaissesSection";
-import { NotificationsCard } from "../../notifications";
 import { AboutSection } from "../AboutSection";
 import { BackupSection } from "../BackupSection";
 import { BudgetSection } from "../BudgetSection";
@@ -25,7 +24,6 @@ export function SettingsScreen() {
       <CaissesSection />
       <BudgetSection />
       <ControlSection />
-      <NotificationsCard />
       <ProfileSection />
       <SourcesSection />
       <RatesSection />

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { EcheancesScreen } from "../../features/echeances/EcheancesScreen";
 import { EntriesScreen } from "../../features/entries/EntriesScreen";
 import { ExpensesScreen } from "../../features/expenses/ExpensesScreen";
+import { NotificationsScreen } from "../../features/notifications/NotificationsScreen";
 import { HomeScreen } from "../../features/home/HomeScreen";
 import { OnboardingScreen } from "../../features/onboarding/OnboardingScreen";
 import { SettingsScreen } from "../../features/settings/SettingsScreen";
@@ -40,6 +41,7 @@ export function App() {
           <Route path="echeances" element={<EcheancesScreen />} />
           <Route path="controle/*" element={<Suspense fallback={null}><ControleRoutes /></Suspense>} />
           <Route path="reglages" element={<SettingsScreen />} />
+          <Route path="reglages/notifications" element={<NotificationsScreen />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

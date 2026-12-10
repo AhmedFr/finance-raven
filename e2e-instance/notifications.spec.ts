@@ -59,7 +59,7 @@ test("Notifications on an instance: subscribe, test send, scheduled run, push in
   await clearPushSink(page.request);
   await clearSentNotifications(page.request);
 
-  await page.goto("/reglages");
+  await page.goto("/reglages/notifications");
   await waitForReady(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   const worker = await attachServiceWorkerPush(context, page);

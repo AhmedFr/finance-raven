@@ -1,4 +1,4 @@
-import { ArrowLeftRight, FileText, Briefcase, BadgePercent, HardDriveDownload, Landmark, PiggyBank, Receipt, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, FileText, Briefcase, BadgePercent, HandCoins, HardDriveDownload, Landmark, PiggyBank, Receipt, ShieldCheck, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { CheckId } from "../../../domain/checks/checks.types";
 
@@ -12,6 +12,8 @@ export const CHECK_ICONS: Record<CheckId, LucideIcon> = {
   activity: Briefcase,
   reserve: PiggyBank,
   statement: FileText,
+  payment: HandCoins,
+  control: ShieldCheck,
 };
 
 export const CHECK_LINKS: Record<CheckId, string | null> = {
@@ -24,4 +26,6 @@ export const CHECK_LINKS: Record<CheckId, string | null> = {
   activity: "/bascule/activites",
   reserve: "/caisses",
   statement: "/donnees/import",
+  payment: "/encaissements",
+  control: "/controle",
 };
