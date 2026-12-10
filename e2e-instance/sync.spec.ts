@@ -89,3 +89,22 @@ test("offline after a first load shows the banner and the last figures", async (
   await context.setOffline(false);
   await context.close();
 });
+
+test("an edit followed at once by a reload is kept on the page and on the server", async ({ browser }, testInfo) => {
+  const file = await demoFile(browser, testInfo);
+  const context = await newInstanceContext(browser);
+  const page = await context.newPage();
+  await ensureSession(page);
+  await importBackupFile(page, file);
+  await page.goto("/depenses");
+  await waitForReady(page);
+
+  const label = `Achat reload ${Date.now()}`;
+  await addPurchase(page, label);
+  await page.reload();
+  await waitForReady(page);
+  await expect(page.getByText(label)).toBeVisible();
+  await waitForServerCopy(page, label);
+
+  await context.close();
+});

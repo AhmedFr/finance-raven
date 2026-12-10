@@ -17,6 +17,18 @@ services:
       RP_NAME: ${RP_NAME:-finance-raven}
       ECB_SYNC: ${ECB_SYNC:-true}
       ECB_BASE_URL: ${ECB_BASE_URL:-https://www.ecb.europa.eu/stats/eurofxref}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      SMTP_HOST: ${SMTP_HOST-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      NOTIFICATIONS: ${NOTIFICATIONS:-true}
+      NOTIFY_INTERVAL_MINUTES: ${NOTIFY_INTERVAL_MINUTES:-15}
+      TEST_HOOKS: ${TEST_HOOKS:-false}
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
       BACKUP_DIR: /backups
     volumes:

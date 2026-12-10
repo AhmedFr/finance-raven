@@ -18,6 +18,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:server
       - run: pnpm build
       - run: pnpm build-storybook --quiet
       - run: pnpm exec playwright install --with-deps chromium webkit
@@ -37,11 +38,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: VAPID keys
+        run: pnpm --silent vapid:keys >> "$GITHUB_ENV"
       - run: docker compose -p fr-ci up -d --build --wait
+        env:
+          TEST_HOOKS: "true"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e:instance
         env:
           CI: "true"
+          TEST_HOOKS: "true"
       - run: sh server/ops/roundtrip.sh fr-ci
       - name: Logs
         if: failure()

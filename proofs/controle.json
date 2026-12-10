@@ -1,0 +1,430 @@
+{
+  "name": "controle",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/decouvrir"
+    },
+    {
+      "expectVisible": "role=button[name=\"J'ai une sauvegarde\"]"
+    },
+    {
+      "shot": "landing"
+    },
+    {
+      "upload": [
+        "input[type=file]",
+        "fixtures/releves/base-backup.json"
+      ]
+    },
+    {
+      "expectVisible": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "shot": "import-sauvegarde-confirmation"
+    },
+    {
+      "click": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "click": "role=link[name=\"Réglages\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Importer un relevé\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Comptes\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Transactions\"]"
+    },
+    {
+      "aria": "reglages-donnees"
+    },
+    {
+      "shot": "reglages-donnees"
+    },
+    {
+      "click": "role=link[name=\"Importer un relevé\"]"
+    },
+    {
+      "expectUrl": "/donnees/import"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "expectText": "Choisis un fichier ou dépose-le ici"
+    },
+    {
+      "aria": "import-vide"
+    },
+    {
+      "shot": "import-vide"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/wise-eur-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Wise EUR"
+      ]
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "p"
+    },
+    {
+      "press": "r"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-wise"
+    },
+    {
+      "shot": "detection-apercu-wise"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-wise"
+    },
+    {
+      "shot": "resume-wise"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/revolut-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Revolut"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-revolut"
+    },
+    {
+      "shot": "detection-apercu-revolut"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-revolut"
+    },
+    {
+      "shot": "resume-revolut"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/lcl-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "LCL"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-lcl"
+    },
+    {
+      "shot": "detection-apercu-lcl"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-lcl"
+    },
+    {
+      "shot": "resume-lcl"
+    },
+    {
+      "expectText": "1 virement"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/indy-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Indy"
+      ]
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "p"
+    },
+    {
+      "press": "r"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-indy"
+    },
+    {
+      "shot": "detection-apercu-indy"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-indy"
+    },
+    {
+      "shot": "resume-indy"
+    },
+    {
+      "goto": "/reglages"
+    },
+    {
+      "expectVisible": "role=link[name=\"Points de contrôle\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Déclarations URSSAF\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Journal des modifications\"]"
+    },
+    {
+      "aria": "reglages-controle"
+    },
+    {
+      "shot": "reglages-controle"
+    },
+    {
+      "click": "role=link[name=\"Points de contrôle\"]"
+    },
+    {
+      "expectUrl": "/controle"
+    },
+    {
+      "expectVisible": "role=heading[name=\"Contrôle\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-points\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-point-ledger\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-point-reconciled\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-point-pro_account\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-point-declarations\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"control-point-documents\"]"
+    },
+    {
+      "aria": "controle-points"
+    },
+    {
+      "shot": "controle-points"
+    },
+    {
+      "expectVisible": "role=button[name=\"Télécharger le livre des recettes\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"unreconciled-list\"]"
+    },
+    {
+      "expectVisible": "role=button[name=\"Télécharger le dossier zip\"]"
+    },
+    {
+      "aria": "controle-livre-et-rapprochement"
+    },
+    {
+      "shot": "controle-livre-et-rapprochement"
+    },
+    {
+      "click": "nav[aria-label=\"Sections Contrôle\"] >> role=link[name=\"Déclarations\"]"
+    },
+    {
+      "expectUrl": "/controle/declarations"
+    },
+    {
+      "expectVisible": "[data-testid=\"declaration-card\"]"
+    },
+    {
+      "aria": "controle-declarations"
+    },
+    {
+      "shot": "controle-declarations"
+    },
+    {
+      "click": "[data-testid=\"declaration-card\"]:has-text(\"oct. 2026\") >> role=button[name=\"Déclarer\"]"
+    },
+    {
+      "expectVisible": "role=radio[name=\"Référence\"]"
+    },
+    {
+      "click": "role=radio[name=\"Référence\"]"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Numéro ou texte de référence\"]",
+        "Accusé de réception URSSAF octobre"
+      ]
+    },
+    {
+      "aria": "controle-declaration-formulaire"
+    },
+    {
+      "shot": "controle-declaration-formulaire"
+    },
+    {
+      "click": "role=button[name=\"Enregistrer\"]"
+    },
+    {
+      "expectText": "Déclaration enregistrée"
+    },
+    {
+      "expectText": "Accusé de réception URSSAF octobre"
+    },
+    {
+      "aria": "controle-declaration-enregistree"
+    },
+    {
+      "shot": "controle-declaration-enregistree"
+    },
+    {
+      "click": "nav[aria-label=\"Sections Contrôle\"] >> role=link[name=\"Journal\"]"
+    },
+    {
+      "expectUrl": "/controle/journal"
+    },
+    {
+      "expectVisible": "[data-testid=\"journal-list\"]"
+    },
+    {
+      "expectText": "Déclaration enregistrée"
+    },
+    {
+      "expectVisible": "role=button[name=\"Exporter le journal\"]"
+    },
+    {
+      "aria": "controle-journal"
+    },
+    {
+      "shot": "controle-journal"
+    }
+  ]
+}
