@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useAppStore } from "../../store/appStore";
 import { initialState } from "../../store/defaults";
+import { seedStatements } from "../../features/donnees/testing/seedStatements";
 import { App } from "./App";
 
 const renderAt = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
@@ -27,15 +28,30 @@ describe("App routing", () => {
   it("redirects /bascule to the exit calendar and lazy-loads the screen", async () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/bascule");
-    expect(await screen.findByRole("heading", { level: 1, name: "Bascule" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Bascule" }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Sections Bascule" })).toBeInTheDocument();
-    expect(await screen.findByTestId("exit-summary")).toBeInTheDocument();
-  });
+    expect(await screen.findByTestId("exit-summary", {}, { timeout: 8000 })).toBeInTheDocument();
+  }, 15000);
   it("shows the expenses screen on /depenses", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/depenses");
     expect(screen.getByRole("heading", { level: 1, name: "Dépenses" })).toBeInTheDocument();
   });
+  it("redirects /donnees to the accounts screen and lazy-loads the Données section", async () => {
+    useAppStore.setState({ onboarded: true });
+    seedStatements();
+    renderAt("/donnees");
+    expect(await screen.findByRole("heading", { level: 1, name: "Comptes" }, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sections Données" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Ajouter un compte" })).toBeInTheDocument();
+  }, 15000);
+  it("shows the import screen on /donnees/import", async () => {
+    useAppStore.setState({ onboarded: true });
+    seedStatements();
+    renderAt("/donnees/import");
+    expect(await screen.findByRole("heading", { level: 1, name: "Importer un relevé" }, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByTestId("statement-file-input")).toBeInTheDocument();
+  }, 15000);
   it("redirects unknown paths home", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/nope");

@@ -1,0 +1,13 @@
+.row {
+  width: 100%; min-height: 44px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; border-radius: var(--radius-tile);
+  grid-template-areas: "names amount" "badges amount";
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--line);
+}
+.names { grid-area: names; display: flex; flex-direction: column; min-width: 0; }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.sub { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amount { grid-area: amount; align-self: center; white-space: nowrap; font-size: 16px; }
+.inflow { color: var(--good); }
+.badges { grid-area: badges; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.badges:empty { display: none; }

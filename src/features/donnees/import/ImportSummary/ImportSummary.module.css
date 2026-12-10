@@ -1,0 +1,8 @@
+.summary { display: flex; flex-direction: column; gap: 14px; }
+.title { font-size: 20px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius-btn); background: var(--lime); color: var(--lime-ink); text-decoration: none; font: 400 15px var(--font-body);
+}
