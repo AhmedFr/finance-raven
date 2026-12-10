@@ -40,3 +40,22 @@ test("entry badge tiles share one row at 360px", async ({ page }) => {
   const ys = [await box(tiles.nth(0)), await box(tiles.nth(1)), await box(tiles.nth(2))].map((b) => b.y);
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(2);
 });
+
+test("depenses has no horizontal overflow and six dock links fit at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/depenses");
+  await expect(page.getByRole("heading", { name: "Dépenses", level: 1 })).toBeVisible();
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(360);
+  const dock = page.getByRole("navigation", { name: "Navigation principale" });
+  const links = dock.getByRole("link");
+  await expect(links).toHaveCount(6);
+  const boxes = [];
+  for (let i = 0; i < 6; i++) boxes.push(await box(links.nth(i)));
+  for (const b of boxes) {
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  }
+  const ys = boxes.map((b) => b.y);
+  expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(2);
+});

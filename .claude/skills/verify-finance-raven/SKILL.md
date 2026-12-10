@@ -1,6 +1,6 @@
 ---
 name: verify-finance-raven
-description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, accueil, encaissements, impots, reglages, bascule) and when the user names a part of the UI.
+description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, accueil, encaissements, depenses, impots, reglages, bascule) and when the user names a part of the UI.
 ---
 
 # Verify finance-raven
@@ -19,7 +19,7 @@ pnpm build && pnpm preview --port 4180 --strictPort
 
 Pick a free port yourself (`lsof -nP -iTCP:4180 -sTCP:LISTEN` must print nothing). Do not use 4173 for a manual run: `playwright.config.ts` starts its own server there with `reuseExistingServer` enabled locally, so a server of yours left on 4173 would be reused silently by `pnpm e2e` and could serve a stale build.
 
-The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 2 and a persisted version 1 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
+The app is usable when `curl -s http://localhost:4180/ | grep -c finance-raven` prints at least 1 and `/bienvenue` renders the heading "Bienvenue" in a browser. From an empty browser there is nothing to migrate: the store starts at version 3 and a persisted version 1 or 2 state is migrated on load (see `features/bascule-dossier.md` for the seeding recipe used by `e2e/bascule.spec.ts`).
 
 Run it in the background and keep its process id: `pnpm preview ... & echo $! > .proof/preview.pid` (create `.proof/` first, it is git-ignored).
 
@@ -41,7 +41,7 @@ Worth driving when the port is owned by the process you started (compare with `.
 
 Two harnesses, both stable-handle based (ARIA role and name, `data-testid`, route paths, never coordinates):
 
-- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`. Each starts at `/bienvenue`, clicks "Essayer avec des données de démo", then drives its section.
+- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`. Each starts at `/bienvenue`, clicks "Essayer avec des données de démo", then drives its section.
 - Playwright for anything the proof CLI cannot do: `pnpm exec playwright test e2e/bascule.spec.ts --project=mobile` (it starts or reuses the server on 4173), dark mode, seeding a persisted state, downloads.
 
 Dark mode: the design follows `prefers-color-scheme`. The proof CLI cannot emulate it, so dark captures go through Playwright `page.emulateMedia({ colorScheme: "dark" })` (see `e2e/screenshots.spec.ts`, which writes to `SHOTS_DIR`, default `docs/screenshots`, when `SCREENSHOTS=1`).

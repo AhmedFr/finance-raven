@@ -16,6 +16,7 @@
 
 - **À garder sur ton compte** : l'URSSAF, l'impôt sur le revenu et la CFE déjà dus sur l'argent encaissé.
 - **Encaissements** : reçus ou prévus, en EUR, USD, GBP ou CHF, convertis au taux du jour de réception (avant frais), comme il faut les déclarer.
+- **Dépenses** : achats et abonnements pro ou perso, avec les changements de tarif datés et les résiliations. Les dépenses pro alimentent les charges du simulateur Bascule et le dossier comptable.
 - **Calendrier URSSAF** : déclaration mensuelle ou trimestrielle, 1re déclaration après la création, échéances et cases « payé ».
 - **Impôt sur le revenu** : barème progressif ou versement libératoire, avec l'option la moins chère mise en avant.
 - **Seuils** : plafond micro (proratisé l'année de création) et franchise de TVA.
@@ -66,7 +67,7 @@ pnpm screenshots    # régénère les captures du README
 - `src/domain/` : les calculs fiscaux en TypeScript pur, entièrement testés. Les taux annuels sont dans `src/domain/rules/rules.constants.ts`.
 - `src/store/` : un store Zustand enregistré dans `localStorage`, avec un schéma versionné.
 - `src/components/` : les composants d'interface partagés, chacun dans son dossier avec un test et une story.
-- `src/features/` : les écrans (accueil, encaissements, impôts, Bascule, réglages, configuration).
+- `src/features/` : les écrans (accueil, encaissements, dépenses, impôts, Bascule, réglages, configuration).
 
 Stack : Vite, React, TypeScript, Zustand, zod, vite-plugin-pwa, CSS Modules, Vitest, Storybook, Playwright.
 

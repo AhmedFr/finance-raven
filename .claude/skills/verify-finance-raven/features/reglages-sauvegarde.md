@@ -1,6 +1,6 @@
 # reglages-sauvegarde
 
-The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file now includes the Bascule data (version 2) and still accepts version 1 files. Also called "les paramètres" or "l'export".
+The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file now includes the Bascule data (version 3, with `bascule` and `expenses` keys) and still accepts version 1 and 2 files. Also called "les paramètres" or "l'export".
 
 ## Sub-features
 
@@ -18,7 +18,7 @@ The settings screen at `/reglages`: profile, rates, sources, installation and sh
 
 Preconditions: demo data loaded.
 
-- `backup-export`: Playwright `page.waitForEvent("download")` around a click on `role=button[name="Exporter (JSON)"]`; read the file and check `"version": 2` and a `bascule` key.
+- `backup-export`: Playwright `page.waitForEvent("download")` around a click on `role=button[name="Exporter (JSON)"]`; read the file and check `"version": 3` and the `bascule` and `expenses` keys.
 - `backup-import`: `{ "upload": ["input[type=file]", "<path to a backup file>"] }` then click "Remplacer".
 - `settings-profile`: `{ "goto": "/reglages" }`, `{ "shot": "reglages" }`.
 
