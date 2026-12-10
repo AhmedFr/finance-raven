@@ -10,5 +10,5 @@ export function localClock(now: Date, timeZone: string): NotificationClock {
   const date = `${get("year")}-${get("month")}-${get("day")}`;
   const hour = get("hour") === "24" ? "00" : get("hour");
   const { y, m, d } = parseIso(date);
-  return { date, time: `${hour}:${get("minute")}`, weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay() };
+  return { date, time: `${hour}:${get("minute")}`, weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7 };
 }

@@ -12,6 +12,11 @@ describe("withDeclarationSaved", () => {
     expect(data.declarations).toEqual([declaration]);
   });
 
+  it("uses the given id for a new declaration", () => {
+    const { declaration } = withDeclarationSaved(defaultControl(), input, () => "id-1", "client-id");
+    expect(declaration.id).toBe("client-id");
+  });
+
   it("replaces the declaration of the same period and keeps its id", () => {
     const first = withDeclarationSaved(defaultControl(), input, () => "id-1").data;
     const second = withDeclarationSaved(first, { ...input, declaredCa: 200 }, () => "id-2");

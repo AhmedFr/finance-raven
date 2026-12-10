@@ -88,4 +88,10 @@ describe("evaluateAlerts", () => {
     const ok = emptySources({ reserve: { envelopeId: "r", balance: 900, due: 900, shortfall: 0, level: "ok" } });
     expect(evaluateAlerts({ clock: tuesday, prefs: prefsAll(), sources: ok })).toEqual([]);
   });
+
+  it("keys an overdue deadline apart from its upcoming alert", () => {
+    const keys = (d: Deadline) => evaluateAlerts({ clock: tuesday, prefs: prefsAll(), sources: emptySources({ deadlines: [d] }) }).map((x) => x.key);
+    expect(keys(deadline({}))).toEqual(["deadline:urssaf-m1"]);
+    expect(keys(deadline({ overdue: true }))).toEqual(["deadline:urssaf-m1:overdue"]);
+  });
 });

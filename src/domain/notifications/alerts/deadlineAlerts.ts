@@ -18,7 +18,7 @@ function bodyOf(d: Deadline): string {
 
 export function deadlineAlerts(deadlines: Deadline[]): AlertItem[] {
   return deadlines.map((d) => ({
-    key: `deadline:${d.id}`,
+    key: d.overdue ? `deadline:${d.id}:overdue` : `deadline:${d.id}`,
     kind: "deadline",
     title: titleOf(d),
     body: bodyOf(d),
