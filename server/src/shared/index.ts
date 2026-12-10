@@ -20,3 +20,38 @@ export type {
 export type { AppState } from "../../../src/store/appStore.types";
 export { parseEcbXml } from "../../../src/domain/fx/ecb";
 export { ECB_CURRENCIES } from "../../../src/domain/fx/fx.constants";
+export {
+  DEFAULT_NOTIFICATION_PREFS,
+  alertSourcesFromState,
+  emailMessage,
+  evaluateAlerts,
+  isQuietTime,
+  localClock,
+  pushPayload,
+  selectUnsent,
+  testAlert,
+} from "../../../src/domain/notifications";
+export {
+  NOTIFICATIONS_API_PATHS,
+  TEST_HOOK_PATHS,
+  notificationPrefsSchema,
+  pushSubscriptionRequestSchema,
+  subscriptionRemoveRequestSchema,
+  testRunRequestSchema,
+} from "../../../src/instance/api/notificationsContract";
+export type {
+  ChannelResult,
+  NotificationSettingsResponse,
+  PushSinkRecord,
+  SendResult,
+  SentNotification,
+  TestRunResponse,
+} from "../../../src/instance/api/notificationsContract";
+export type {
+  AlertItem,
+  AlertSources,
+  EmailMessage,
+  NotificationChannel,
+  NotificationPrefs,
+  PushPayload,
+} from "../../../src/domain/notifications/notifications.types";

@@ -16,13 +16,17 @@
     "@simplewebauthn/server": "^14.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.24",
+    "nodemailer": "^10.6.5",
     "pg": "^8.23.1",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^24.19.1",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "testcontainers": "^12.2.2",
