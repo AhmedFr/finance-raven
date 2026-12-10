@@ -24,3 +24,28 @@ jobs:
       - run: pnpm e2e
         env:
           CI: "true"
+
+  instance:
+    runs-on: ubuntu-latest
+    env:
+      INSTANCE_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose -p fr-ci up -d --build --wait
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e:instance
+        env:
+          CI: "true"
+      - run: sh server/ops/roundtrip.sh fr-ci
+      - name: Logs
+        if: failure()
+        run: docker compose -p fr-ci logs --no-color
+      - name: Down
+        if: always()
+        run: docker compose -p fr-ci down -v
