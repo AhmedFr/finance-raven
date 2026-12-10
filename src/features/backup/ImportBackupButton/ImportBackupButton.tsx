@@ -6,7 +6,7 @@ import { useImportBackup } from "./useImportBackup";
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 export function ImportBackupButton({ label = "Importer une sauvegarde", onImported }: ImportBackupButtonProps) {
-  const { inputRef, pending, error, instance, onFile, confirm, cancel } = useImportBackup(onImported);
+  const { inputRef, pending, pendingStatements, error, instance, onFile, confirm, cancel } = useImportBackup(onImported);
 
   return (
     <div className={styles.wrap}>
@@ -15,7 +15,7 @@ export function ImportBackupButton({ label = "Importer une sauvegarde", onImport
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {pending && (
         <div className={styles.confirm}>
-          <p>{plural(pending.entries.length, "encaissement")} et {plural(pending.sources.length, "source")}. Remplacer les données de {instance ? "ton instance" : "cet appareil"} ?</p>
+          <p>{plural(pending.entries.length, "encaissement")} et {plural(pending.sources.length, "source")}{pendingStatements && pendingStatements.transactions.length > 0 ? ` et ${plural(pendingStatements.transactions.length, "transaction")}` : ""}. Remplacer les données de {instance ? "ton instance" : "cet appareil"} ?</p>
           <div className={styles.actions}>
             <Button variant="primary" onClick={confirm}>Remplacer</Button>
             <Button onClick={cancel}>Annuler</Button>

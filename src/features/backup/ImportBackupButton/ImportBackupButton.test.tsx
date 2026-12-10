@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serializeBackup } from "../../../backup/backup";
+import { EMPTY_STATEMENTS_DATA } from "../../../data/statements/emptyStatementsData";
+import { account, transaction } from "../../../data/statements/testing/statementsFixtures";
+import { useStatementsStore } from "../../../data/statements/statementsStore";
 import { makeEntry, makeProfile } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
 import { defaultBascule, defaultExpenses, initialState } from "../../../store/defaults";
@@ -10,9 +13,19 @@ import { ImportBackupButton } from "./ImportBackupButton";
 
 vi.mock("../../../instance", async () => (await import("../../instance/testing/instanceMock")).instanceModule);
 
+const replaceAll = vi.fn();
+const reload = vi.fn();
+
+vi.mock("../../../data/statements/resolveRepository", () => ({
+  resolveRepository: async () => ({ kind: "local", replaceAll, listAccounts: async () => [], listStatements: async () => [], listTransactions: async () => [], listBalances: async () => [], listMappings: async () => [] }),
+}));
+
 const file = (text: string) => new File([text], "backup.json", { type: "application/json" });
 
 beforeEach(() => {
+  replaceAll.mockReset();
+  reload.mockReset();
+  useStatementsStore.setState({ reload });
   resetInstanceMock();
   setStatus({ mode: "local" });
   useAppStore.setState({ ...initialState("2026-10-09"), onboarded: true, entries: [makeEntry()] });
@@ -25,7 +38,7 @@ const backupText = () => serializeBackup({
   paid: { urssaf: {}, ir: {}, cfe: {} },
   bascule: defaultBascule(),
   expenses: defaultExpenses(),
-}, new Date());
+}, EMPTY_STATEMENTS_DATA, new Date());
 
 describe("ImportBackupButton", () => {
   it("shows an error and keeps current data for a bad file", async () => {
@@ -44,7 +57,7 @@ describe("ImportBackupButton", () => {
       paid: { urssaf: {}, ir: {}, cfe: {} },
       bascule: defaultBascule(),
       expenses: defaultExpenses(),
-    }, new Date());
+    }, EMPTY_STATEMENTS_DATA, new Date());
     render(<ImportBackupButton onImported={onImported} />);
     await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));
     expect(await screen.findByText(/2 encaissements et 1 source/)).toBeInTheDocument();
@@ -74,5 +87,35 @@ describe("ImportBackupButton", () => {
     await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(backupText()));
     await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Hors ligne : import impossible.");
+  });
+
+  it("replaces the local statements data when the backup is version 4", async () => {
+    const statements = { ...EMPTY_STATEMENTS_DATA, accounts: [account()], transactions: [transaction()] };
+    const text = serializeBackup({
+      profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses(),
+    }, statements, new Date());
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));
+    expect(await screen.findByText(/1 transaction\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remplacer" }));
+    expect(replaceAll).toHaveBeenCalledWith(statements);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the local statements data untouched for a backup without statements", async () => {
+    const text = JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "x", data: JSON.parse(backupText()).data });
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(replaceAll).not.toHaveBeenCalled();
+  });
+
+  it("reloads the statements after an instance import", async () => {
+    setStatus({ mode: "instance" });
+    instanceModule.importBackupToInstance.mockResolvedValue(undefined);
+    render(<ImportBackupButton />);
+    await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(backupText()));
+    await userEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
+    expect(reload).toHaveBeenCalledOnce();
   });
 });

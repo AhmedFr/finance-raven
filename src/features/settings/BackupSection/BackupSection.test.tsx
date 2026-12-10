@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_STATEMENTS_DATA } from "../../../data/statements/emptyStatementsData";
+import { account } from "../../../data/statements/testing/statementsFixtures";
 import { saveFile } from "../../../lib/download";
 import { makeEntry } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
@@ -12,12 +14,17 @@ vi.mock("../../../instance", async () => (await import("../../instance/testing/i
 
 vi.mock("../../../lib/download", () => ({ saveFile: vi.fn() }));
 
+const exportAll = vi.fn();
+vi.mock("../../../data/statements/resolveRepository", () => ({ resolveRepository: async () => ({ exportAll }) }));
+
 const saveFileMock = vi.mocked(saveFile);
 
 beforeEach(() => {
   resetInstanceMock();
   setStatus({ mode: "local" });
   saveFileMock.mockReset();
+  exportAll.mockReset();
+  exportAll.mockResolvedValue(EMPTY_STATEMENTS_DATA);
   useAppStore.setState({ ...initialState("2026-10-09"), onboarded: true, entries: [makeEntry()] });
 });
 
@@ -39,6 +46,31 @@ describe("BackupSection export", () => {
     await waitFor(() => expect(saveFileMock).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
     expect(useAppStore.getState().lastExportAt).toBeNull();
+  });
+});
+
+describe("BackupSection statements", () => {
+  it("writes version 4 with the statements read from the repository", async () => {
+    exportAll.mockResolvedValue({ ...EMPTY_STATEMENTS_DATA, accounts: [account()] });
+    saveFileMock.mockResolvedValue(true);
+    render(<BackupSection />);
+    await userEvent.click(screen.getByRole("button", { name: "Exporter (JSON)" }));
+    await waitFor(() => expect(saveFileMock).toHaveBeenCalled());
+    const json = JSON.parse(saveFileMock.mock.calls[0][1]);
+    expect(json.version).toBe(4);
+    expect(json.data.statements.accounts).toEqual([account()]);
+  });
+
+  it("shows an error and saves nothing when the instance statements cannot be read", async () => {
+    setStatus({ mode: "instance" });
+    const { instanceStatusStore } = await import("../../../instance/status/instanceStatus.store");
+    instanceStatusStore.setState({ mode: "instance", user: { email: "a@b.test" } });
+    exportAll.mockRejectedValue(new Error("offline"));
+    render(<BackupSection />);
+    await userEvent.click(screen.getByRole("button", { name: "Exporter (JSON)" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("L'export a échoué");
+    expect(saveFileMock).not.toHaveBeenCalled();
+    instanceStatusStore.setState({ mode: "local", user: null });
   });
 });
 

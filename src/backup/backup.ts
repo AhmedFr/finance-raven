@@ -1,20 +1,25 @@
+import type { StatementsData } from "../domain/statements/statements.types";
 import type { AppData } from "../store/appStore.types";
 import { defaultBascule, defaultExpenses } from "../store/defaults";
 import { backupSchema } from "./backup.schema";
+import { hasOrphanStatements } from "./statementsIntegrity";
 
 export const BACKUP_ERRORS = {
   notJson: "Ce fichier n'est pas un JSON valide.",
   invalid: "Ce fichier n'est pas une sauvegarde finance-raven valide.",
   orphan: "Sauvegarde incohérente : un encaissement référence une source inconnue.",
   orphanBascule: "Sauvegarde incohérente : une projection ou une activité référence une source inconnue.",
+  orphanStatements: "Sauvegarde incohérente : une transaction, un relevé ou un solde référence un compte inconnu.",
 } as const;
 
-export type ParseResult = { ok: true; data: AppData; exportedAt: string } | { ok: false; error: string };
+export type ParseResult =
+  | { ok: true; data: AppData; statements: StatementsData | null; exportedAt: string }
+  | { ok: false; error: string };
 
-export function serializeBackup(data: AppData, now: Date): string {
+export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
   const { profile, sources, entries, paid, bascule, expenses } = data;
   return JSON.stringify(
-    { app: "finance-raven", version: 3, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses } },
+    { app: "finance-raven", version: 4, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, statements } },
     null,
     2,
   );
@@ -36,5 +41,8 @@ export function parseBackup(text: string): ParseResult {
   const expenses = "expenses" in data ? data.expenses : defaultExpenses();
   const referenced = [...bascule.projections.map((p) => p.sourceId), ...bascule.activities.flatMap((a) => a.sourceIds)];
   if (referenced.some((id) => !sourceIds.has(id))) return { ok: false, error: BACKUP_ERRORS.orphanBascule };
-  return { ok: true, data: { ...data, bascule, expenses } as AppData, exportedAt };
+  const statements = "statements" in data ? data.statements : null;
+  if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
+  const { profile, sources, entries, paid } = data;
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses } as AppData, statements, exportedAt };
 }

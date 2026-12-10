@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
 import { parseBackup } from "../../../backup/backup";
+import { resolveRepository } from "../../../data/statements/resolveRepository";
+import { useStatementsStore } from "../../../data/statements/statementsStore";
+import type { StatementsData } from "../../../domain/statements/statements.types";
 import { importBackupToInstance, useInstanceStatus } from "../../../instance";
 import { useAppStore } from "../../../store/appStore";
 import type { AppData } from "../../../store/appStore.types";
@@ -7,6 +10,7 @@ import { describeImportError } from "../../instance/authErrors";
 
 interface Pending {
   data: AppData;
+  statements: StatementsData | null;
   text: string;
 }
 
@@ -23,7 +27,7 @@ export function useImportBackup(onImported?: () => void) {
     const result = parseBackup(text);
     if (inputRef.current) inputRef.current.value = "";
     setError(result.ok ? null : result.error);
-    setPending(result.ok ? { data: result.data, text } : null);
+    setPending(result.ok ? { data: result.data, statements: result.statements, text } : null);
   };
 
   const confirm = async () => {
@@ -36,11 +40,18 @@ export function useImportBackup(onImported?: () => void) {
         return;
       }
     } else {
+      try {
+        if (pending.statements) await (await resolveRepository("local")).replaceAll(pending.statements);
+      } catch (e) {
+        setError(describeImportError(e));
+        return;
+      }
       importData(pending.data);
     }
+    if (instance || pending.statements) await useStatementsStore.getState().reload();
     setPending(null);
     onImported?.();
   };
 
-  return { inputRef, pending: pending?.data ?? null, error, instance, onFile, confirm, cancel: () => setPending(null) };
+  return { inputRef, pending: pending?.data ?? null, pendingStatements: pending?.statements ?? null, error, instance, onFile, confirm, cancel: () => setPending(null) };
 }
