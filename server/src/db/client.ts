@@ -13,6 +13,7 @@ export interface DbHandle {
 
 export function createDb(url: string, max = 10): DbHandle {
   const pool = new pg.Pool({ connectionString: url, max });
+  pool.on("error", (err) => console.error(JSON.stringify({ level: "error", message: "pg pool error", error: err.message })));
   const db = drizzle(pool, { schema });
   return { db, pool, close: () => pool.end() };
 }

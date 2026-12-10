@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import type { AppDeps, AppEnv } from "../app.types";
 import { passkeys } from "../db/schema";
 import type { PasskeyList } from "./apiContract";
-import { apiError } from "./apiError";
+import { jsonError } from "../http";
 import { listPasskeyRows } from "./passkeyQueries";
 import { requireUser } from "./requireUser";
 
@@ -27,7 +27,7 @@ export function passkeyListRoutes(deps: AppDeps): Hono<AppEnv> {
 
   app.delete("/auth/passkeys/:id", async (c) => {
     const removed = await deps.db.delete(passkeys).where(eq(passkeys.id, c.req.param("id"))).returning({ id: passkeys.id });
-    if (removed.length === 0) return apiError(c, 404, "not_found");
+    if (removed.length === 0) return jsonError(c, 404, "not_found");
     return c.body(null, 204);
   });
 
