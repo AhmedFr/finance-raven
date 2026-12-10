@@ -1,6 +1,7 @@
 import { isCalendarDate, normalizeHistory } from "../domain/assets";
 import { z } from "zod";
 import { statementsDataSchema } from "../domain/statements/statements.schema";
+import { guideSchema } from "./backup.guide.schema";
 import { controlSchema } from "./backup.control.schema";
 
 export { controlSchema, declarationSchema, journalEventSchema } from "./backup.control.schema";
@@ -228,7 +229,9 @@ export const appDataV6Schema = appDataV5Schema.extend({ budget: budgetSchema });
 
 export const appDataV7Schema = appDataV6Schema.extend({ patrimoine: patrimoineSchema });
 
-export const appDataSchema = appDataV7Schema.extend({ control: controlSchema });
+export const appDataV8Schema = appDataV7Schema.extend({ control: controlSchema });
+
+export const appDataSchema = appDataV8Schema.extend({ guide: guideSchema });
 
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
@@ -240,5 +243,6 @@ export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(5), data: appDataV5Schema.extend({ statements: statementsDataSchema }) }),
   z.object({ ...header, version: z.literal(6), data: appDataV6Schema.extend({ statements: statementsDataSchema }) }),
   z.object({ ...header, version: z.literal(7), data: appDataV7Schema.extend({ statements: statementsDataSchema }) }),
-  z.object({ ...header, version: z.literal(8), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(8), data: appDataV8Schema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(9), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);

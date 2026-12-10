@@ -7,12 +7,13 @@ import { defaultCaisses } from "../domain/caisses";
 import { defaultPatrimoine } from "../domain/assets";
 import { fillBudget, fillCaisses, fillPatrimoine, fillControl, fillExpenses, migrateState } from "./migrate";
 import { defaultControl } from "../domain/control";
+import { defaultGuide } from "../domain/guide";
 import { PERSISTED_V1 } from "./persistedV1.fixture";
 
 describe("migrateState", () => {
   it("keeps every v1 field identical and adds default bascule", () => {
     const migrated = migrateState(structuredClone(PERSISTED_V1), 1);
-    const { bascule, expenses, caisses, patrimoine, budget, control, ...rest } = migrated;
+    const { bascule, expenses, caisses, patrimoine, budget, control, guide, ...rest } = migrated;
     expect(rest).toEqual(PERSISTED_V1);
     expect(bascule).toEqual(defaultBascule());
     expect(expenses).toEqual(defaultExpenses());
@@ -20,6 +21,7 @@ describe("migrateState", () => {
     expect(patrimoine).toEqual(defaultPatrimoine());
     expect(budget).toEqual(defaultBudgetData());
     expect(control).toEqual(defaultControl());
+    expect(guide).toEqual(defaultGuide());
   });
 
   it("handles version 0 and empty payloads", () => {

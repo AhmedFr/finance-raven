@@ -15,6 +15,7 @@ export function importedState(data: AppData, base: AppState, keeps: ImportKeeps 
     patrimoine: keeps.patrimoine ? base.patrimoine : data.patrimoine,
     budget: keeps.budget ? base.budget : data.budget,
     control: data.control,
+    guide: keeps.guide ? base.guide : data.guide,
     ui: { year: null },
     lastExportAt: base.lastExportAt,
   };

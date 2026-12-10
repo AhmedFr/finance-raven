@@ -9,6 +9,7 @@ import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { BudgetData } from "../domain/budget/budget.types";
 import type { ControlData } from "../domain/control/control.types";
+import { fillGuide } from "./fillGuide";
 import { appendJournal } from "../domain/journal";
 import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses, initialState } from "./defaults";
 
@@ -101,10 +102,10 @@ export function fillControl(partial: unknown): ControlData {
 
 export function mergePersisted(persisted: unknown, current: AppStore): AppStore {
   const raw = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<AppStore>;
-  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control) };
+  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control), guide: fillGuide(raw.guide) };
 }
 
 export function migrateState(persisted: unknown, _version: number): AppState {
   const raw = (persisted ?? {}) as Partial<AppState>;
-  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control) };
+  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control), guide: fillGuide(raw.guide) };
 }

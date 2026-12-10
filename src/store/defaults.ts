@@ -5,6 +5,7 @@ import { defaultCaisses } from "../domain/caisses";
 import type { AppState } from "./appStore.types";
 import { defaultBudget } from "../domain/budget";
 import { defaultControl } from "../domain/control";
+import { defaultGuide } from "../domain/guide";
 import { DEFAULT_FX_TO_EUR } from "../domain/rules/rules.constants";
 import { DEFAULT_QUESTIONS } from "./defaults.constants";
 
@@ -57,6 +58,7 @@ export function initialState(today: string): AppState {
     patrimoine: defaultPatrimoine(),
     budget: defaultBudget(),
     control: defaultControl(),
+    guide: defaultGuide(),
     ui: { year: null },
     lastExportAt: null,
   };

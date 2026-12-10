@@ -3,6 +3,7 @@ import type { AppData } from "./appStore.types";
 import { parseIso, toIso } from "../domain/dates/dates";
 import { MONTHS_SHORT } from "../domain/format/format";
 import { defaultCaisses } from "../domain/caisses";
+import { defaultGuide } from "../domain/guide";
 import { periodOf } from "../domain/urssaf/urssaf";
 import { defaultProfile, emptyPaid } from "./defaults";
 import { buildDemoPatrimoine } from "./demoPatrimoine";
@@ -46,5 +47,6 @@ export function buildDemoData(today: string): AppData {
     patrimoine: buildDemoPatrimoine(today),
     budget: buildDemoBudget(today),
     control: buildDemoControl(today, profile, entries),
+    guide: defaultGuide(),
   };
 }

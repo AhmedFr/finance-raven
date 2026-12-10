@@ -9,6 +9,7 @@ import type {
   BudgetData, Category, CategoryInput, CategoryPatch, CategoryRule, CategoryRuleInput, CategoryRulePatch,
 } from "../domain/budget/budget.types";
 import type { ControlData, Declaration, DeclarationInput } from "../domain/control/control.types";
+import type { GuideData, GuideStepId, TourStatus } from "../domain/guide/guide.types";
 import type { JournalEvent } from "../domain/journal/journal.types";
 import type { ImportKeeps } from "../backup/importKeeps";
 import type { Debt, DebtInput, DebtPatch, DebtRepayment, RepaymentInput } from "../domain/debts/debts.types";
@@ -24,6 +25,7 @@ export interface AppData {
   patrimoine: PatrimoineData;
   budget: BudgetData;
   control: ControlData;
+  guide: GuideData;
 }
 
 export interface AppState extends AppData {
@@ -120,6 +122,13 @@ export interface AppActions {
   saveDeclaration(input: DeclarationInput, id?: string): Declaration;
   removeDeclaration(id: string): void;
   recordJournal(events: JournalEvent[]): void;
+  skipGuideStep(id: GuideStepId): void;
+  restoreGuideStep(id: GuideStepId): void;
+  hideChecklist(): void;
+  showChecklist(): void;
+  setTourStatus(status: TourStatus): void;
+  hideIntro(pageId: string): void;
+  showAllIntros(): void;
 }
 
 export type AppStore = AppState & AppActions;
