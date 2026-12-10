@@ -1,0 +1,44 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { csrf } from "hono/csrf";
+import { secureHeaders } from "hono/secure-headers";
+import { createAuthRoutes, requireUser, sessionMiddleware } from "./auth";
+import type { AppDeps, AppEnv } from "./app.types";
+import { jsonError, requestLog } from "./http";
+import type { LogWriter } from "./http";
+import { createInstanceRoutes } from "./instance";
+import { createStateRoutes } from "./state";
+import { createStaticRoutes } from "./static";
+
+const MAX_BODY_BYTES = 10 * 1024 * 1024;
+
+export interface AppOptions {
+  log?: LogWriter;
+}
+
+export function createApp(deps: AppDeps, options: AppOptions = {}): Hono<AppEnv> {
+  const log = options.log ?? ((line: string) => console.log(line));
+  const app = new Hono<AppEnv>();
+
+  app.use(secureHeaders());
+  app.use(requestLog(log));
+  app.use("/api/*", csrf({ origin: deps.config.origin }));
+  app.use("/api/*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => jsonError(c, 413, "payload_too_large") }));
+  app.use("/api/*", sessionMiddleware(deps));
+
+  app.route("/", createInstanceRoutes(deps));
+  app.route("/api", createAuthRoutes(deps));
+  app.use("/api/state", requireUser);
+  app.use("/api/state/*", requireUser);
+  app.route("/", createStateRoutes(deps));
+  app.all("/api/*", (c) => jsonError(c, 404, "not_found"));
+
+  if (deps.config.webDist !== null) app.route("/", createStaticRoutes(deps.config.webDist));
+
+  app.onError((err, c) => {
+    log(JSON.stringify({ level: "error", method: c.req.method, path: c.req.path, message: err.message }));
+    return jsonError(c, 500, "internal");
+  });
+
+  return app;
+}

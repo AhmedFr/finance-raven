@@ -1,0 +1,1 @@
+export { createInstanceRoutes } from "./instanceRoutes";

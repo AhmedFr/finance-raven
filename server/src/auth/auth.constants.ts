@@ -1,0 +1,9 @@
+export const SESSION_COOKIE = "fr_session";
+export const SESSION_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, saltLength: 16 } as const;
+export const RATE_LIMIT = { windowMs: 15 * 60 * 1000, perIp: 5, global: 20 } as const;
+export const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+export const UNKNOWN_IP = "unknown";
+export const PASSKEY_LABEL_PREFIX = "Passkey";
+export const PG_UNIQUE_VIOLATION = "23505";
