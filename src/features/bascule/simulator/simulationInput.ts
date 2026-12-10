@@ -17,7 +17,7 @@ export function defaultCharges(model: BasculeModel, year: number): DefaultCharge
   const manual = model.bascule.charges.filter((c) => c.year === year).reduce((sum, c) => sum + c.amount, 0);
   const raw = proExpensesForYear(model.expenses, year, model.profile.fxToEur);
   const pro = { ...raw, purchases: toCents(raw.purchases), subscriptions: toCents(raw.subscriptions), total: toCents(raw.total) };
-  return { manual, pro, total: toCents(manual + pro.total) };
+  return { manual, pro, total: Math.round(manual) + Math.round(pro.total) };
 }
 
 export function buildSimulationInput(model: BasculeModel, year: number): SimulationInput {
