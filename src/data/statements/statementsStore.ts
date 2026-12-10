@@ -1,5 +1,7 @@
 import { create } from "zustand";
+import { categorizeNew } from "../../domain/budget";
 import { newId } from "../../lib/newId";
+import { useAppStore } from "../../store/appStore";
 import { resolveRepository } from "./resolveRepository";
 import { applyPatches } from "./store/applyPatches";
 import { buildBatch } from "./store/buildBatch";
@@ -101,7 +103,9 @@ export const useStatementsStore = create<StatementsStore>()((set, get) => {
       return saved;
     },
     async commitImport(plan, file) {
-      const outcome = await (await repository()).commitImport(buildBatch(plan, file));
+      const { rules, categories } = useAppStore.getState().budget;
+      const categorized = { ...plan, newTransactions: categorizeNew(plan.newTransactions, rules, categories) };
+      const outcome = await (await repository()).commitImport(buildBatch(categorized, file));
       try {
         await load(true);
       } catch {

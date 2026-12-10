@@ -13,7 +13,7 @@ export const statement = (patch: Partial<Statement> = {}): Statement => ({
 
 export const transaction = (patch: Partial<Transaction> = {}): Transaction => ({
   id: "t1", accountId: "a1", statementId: "st1", date: "2026-11-03", amount: -8, currency: "EUR", rawLabel: "Hébergement web",
-  counterparty: null, fingerprint: "fp1", categoryId: null, transferPairId: null, entryId: null, taxPaymentRef: null, ...patch,
+  counterparty: null, fingerprint: "fp1", categoryId: null, transferPairId: null, entryId: null, taxPaymentRef: null, categoryRuleId: null, expenseRef: null, ...patch,
 });
 
 export const balance = (patch: Partial<BalanceSnapshot> = {}): BalanceSnapshot => ({

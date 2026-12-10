@@ -56,6 +56,6 @@ describe("statements store context isolation", () => {
     repo.commitImport.mockResolvedValue(outcome);
     await useStatementsStore.getState().ensureLoaded();
     repo.listAccounts.mockRejectedValue(new Error("boom"));
-    await expect(useStatementsStore.getState().commitImport({} as never, null)).resolves.toBe(outcome);
+    await expect(useStatementsStore.getState().commitImport({ newTransactions: [] } as never, null)).resolves.toBe(outcome);
   });
 });
