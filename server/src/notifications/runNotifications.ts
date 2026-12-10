@@ -5,7 +5,7 @@ import { deliver } from "./deliver";
 import { loadSources } from "./loadSources";
 import type { NotificationServices } from "./notifications.types";
 import { ownerEmail } from "./ownerRepository";
-import { claimAlert, sentKeys, storeChannelResults } from "./sentRepository";
+import { claimAlert, releaseClaim, sentKeys, storeChannelResults } from "./sentRepository";
 import { readPrefs } from "./settingsRepository";
 
 const NOTHING: TestRunResponse = { skipped: "none", sent: [] };
@@ -20,7 +20,7 @@ export async function runNotifications(deps: AppDeps, services: NotificationServ
   if (sources === null) return NOTHING;
 
   const candidates = evaluateAlerts({ clock, prefs, sources });
-  const known = await sentKeys(deps.db, candidates.map((alert) => alert.key));
+  const known = await sentKeys(deps.db, candidates.map((alert) => alert.key), at);
   const claimed = [];
   for (const alert of selectUnsent(candidates, known)) {
     if (await claimAlert(deps.db, alert, at)) claimed.push(alert);
@@ -29,7 +29,8 @@ export async function runNotifications(deps: AppDeps, services: NotificationServ
   const sent: TestRunResponse["sent"] = [];
   for (const [index, alert] of claimed.entries()) {
     const channels = results[index] ?? [];
-    await storeChannelResults(deps.db, alert.key, channels);
+    if (channels.some((channel) => channel.ok)) await storeChannelResults(deps.db, alert.key, channels);
+    else await releaseClaim(deps.db, alert.key);
     sent.push({ key: alert.key, kind: alert.kind, title: alert.title, channels });
   }
   return { skipped: "none", sent };

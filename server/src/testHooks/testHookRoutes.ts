@@ -1,10 +1,12 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { AppDeps, AppEnv } from "../app.types";
 import { jsonError, requireJson } from "../http";
 import { requireUser } from "../auth";
 import { runNotifications } from "../notifications";
 import type { NotificationServices } from "../notifications";
 import { TEST_HOOK_PATHS, testRunRequestSchema } from "../shared";
+import { PUSH_SINK_BODY_LIMIT, sinkRecordHeaders } from "./pushSink.constants";
 import { createPushSink } from "./pushSink";
 
 export function createTestHookRoutes(deps: AppDeps, services: NotificationServices): Hono<AppEnv> {
@@ -18,12 +20,14 @@ export function createTestHookRoutes(deps: AppDeps, services: NotificationServic
     return c.json(await runNotifications(deps, services, new Date(parsed.data.at)));
   });
 
-  routes.post(`${TEST_HOOK_PATHS.pushSink}/:id`, async (c) => {
+  const limit = bodyLimit({ maxSize: PUSH_SINK_BODY_LIMIT, onError: (c) => jsonError(c, 413, "payload_too_large") });
+
+  routes.post(`${TEST_HOOK_PATHS.pushSink}/:id`, limit, async (c) => {
     const body = Buffer.from(await c.req.arrayBuffer());
     sink.add({
       id: c.req.param("id"),
       receivedAt: deps.now().toISOString(),
-      headers: Object.fromEntries(c.req.raw.headers.entries()),
+      headers: sinkRecordHeaders(c.req.raw.headers),
       bodyBase64: body.toString("base64"),
     });
     return c.body(null, 201);

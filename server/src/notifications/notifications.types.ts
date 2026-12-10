@@ -17,6 +17,13 @@ export interface MailOutcome {
   detail: string;
 }
 
+export type HostResolver = (host: string) => Promise<string[]>;
+
+export interface PushSenderOptions {
+  resolveHost?: HostResolver;
+  timeoutMs?: number;
+}
+
 export interface PushSender {
   send(subscription: PushTarget, payload: PushPayload): Promise<PushOutcome>;
 }

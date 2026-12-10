@@ -4,7 +4,7 @@ import { purgeExpired } from "./auth";
 import type { AppDeps } from "./app.types";
 import { startEcbScheduler } from "./fx";
 import { createNotificationServices, startNotificationScheduler } from "./notifications";
-import { ConfigError, loadConfig } from "./config";
+import { ConfigError, loadConfig, smtpWarning } from "./config";
 import { createDb } from "./db/client";
 import { runMigrations } from "./db/migrate";
 
@@ -12,6 +12,8 @@ const PURGE_INTERVAL_MS = 60 * 60 * 1000;
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
+  const warning = smtpWarning(config);
+  if (warning) console.warn(JSON.stringify(warning));
   const handle = createDb(config.databaseUrl);
   await runMigrations(handle.db, config.migrationsDir);
   const deps: AppDeps = { db: handle.db, config, now: () => new Date(), notifications: createNotificationServices(config) };

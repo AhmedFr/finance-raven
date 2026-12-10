@@ -1,12 +1,20 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, not, sql } from "drizzle-orm";
 import type { Executor } from "../statements/executor.types";
 import { sentNotifications } from "../db/schema";
 import type { AlertItem, ChannelResult, SentNotification } from "../shared";
-import { HISTORY_LIMIT } from "./notifications.constants";
+import { CLAIM_STALE_MS, HISTORY_LIMIT } from "./notifications.constants";
 
-export async function sentKeys(db: Executor, keys: string[]): Promise<Set<string>> {
+function staleClaim(at: Date) {
+  const limit = new Date(at.getTime() - CLAIM_STALE_MS);
+  return sql`(${sentNotifications.channels} = '[]'::jsonb and ${sentNotifications.sentAt} < ${limit})`;
+}
+
+export async function sentKeys(db: Executor, keys: string[], at: Date): Promise<Set<string>> {
   if (keys.length === 0) return new Set();
-  const rows = await db.select({ key: sentNotifications.key }).from(sentNotifications).where(inArray(sentNotifications.key, keys));
+  const rows = await db
+    .select({ key: sentNotifications.key })
+    .from(sentNotifications)
+    .where(and(inArray(sentNotifications.key, keys), not(staleClaim(at))));
   return new Set(rows.map((row) => row.key));
 }
 
@@ -14,9 +22,13 @@ export async function claimAlert(db: Executor, alert: AlertItem, at: Date): Prom
   const rows = await db
     .insert(sentNotifications)
     .values({ key: alert.key, kind: alert.kind, title: alert.title, sentAt: at, channels: [] })
-    .onConflictDoNothing()
+    .onConflictDoUpdate({ target: sentNotifications.key, set: { sentAt: at, kind: alert.kind, title: alert.title }, setWhere: staleClaim(at) })
     .returning({ key: sentNotifications.key });
   return rows.length > 0;
+}
+
+export async function releaseClaim(db: Executor, key: string): Promise<void> {
+  await db.delete(sentNotifications).where(eq(sentNotifications.key, key));
 }
 
 export async function storeChannelResults(db: Executor, key: string, channels: ChannelResult[]): Promise<void> {

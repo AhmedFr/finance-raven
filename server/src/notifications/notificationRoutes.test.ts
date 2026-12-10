@@ -86,6 +86,19 @@ describe("notification routes", () => {
     expect((await call("POST", NOTIFICATIONS_API_PATHS.subscriptions, { endpoint: "https://a.example.test/x" })).status).toBe(400);
   });
 
+  it("refuses private, loopback and link-local push endpoints", async () => {
+    const keys = deviceKeys();
+    for (const endpoint of ["https://127.0.0.1/x", "https://169.254.169.254/x", "https://10.0.0.1/x", "https://[::1]/x", "https://localhost/x"]) {
+      expect((await call("POST", NOTIFICATIONS_API_PATHS.subscriptions, { endpoint, keys, label: "x" })).status, endpoint).toBe(400);
+    }
+  });
+
+  it("rejects an unknown time zone", async () => {
+    const prefs = { ...DEFAULT_NOTIFICATION_PREFS, timeZone: "Foo/Bar" };
+    expect((await call("PUT", NOTIFICATIONS_API_PATHS.settings, prefs)).status).toBe(400);
+    expect((await call("PUT", NOTIFICATIONS_API_PATHS.settings, { ...prefs, timeZone: "Europe/Paris" })).status).toBe(200);
+  });
+
   it("sends a test to every enabled channel, ignoring quiet hours, without storing it", async () => {
     await call("PUT", NOTIFICATIONS_API_PATHS.settings, {
       ...DEFAULT_NOTIFICATION_PREFS,

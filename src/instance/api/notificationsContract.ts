@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTimeZone } from "./isValidTimeZone";
 
 export const NOTIFICATIONS_API_PATHS = {
   settings: "/api/notifications/settings",
@@ -34,7 +35,7 @@ export const notificationPrefsSchema = z.object({
   paymentGraceDays: z.number().int().min(0).max(90),
   statementDay: z.number().int().min(1).max(28),
   quietHours: z.object({ start: hhmm, end: hhmm }).nullable(),
-  timeZone: z.string().min(1).max(64),
+  timeZone: z.string().min(1).max(64).refine(isValidTimeZone),
 });
 
 export const serverCapabilitiesSchema = z.object({

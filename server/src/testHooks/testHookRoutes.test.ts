@@ -69,6 +69,22 @@ describe("test hooks", () => {
     expect((await (await hooked.request(TEST_HOOK_PATHS.pushSink)).json()).records).toEqual([]);
   });
 
+  it("push sink never returns the authorization header and bounds the body", async () => {
+    await hooked.request(TEST_HOOK_PATHS.pushSink, { method: "DELETE" });
+    await hooked.request(TEST_HOOK_PATHS.pushSinkEndpoint("auth"), {
+      method: "POST",
+      headers: { authorization: "vapid t=secret", "content-encoding": "aes128gcm", ttl: "60" },
+      body: "x",
+    });
+    const list = await (await hooked.request(TEST_HOOK_PATHS.pushSink)).json();
+    expect(list.records[0].headers.authorization).toBeUndefined();
+    expect(list.records[0].headers.ttl).toBe("60");
+    const big = await hooked.request(TEST_HOOK_PATHS.pushSinkEndpoint("big"), { method: "POST", body: new Uint8Array(64 * 1024 + 1) });
+    expect(big.status).toBe(413);
+    const ok = await hooked.request(TEST_HOOK_PATHS.pushSinkEndpoint("fits"), { method: "POST", body: new Uint8Array(64 * 1024) });
+    expect(ok.status).toBe(201);
+  });
+
   it("push sink keeps only the last 100 records", async () => {
     for (let i = 0; i < 105; i += 1) {
       await hooked.request(TEST_HOOK_PATHS.pushSinkEndpoint(`d${i}`), { method: "POST", body: "x" });

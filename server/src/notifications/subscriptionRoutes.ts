@@ -3,11 +3,12 @@ import { Hono } from "hono";
 import type { AppDeps, AppEnv } from "../app.types";
 import { jsonError, requireJson } from "../http";
 import { NOTIFICATIONS_API_PATHS, pushSubscriptionRequestSchema, subscriptionRemoveRequestSchema } from "../shared";
+import { isForbiddenEndpointHost } from "./endpointGuard";
 import { listSubscriptions, removeSubscriptionByEndpoint, upsertSubscription } from "./subscriptionsRepository";
 
 function isAcceptedEndpoint(endpoint: string, testHooks: boolean): boolean {
-  const protocol = new URL(endpoint).protocol;
-  return protocol === "https:" || (testHooks && protocol === "http:");
+  if (testHooks) return ["https:", "http:"].includes(new URL(endpoint).protocol);
+  return !isForbiddenEndpointHost(endpoint);
 }
 
 export function createSubscriptionRoutes(deps: AppDeps): Hono<AppEnv> {

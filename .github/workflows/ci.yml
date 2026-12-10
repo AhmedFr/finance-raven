@@ -39,7 +39,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: VAPID keys
-        run: pnpm --silent vapid:keys >> "$GITHUB_ENV"
+        run: |
+          pnpm --silent vapid:keys > vapid.env
+          echo "::add-mask::$(sed -n 's/^VAPID_PRIVATE_KEY=//p' vapid.env)"
+          cat vapid.env >> "$GITHUB_ENV"
+          rm vapid.env
       - run: docker compose -p fr-ci up -d --build --wait
         env:
           TEST_HOOKS: "true"
