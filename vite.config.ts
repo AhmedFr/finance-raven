@@ -39,7 +39,7 @@ export default defineConfig({
           { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"], navigateFallback: "/index.html" },
+      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"], navigateFallback: "/index.html", importScripts: ["push-sw.js"] },
     }),
   ],
   define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "0.0.0") },
