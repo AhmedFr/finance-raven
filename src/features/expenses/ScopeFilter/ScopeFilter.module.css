@@ -1,0 +1,6 @@
+.group { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--chip); width: 100%; max-width: 360px; }
+.option {
+  flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2);
+  font: 500 14px var(--font-body); cursor: pointer;
+}
+.active { background: var(--lime); color: var(--lime-ink); }

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { EntriesScreen } from "../../features/entries/EntriesScreen";
+import { ExpensesScreen } from "../../features/expenses/ExpensesScreen";
 import { HomeScreen } from "../../features/home/HomeScreen";
 import { OnboardingScreen } from "../../features/onboarding/OnboardingScreen";
 import { SettingsScreen } from "../../features/settings/SettingsScreen";
@@ -23,6 +24,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomeScreen />} />
           <Route path="encaissements" element={<EntriesScreen />} />
+          <Route path="depenses" element={<ExpensesScreen />} />
           <Route path="impots" element={<TaxesScreen />} />
           <Route path="bascule/*" element={<Suspense fallback={null}><BasculeRoutes /></Suspense>} />
           <Route path="reglages" element={<SettingsScreen />} />
