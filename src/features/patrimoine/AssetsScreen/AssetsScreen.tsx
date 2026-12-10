@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../../components/Button";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { Toast } from "../../../components/Toast";
 import { useToday } from "../../../hooks/useToday";
 import { useAppStore } from "../../../store/appStore";
@@ -17,7 +18,7 @@ export function AssetsScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.head}>
-        <ScreenHeader eyebrow="Patrimoine" title="Biens" />
+        <ScreenHeader eyebrow="Patrimoine" title="Biens" intro={<PageIntro id="biens" />} />
         <PatrimoineNav />
       </div>
       <div className={styles.actions}>

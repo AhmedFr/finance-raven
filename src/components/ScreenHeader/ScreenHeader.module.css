@@ -3,3 +3,4 @@
 .eyebrow { font: 400 12px var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
 .title { font-size: clamp(32px, 8vw, 44px); line-height: 1.05; letter-spacing: -0.03em; }
 .actions { display: flex; gap: 8px; align-items: center; max-width: 100%; }
+.intro { flex: 0 0 100%; min-width: 0; }

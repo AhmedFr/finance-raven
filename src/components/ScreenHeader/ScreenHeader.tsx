@@ -1,7 +1,7 @@
 import type { ScreenHeaderProps } from "./ScreenHeader.types";
 import styles from "./ScreenHeader.module.css";
 
-export function ScreenHeader({ eyebrow, title, children }: ScreenHeaderProps) {
+export function ScreenHeader({ eyebrow, title, intro, children }: ScreenHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.titles}>
@@ -9,6 +9,7 @@ export function ScreenHeader({ eyebrow, title, children }: ScreenHeaderProps) {
         <h1 className={styles.title}>{title}</h1>
       </div>
       {children && <div className={styles.actions}>{children}</div>}
+      {intro && <div className={styles.intro}>{intro}</div>}
     </header>
   );
 }

@@ -1,14 +1,14 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { Ellipsis } from "lucide-react";
-import { DOCK_TABS, NAV_SECTIONS, sectionBadgeTotal, useActiveNav } from "../../app/navigation";
+import { DOCK_TABS, NAV_SECTIONS, sectionBadgeTotal, useActiveNav, useNavSheet } from "../../app/navigation";
 import { cx } from "../../lib/cx";
 import { NavSheet } from "../NavSheet";
 import type { TabDockProps } from "./TabDock.types";
 import styles from "./TabDock.module.css";
 
 export function TabDock({ badges }: TabDockProps) {
-  const [open, setOpen] = useState(false);
+  const open = useNavSheet((s) => s.open);
+  const setOpen = useNavSheet((s) => s.setOpen);
   const { page, area } = useActiveNav();
   const moreActive = area !== null && !DOCK_TABS.some((t) => t.sectionId === area);
   const totalOf = (ids: string[]) => NAV_SECTIONS.filter((s) => ids.includes(s.id)).reduce((sum, s) => sum + sectionBadgeTotal(s, badges), 0);

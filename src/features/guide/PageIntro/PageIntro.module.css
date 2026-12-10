@@ -1,0 +1,9 @@
+.intro { display: flex; align-items: flex-start; gap: 8px; margin: 0; max-width: calc(70ch + 80px); }
+.icon { flex: none; margin-top: 2px; color: var(--ink-3); }
+.text { font: 400 14px/1.5 var(--font-body); color: var(--ink-2); max-width: 70ch; text-wrap: pretty; }
+.hide { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink-3); cursor: pointer; }
+.hide:hover { background: var(--surface-2); color: var(--ink); }
+.hide:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .hide::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}

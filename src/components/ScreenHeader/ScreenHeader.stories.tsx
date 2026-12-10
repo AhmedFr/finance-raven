@@ -6,3 +6,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const WithIntro: Story = { args: { intro: <p>Ce que tu paieras en cotisations et en impôt sur le revenu.</p> } };

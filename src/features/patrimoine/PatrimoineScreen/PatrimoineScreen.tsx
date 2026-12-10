@@ -1,5 +1,6 @@
 import { Card } from "../../../components/Card";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { AccountsCard } from "../AccountsCard";
 import { AssetsCard } from "../AssetsCard";
 import { usePatrimoineModel } from "../model";
@@ -15,7 +16,7 @@ export function PatrimoineScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.head}>
-        <ScreenHeader eyebrow="Patrimoine" title="Patrimoine net" />
+        <ScreenHeader eyebrow="Patrimoine" title="Patrimoine net" intro={<PageIntro id="patrimoine" />} />
         <PatrimoineNav />
       </div>
       {loaded ? (

@@ -45,3 +45,27 @@ Decisions taken while redesigning the navigation (feat/sidebar). Read before tou
 ### Tour anchors
 
 Stable `data-tour` attributes: `sidebar`, `nav-group-<section>`, `nav-guide`, `dock-<section>`, `dock-more`, `sheet-group-<section>`, `sheet-group-application`.
+
+## Onboarding patterns
+
+### "Bien démarrer" checklist (dashboard)
+
+- Card on `--surface` like the other dashboard cards, placed under the screen header (after the tour offer, before the install hint). Hidden with "Masquer", reopened from Guide or Réglages.
+- Focal element: the progress. "2 sur 6" in IBM Plex Mono 22/500 tabular, then a 4 px lime bar on a `--chip` track (radius 2, width transition 240 ms, none under reduced motion), `role="progressbar"`.
+- Rows: 44 px minimum, hairline `--line-soft` between rows. 18 px status circle: todo hairline, skipped hairline muted, done lime with a check. Title 15/500 ink (done and skipped in `--ink-3`), detail 13/400 `--ink-2` on todo rows only, then the action link and a ghost "Passer" ("Reprendre" once skipped), both described by the row title.
+- Completion is computed from the real data (`src/domain/guide/checklist.ts`), never ticked by hand; only skipping is stored.
+
+### Tour offer
+
+- Inline card, never a modal: title "Nouveau ici ? Fais le tour de l'app", one line of text, primary lime "Faire le tour" and ghost "Plus tard". Shown once (`guide.tour === "unseen"`).
+
+### Guided tour
+
+- Scrim `--scrim` (ink 55 % light, black 65 % dark) with a hole around the anchor (6 px padding, radius `--radius-btn`); no anchor means full scrim and a centred dialog.
+- Step dialog: `--surface`, radius `--radius-tile`, `--shadow-float`, 20 px padding, width min(360 px, 100vw - 32 px). Counter mono 11/500 `--ink-3` ("Étape 3 sur 8", aria-live), title 16/600, body 14/400 line-height 1.5 `--ink-2` max 320 px, footer right aligned: ghost "Précédent", lime "Suivant" / "Terminer". Close 32 px round ghost (44 px hit area on touch).
+- Placement: desktop right of the sidebar anchor (+16 px), mobile above a dock anchor or below a top anchor, clamped to the viewport. Enter 160 ms opacity + 4 px rise, none under reduced motion. Dialog and hole stay hidden until the anchor is measured (no stale frame).
+- Keyboard in the window capture phase: Escape, ArrowLeft, ArrowRight, Tab trap; arrows ignored in text fields. Sidebar prefs are restored after the tour.
+
+### Page intro
+
+- One line under the page title, no card, no border: 16 px `Info` icon `--ink-3`, text 14/400 `--ink-2` max 70ch, 28 px ghost close "Masquer l'explication". Hidden ids stored in `guide.hiddenIntros`; "Réafficher les explications des pages" in Réglages brings them back.

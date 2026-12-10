@@ -1,5 +1,6 @@
 import { Card } from "../../../components/Card";
 import { ScreenHeader } from "../../../components/ScreenHeader";
+import { PageIntro } from "../../guide/PageIntro";
 import { ControlPointItem } from "../ControlPointItem";
 import { DossierSection } from "../DossierSection";
 import { LedgerSection } from "../LedgerSection";
@@ -13,7 +14,7 @@ export function ControleScreen() {
   useScrollToHash();
   return (
     <section className={styles.screen}>
-      <ScreenHeader eyebrow="Pro" title="Contrôle" />
+      <ScreenHeader eyebrow="Pro" title="Contrôle" intro={<PageIntro id="controle" />} />
       <Card title="Points de contrôle">
         <ul className={styles.points} data-testid="control-points">
           {m.points.map((p) => <ControlPointItem key={p.id} point={p} />)}

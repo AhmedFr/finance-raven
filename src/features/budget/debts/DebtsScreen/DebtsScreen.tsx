@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../../components/Button";
 import { ScreenHeader } from "../../../../components/ScreenHeader";
+import { PageIntro } from "../../../guide/PageIntro";
 import { Toast } from "../../../../components/Toast";
 import { confirmRepayment } from "../../../../data/budget";
 import { todayIso } from "../../../../domain/dates/dates";
@@ -23,7 +24,7 @@ export function DebtsScreen() {
   };
   return (
     <section className={styles.screen}>
-      <ScreenHeader eyebrow="Budget" title="Dettes" />
+      <ScreenHeader eyebrow="Budget" title="Dettes" intro={<PageIntro id="dettes" />} />
       <div>
         <Button variant="primary" onClick={() => setSheet({ mode: "new" })}><Plus size={18} aria-hidden="true" />Ajouter une dette</Button>
       </div>
