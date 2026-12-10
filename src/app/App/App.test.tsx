@@ -31,6 +31,11 @@ describe("App routing", () => {
     expect(screen.getByRole("navigation", { name: "Sections Bascule" })).toBeInTheDocument();
     expect(await screen.findByTestId("exit-summary")).toBeInTheDocument();
   });
+  it("shows the expenses screen on /depenses", () => {
+    useAppStore.setState({ onboarded: true });
+    renderAt("/depenses");
+    expect(screen.getByRole("heading", { level: 1, name: "Dépenses" })).toBeInTheDocument();
+  });
   it("redirects unknown paths home", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/nope");

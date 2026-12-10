@@ -1,0 +1,11 @@
+.row {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-tile);
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; list-style: none;
+}
+.head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.price { font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta { margin: 0; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.next { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }

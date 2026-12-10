@@ -1,0 +1,3 @@
+.list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
+.empty { color: var(--ink-2); font-size: 14px; }
+.add { align-self: flex-start; }
