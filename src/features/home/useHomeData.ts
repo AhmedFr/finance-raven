@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { envelopeBalances, reserveEnvelope, reserveStatus } from "../../domain/caisses";
 import { yearOf } from "../../domain/dates/dates";
 import { buildChecks } from "../../domain/checks/checks";
 import { keepAside, monthlySeries } from "../../domain/summary/summary";
@@ -14,6 +15,7 @@ export function useHomeData() {
   const paid = useAppStore((s) => s.paid);
   const lastExportAt = useAppStore((s) => s.lastExportAt);
   const activities = useAppStore((s) => s.bascule.activities);
+  const caisses = useAppStore((s) => s.caisses);
   const dataOnServer = useInstanceStatus((s) => s.mode === "instance");
   const { year, years, setYear, today } = useSelectedYear();
 
@@ -23,6 +25,10 @@ export function useHomeData() {
       .filter((e) => e.status === "recu")
       .reduce((sum, e) => sum + ledger.entryCalc(e).net, 0);
     const keep = keepAside(ledger, paid, years, yearOf(today));
+    const reserveEnv = caisses.setupAt !== null ? reserveEnvelope(caisses.envelopes) : null;
+    const reserve = reserveEnv
+      ? reserveStatus(envelopeBalances(caisses.envelopes, caisses.allocations)[reserveEnv.id] ?? 0, keep.total, reserveEnv.id)
+      : null;
     return {
       stats,
       netReceived,
@@ -31,9 +37,9 @@ export function useHomeData() {
       cap: microCap(year, ledger.profile),
       isCreationYear: year === yearOf(ledger.profile.creationDate),
       series: monthlySeries(ledger, year),
-      checks: buildChecks({ ledger, year, today, lastExportAt, activities, dataOnServer }),
+      checks: buildChecks({ ledger, year, today, lastExportAt, activities, dataOnServer, reserve }),
     };
-  }, [ledger, paid, years, year, today, lastExportAt, activities, dataOnServer]);
+  }, [ledger, paid, years, year, today, lastExportAt, activities, dataOnServer, caisses]);
 
   return { ...derived, year, years, setYear, profile: ledger.profile };
 }

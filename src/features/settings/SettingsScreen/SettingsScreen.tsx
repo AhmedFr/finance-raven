@@ -1,5 +1,6 @@
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { useInstanceStatus } from "../../../instance";
+import { CaissesSection } from "../../caisses/CaissesSection";
 import { AboutSection } from "../AboutSection";
 import { BackupSection } from "../BackupSection";
 import { DangerSection } from "../DangerSection";
@@ -18,6 +19,7 @@ export function SettingsScreen() {
       <ScreenHeader eyebrow={instance ? "Données sur ton instance" : "Tout reste sur cet appareil"} title="Réglages" />
       <InstanceSection />
       <DataSection />
+      <CaissesSection />
       <ProfileSection />
       <SourcesSection />
       <RatesSection />

@@ -1,0 +1,7 @@
+.amount { font: 500 32px var(--font-display); line-height: 1.1; overflow-wrap: anywhere; }
+.negative { color: var(--crit); }
+.hint { font-size: 13px; color: var(--ink-2); }
+.rows { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.row dt { color: var(--ink-2); }
+.row dd { margin: 0; white-space: nowrap; }

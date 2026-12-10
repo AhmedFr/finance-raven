@@ -1,0 +1,13 @@
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-tile); padding: 6px 6px 6px 0; }
+.link { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 44px; padding: 10px 6px 10px 14px; color: var(--ink); text-decoration: none; }
+.head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.label { font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.amount { font: 500 17px var(--font-display); white-space: nowrap; }
+.goal, .note { font-size: 13px; color: var(--ink-2); }
+.moves { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.move {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-btn);
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.move:disabled { opacity: 0.3; cursor: not-allowed; }
+.move:not(:disabled):active { background: var(--surface-2); }

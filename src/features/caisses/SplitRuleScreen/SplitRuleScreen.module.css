@@ -1,0 +1,6 @@
+.issues { list-style: none; margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--crit-soft); color: var(--crit); font-weight: 500; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.actions { display: flex; }
+.back {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-btn);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; align-self: flex-start;
+}

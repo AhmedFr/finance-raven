@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { todayIso, yearOf } from "../../../domain/dates/dates";
+import { envelope, seedCaisses } from "../../caisses/testing/caissesFixtures";
 import { useAppStore } from "../../../store/appStore";
 import { initialState } from "../../../store/defaults";
 import { HomeScreen } from "./HomeScreen";
@@ -28,5 +29,18 @@ describe("HomeScreen", () => {
     const prev = yearOf(todayIso()) - 1;
     await userEvent.click(screen.getByRole("button", { name: String(prev) }));
     expect(screen.getByText(`Encaissé ${prev}`)).toBeInTheDocument();
+  });
+
+  it("invites to create the caisses while they are not set up", () => {
+    render(<MemoryRouter><HomeScreen /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Créer mes caisses" })).toHaveAttribute("href", "/caisses");
+    expect(screen.queryByText("Réserve fiscale trop basse")).not.toBeInTheDocument();
+  });
+
+  it("summarises the caisses and checks the reserve against what is due", () => {
+    seedCaisses({ envelopes: [envelope({ id: "r", label: "Réserve fiscale", kind: "reserve_fiscale" })] });
+    render(<MemoryRouter><HomeScreen /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Voir les caisses" })).toHaveAttribute("href", "/caisses");
+    expect(screen.getByText("Réserve fiscale trop basse")).toBeInTheDocument();
   });
 });
