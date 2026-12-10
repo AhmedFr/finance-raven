@@ -5,13 +5,18 @@ import { saveFile } from "../../../lib/download";
 import { makeEntry } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
 import { initialState } from "../../../store/defaults";
+import { resetInstanceMock, setStatus } from "../../instance/testing/instanceMock";
 import { BackupSection } from "./BackupSection";
+
+vi.mock("../../../instance", async () => (await import("../../instance/testing/instanceMock")).instanceModule);
 
 vi.mock("../../../lib/download", () => ({ saveFile: vi.fn() }));
 
 const saveFileMock = vi.mocked(saveFile);
 
 beforeEach(() => {
+  resetInstanceMock();
+  setStatus({ mode: "local" });
   saveFileMock.mockReset();
   useAppStore.setState({ ...initialState("2026-10-09"), onboarded: true, entries: [makeEntry()] });
 });
@@ -34,5 +39,16 @@ describe("BackupSection export", () => {
     await waitFor(() => expect(saveFileMock).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
     expect(useAppStore.getState().lastExportAt).toBeNull();
+  });
+});
+
+describe("BackupSection lede", () => {
+  it("is mode aware", () => {
+    const { unmount } = render(<BackupSection />);
+    expect(screen.getByText(/uniquement dans ce navigateur/)).toBeInTheDocument();
+    unmount();
+    setStatus({ mode: "instance" });
+    render(<BackupSection />);
+    expect(screen.getByText(/Tes données sont sur ton instance/)).toBeInTheDocument();
   });
 });

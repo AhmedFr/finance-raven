@@ -5,12 +5,15 @@ import { Button } from "../../../components/Button";
 import { Card } from "../../../components/Card";
 import { todayIso } from "../../../domain/dates/dates";
 import { formatDay } from "../../../domain/format/format";
+import { useInstanceStatus } from "../../../instance";
 import { saveFile } from "../../../lib/download";
 import { useAppStore } from "../../../store/appStore";
 import { ImportBackupButton } from "../../backup/ImportBackupButton";
+import { INSTANCE_LEDE, LOCAL_LEDE } from "./BackupSection.constants";
 import styles from "./BackupSection.module.css";
 
 export function BackupSection() {
+  const instance = useInstanceStatus((s) => s.mode === "instance");
   const { profile, sources, entries, paid, bascule, expenses, lastExportAt, markExported } = useAppStore(
     useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, lastExportAt: s.lastExportAt, markExported: s.markExported })),
   );
@@ -21,7 +24,7 @@ export function BackupSection() {
   };
   return (
     <Card icon={DatabaseBackup} title="Sauvegarde">
-      <p className={styles.lede}>Tes données vivent uniquement dans ce navigateur. Exporte-les régulièrement, surtout sur iPhone : c'est aussi comme ça qu'on change d'appareil.</p>
+      <p className={styles.lede}>{instance ? INSTANCE_LEDE : LOCAL_LEDE}</p>
       <div className={styles.actions}>
         <Button variant="primary" onClick={exportNow}>Exporter (JSON)</Button>
         <ImportBackupButton />

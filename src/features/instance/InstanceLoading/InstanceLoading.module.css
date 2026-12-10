@@ -1,0 +1,2 @@
+.main { min-height: 100dvh; display: grid; place-items: center; padding: var(--gutter); }
+.text { color: var(--ink-2); font-weight: 500; }

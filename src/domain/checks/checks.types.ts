@@ -16,4 +16,5 @@ export interface ChecksInput {
   today: string;
   lastExportAt: string | null;
   activities?: Activity[];
+  dataOnServer?: boolean;
 }
