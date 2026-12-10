@@ -5,7 +5,7 @@ export type InstancePhase = "booting" | "setup" | "login" | "loading" | "ready";
 export type SyncState = "idle" | "saving" | "saved" | "offline" | "error";
 
 export interface InstanceNotice {
-  kind: "conflict" | "imported" | "schema_mismatch" | "session_expired" | "save_failed";
+  kind: "conflict" | "imported" | "schema_mismatch" | "session_expired" | "save_failed" | "pending_lost";
   message: string;
 }
 

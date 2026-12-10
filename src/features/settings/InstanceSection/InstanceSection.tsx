@@ -15,7 +15,7 @@ export function InstanceSection() {
       {passkeyCount !== null && <p className={styles.line}>{passkeyCountLabel(passkeyCount)}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
-        {passkeyAvailable && <Button variant="ghost" disabled={busy} onClick={add}>Ajouter une passkey</Button>}
+        {passkeyAvailable && <Button variant="secondary" disabled={busy} onClick={add}>Ajouter une passkey</Button>}
         <Button disabled={busy} onClick={signOut}>Se déconnecter</Button>
       </div>
     </Card>
