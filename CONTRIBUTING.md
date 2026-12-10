@@ -50,7 +50,7 @@ pnpm --filter finance-raven-server dev
 
 Il faut une base Postgres 17 accessible via `DATABASE_URL` (ici un conteneur jetable sur le port 5433 ; arrête-le avec `docker stop raven-dev-db`). Pour tout lancer en conteneurs, voir [docs/instance.md](docs/instance.md).
 
-`pnpm test` lance les tests de l'app puis ceux du serveur. Ceux du serveur démarrent un vrai Postgres avec testcontainers : **Docker doit tourner**. Pour utiliser ta propre base à la place, définis `TEST_DATABASE_URL` (une base vide dédiée aux tests).
+`pnpm test` lance les tests de l'app web seulement. `pnpm test:server` lance ceux du serveur : ils démarrent un vrai Postgres avec testcontainers : **Docker doit tourner**. Pour utiliser ta propre base à la place, définis `TEST_DATABASE_URL` (une base vide dédiée aux tests).
 
 ## Avant d'ouvrir une pull request
 
@@ -59,12 +59,13 @@ La CI lance exactement ces commandes, elles doivent toutes passer :
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm test       # nécessite Docker (tests du serveur)
+pnpm test         # app web
+pnpm test:server  # nécessite Docker ou TEST_DATABASE_URL
 pnpm build
 pnpm e2e        # nécessite `pnpm exec playwright install chromium webkit`
 ```
 
-La CI lance en plus un job `instance` (docker compose, `pnpm e2e:instance` et `sh server/ops/roundtrip.sh`). Pour le reproduire en local, voir [docs/instance.md](docs/instance.md).
+La CI lance en plus un job `instance` : clés VAPID générées par `pnpm vapid:keys`, docker compose avec `TEST_HOOKS=true`, `pnpm e2e:instance` et `sh server/ops/roundtrip.sh`. Pour le reproduire en local, voir [docs/instance.md](docs/instance.md).
 
 Si tu modifies l'interface, régénère les captures du README avec `pnpm screenshots` et ajoute-les à la PR.
 

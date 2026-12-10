@@ -18,7 +18,7 @@ cp .env.example .env    # optionnel : sans .env, les valeurs par défaut suffise
 docker compose up -d --build
 ```
 
-Ouvre http://localhost:8080. Trois services démarrent : `app` (l'app et l'API), `postgres` (volume nommé `pgdata`, non publié) et `mailpit` (boîte mail de test sur http://localhost:8025, utile plus tard). L'app lance les migrations de la base à chaque démarrage.
+Ouvre http://localhost:8080. Trois services démarrent : `app` (l'app et l'API), `postgres` (volume nommé `pgdata`, non publié) et `mailpit` (boîte mail de test sur http://localhost:8025, qui reçoit les e-mails de notification en développement). L'app lance les migrations de la base à chaque démarrage.
 
 Pour changer le port : `APP_PORT=9000 docker compose up -d --build`, puis ouvre http://localhost:9000. `PUBLIC_URL` suit `APP_PORT` par défaut : ne la renseigne que si tu sers l'app sur un domaine ou en https.
 
@@ -33,12 +33,22 @@ Elles se placent dans `.env` (voir `.env.example`) ou dans l'environnement du sh
 | `APP_PORT` | `8080` | port publié sur `127.0.0.1` |
 | `PUBLIC_URL` | vide (devient `http://localhost:<APP_PORT>`) | à renseigner seulement pour un domaine ou le https. Elle fixe l'origine autorisée, le domaine des passkeys et le cookie sécurisé |
 | `POSTGRES_PASSWORD` | `raven` | mot de passe de la base. Change-le dès que l'instance est accessible depuis Internet. Génère-le avec `openssl rand -hex 24` : il ne contient que des caractères valides dans l'URL de connexion |
-| `SETUP_TOKEN` | vide | s'il est défini, la configuration initiale le demande (à utiliser sur un serveur public) |
+| `SETUP_TOKEN` | vide | la configuration initiale le demande. **Obligatoire** dès que le domaine de `PUBLIC_URL` n'est ni `localhost`, ni `127.0.0.1`, ni `[::1]` : sinon le serveur refuse de démarrer avec un message qui nomme la variable. Génère-le avec `openssl rand -hex 32` |
 | `TRUST_PROXY` | `false` | `true` derrière un reverse proxy, pour lire la vraie IP du client (limite de tentatives) |
 | `COOKIE_SECURE` | vide | vide : cookie sécurisé si `PUBLIC_URL` est en https. `true` ou `false` pour forcer |
 | `SESSION_TTL_DAYS` | `30` | durée de la session |
 | `RP_NAME` | `finance-raven` | nom affiché lors de l'enregistrement d'une passkey |
 | `BACKUP_AGE_RECIPIENT` | vide | clé publique `age` qui chiffre les sauvegardes (obligatoire pour sauvegarder) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | vides | paire de clés des notifications push, à définir ensemble ou pas du tout. Génère-les avec `pnpm vapid:keys` |
+| `VAPID_SUBJECT` | `mailto:finance-raven@localhost` | contact transmis aux services push, de la forme `mailto:toi@exemple.test` |
+| `SMTP_HOST` | `mailpit` dans `docker-compose.yml` | serveur d'e-mails sortant. Vide : pas d'e-mail |
+| `SMTP_PORT` | `1025` dans `docker-compose.yml` (587 sans compose) | port SMTP |
+| `SMTP_SECURE` | `false` | `true` pour un SMTP en TLS direct (port 465) |
+| `SMTP_USER`, `SMTP_PASS` | vides | identifiants SMTP, si ton serveur en demande |
+| `SMTP_FROM` | `finance-raven <notifications@localhost>` | expéditeur des e-mails |
+| `NOTIFICATIONS` | `true` | `false` coupe l'envoi planifié des notifications |
+| `NOTIFY_INTERVAL_MINUTES` | `15` | fréquence du contrôle des alertes, de 1 à 1440 minutes |
+| `TEST_HOOKS` | `false` | routes réservées aux tests automatiques. Refusé si `PUBLIC_URL` n'est pas locale. Ne l'active jamais sur ta vraie instance |
 | `MAILPIT_PORT` | `8025` | port de l'interface mailpit |
 | `ECB_SYNC` | `true` | `false` coupe la synchronisation des taux de change de la Banque centrale européenne |
 | `ECB_BASE_URL` | `https://www.ecb.europa.eu/stats/eurofxref` | dossier des fichiers de taux de la BCE (utile pour un miroir ou un test) |
@@ -84,6 +94,32 @@ La sauvegarde JSON exportée est en version 7 : elle contient les caisses, le bu
 ## Budget
 
 Les catégories, les règles, l'objectif total et les dettes vivent dans le document d'état de l'instance, avec le reste de tes données. Les transactions gardent leur catégorie, la règle qui l'a posée (`category_rule_id`) et leur rapprochement avec un achat ou un abonnement de Dépenses (`expense_ref`) dans la table `transactions`.
+
+## Notifications
+
+Le serveur vérifie tes alertes toutes les `NOTIFY_INTERVAL_MINUTES` minutes (échéances, paiement attendu non reçu, relevé du mois manquant, réserve fiscale trop basse, seuils, résumé de la semaine) et t'envoie ce qui est nouveau, une seule fois, par notification push et par e-mail. Tu choisis les canaux, les alertes, les jours d'avance et les heures calmes dans Réglages, carte « Notifications ». Les alertes envoyées sont mémorisées dans la table `sent_notifications` : un redémarrage ne renvoie rien.
+
+### Clés VAPID (notifications push)
+
+Génère une paire de clés et copie les deux lignes dans ton `.env` :
+
+```bash
+pnpm vapid:keys
+```
+
+Définis `VAPID_SUBJECT` avec ton adresse (`mailto:toi@exemple.test`). Sans clés, Réglages indique que le serveur n'a pas de clés VAPID et seul l'e-mail reste disponible. Garde la clé privée secrète et ne change pas la paire sans raison : les appareils déjà abonnés devront se réabonner.
+
+### E-mail (SMTP)
+
+Renseigne `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` et `SMTP_FROM` avec ton fournisseur. En développement, les valeurs par défaut de `docker-compose.yml` envoient tout à Mailpit : ouvre http://localhost:8025 pour lire les e-mails, rien ne sort de ta machine.
+
+### iPhone
+
+Sur iPhone, les notifications push ne fonctionnent que si l'app est installée sur l'écran d'accueil (Safari, Partager, « Sur l'écran d'accueil »), ouverte depuis cette icône, avec iOS 16.4 ou plus récent. Active ensuite « Notifications push » dans Réglages sur l'iPhone lui-même. Il faut aussi un domaine en https.
+
+### Routes de test
+
+`TEST_HOOKS=true` ajoute des routes qui déclenchent un passage à une date donnée et reçoivent les notifications push dans une boîte en mémoire. Elles servent aux tests automatiques (`pnpm e2e:instance`) et ne doivent jamais être activées sur une instance réelle. Le serveur refuse de démarrer avec `TEST_HOOKS` quand `PUBLIC_URL` n'est pas locale.
 
 ## Sauvegarder la base
 
@@ -140,7 +176,7 @@ Les migrations passent au démarrage. Fais une sauvegarde avant.
 L'image est la même, seule la configuration change.
 
 1. Dans Dokploy, crée un projet puis un service de type Compose, avec ce dépôt Git comme source et `docker-compose.yml` comme fichier.
-2. Dans l'onglet Environment, renseigne `PUBLIC_URL` (par exemple `https://finance.exemple.test`), `POSTGRES_PASSWORD`, `SETUP_TOKEN`, `TRUST_PROXY=true`, `COOKIE_SECURE=true` et `BACKUP_AGE_RECIPIENT`.
+2. Dans l'onglet Environment, renseigne `PUBLIC_URL` (par exemple `https://finance.exemple.test`), `POSTGRES_PASSWORD`, `SETUP_TOKEN` (obligatoire sur un domaine public), `TRUST_PROXY=true`, `COOKIE_SECURE=true`, `BACKUP_AGE_RECIPIENT`, les clés VAPID et le SMTP de ton fournisseur (`SMTP_HOST` vide supprime l'e-mail ; sans réglage, l'app vise le service `mailpit`).
 3. Dans l'onglet Domains, ajoute ton domaine, associe-le au service `app` sur le port 8080 et active le https (Let's Encrypt).
 4. Déploie, puis ouvre ton domaine et fais la configuration initiale avec le `SETUP_TOKEN`.
 
@@ -152,4 +188,4 @@ Le port publié sur `127.0.0.1` n'est pas exposé à Internet : c'est le proxy d
 - pas de planification : lance `backup.sh` à la main, ou programme-le avec le cron de ta machine (`docker compose exec -T app /app/ops/backup.sh`) ;
 - un seul propriétaire, pas de partage ni de multi-utilisateur ;
 - la limite de tentatives de connexion est en mémoire, pour un seul serveur ;
-- mailpit tourne mais l'app n'envoie pas encore d'e-mails.
+- les notifications sont évaluées par le serveur sur un seul processus : pas de répartition sur plusieurs instances.
