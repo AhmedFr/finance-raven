@@ -59,7 +59,7 @@ describe("buildSimulationInput", () => {
       expect(charges.total).toBe(1720);
       expect(buildSimulationInput(withExpenses(), 2027).annualCharges).toBe(1720);
     });
-    it("rounds the default charges to cents for a 9.99 monthly pro subscription", () => {
+    it("keeps the pro subscriptions in cents and the default total in whole euros, as the hint shows it", () => {
       const m: BasculeModel = {
         ...model(),
         expenses: {
@@ -68,9 +68,22 @@ describe("buildSimulationInput", () => {
         },
       };
       const charges = defaultCharges(m, 2027);
-      expect(charges.total).toBe(119.88);
+      expect(charges.total).toBe(120);
       expect(charges.pro.subscriptions).toBe(119.88);
-      expect(buildSimulationInput(m, 2027).annualCharges).toBe(119.88);
+      expect(buildSimulationInput(m, 2027).annualCharges).toBe(120);
+    });
+    it("gives a default total equal to the sum of the rounded parts of the hint", () => {
+      const m: BasculeModel = {
+        ...model(),
+        bascule: { ...model().bascule, charges: [{ id: "c", year: 2027, label: "Assurance", amount: 600 }] },
+        expenses: {
+          purchases: [],
+          subscriptions: [{ id: "s", label: "Outil", scope: "pro", categoryId: "logiciels-services", endDate: null, prices: [{ id: "x", from: "2026-01-01", amount: 188.99, currency: "EUR", period: "mensuel", planLabel: null }] }],
+        },
+      };
+      const charges = defaultCharges(m, 2027);
+      expect(charges.pro.total).toBe(2267.88);
+      expect(charges.total).toBe(2868);
     });
     it("keeps the scenario override over the computed default", () => {
       const m = withExpenses({ scenarios: [{ year: 2027, revenueOverride: null, annualCharges: 250, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: null, otherHouseholdIncome: null }] });
