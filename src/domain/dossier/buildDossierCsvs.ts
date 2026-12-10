@@ -23,7 +23,7 @@ export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
     [...CSV_HEADERS.charges],
     ...[...charges].sort((a, b) => a.year - b.year).map((c): CsvCell[] => [c.year, c.label, c.amount]),
   ];
-  const proExpenseCsv: CsvCell[][] = [[...CSV_HEADERS.proExpenses], ...proExpenseRows(expenses, years, profile.fxToEur)];
+  const proExpenseCsv: CsvCell[][] = [[...CSV_HEADERS.proExpenses], ...proExpenseRows(expenses, years, year, profile.fxToEur)];
   const simulator: CsvCell[][] = [[...CSV_HEADERS.simulator]];
   const assumptions: CsvCell[][] = [[...CSV_HEADERS.assumptions]];
   for (const r of simulation?.results ?? []) {

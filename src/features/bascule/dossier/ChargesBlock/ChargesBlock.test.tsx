@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ChargesBlock } from "./ChargesBlock";
 
-const base = { proExpenses: [], defaultYear: 2026, onAdd: vi.fn(), onChange: vi.fn(), onRemove: vi.fn() };
+const base = { proExpenses: [], defaultYear: 2026, currentYear: 2026, onAdd: vi.fn(), onChange: vi.fn(), onRemove: vi.fn() };
 
 describe("ChargesBlock", () => {
   it("adds a charge with its year, label and amount", async () => {
@@ -27,13 +27,23 @@ describe("ChargesBlock", () => {
   });
 
   it("shows a read-only pro expenses line per year", () => {
-    render(<ChargesBlock {...base} charges={[]} proExpenses={[{ year: 2026, purchases: 1234, subscriptions: 120, total: 1354 }]} />);
+    render(<ChargesBlock {...base} charges={[]} proExpenses={[{ year: 2026, purchases: 1234, subscriptions: 120, total: 1354, projected: false }]} />);
     const list = screen.getByRole("list", { name: "Dépenses pro" });
     const rows = within(list).getAllByTestId("pro-expense-year");
     expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveTextContent(/2026 · Dépenses pro : 1\s?354\s€ \(achats 1\s?234\s€, abonnements 120\s€\)/);
     expect(within(list).queryByRole("textbox")).toBeNull();
     expect(screen.getByText("Calculé depuis l'onglet Dépenses.")).toBeInTheDocument();
+    expect(rows[0]).not.toHaveAttribute("data-projection");
+    expect(screen.queryByText(/projection d'après/)).toBeNull();
+  });
+
+  it("marks projected subscription lines and shows the note", () => {
+    render(<ChargesBlock {...base} charges={[]} proExpenses={[{ year: 2027, purchases: 0, subscriptions: 240, total: 240, projected: true }]} />);
+    const row = screen.getByTestId("pro-expense-year");
+    expect(row).toHaveAttribute("data-projection", "true");
+    expect(row).toHaveTextContent(/2027 · Dépenses pro : 240\s€ \(achats 0\s€, abonnements 240\s€ en projection\)/);
+    expect(screen.getByText("Abonnements des années après 2026 : projection d'après les tarifs connus.")).toBeInTheDocument();
   });
 
   it("hides the pro expenses list when there are none", () => {

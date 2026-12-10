@@ -3,7 +3,7 @@ import { caBreakdown } from "../../../../domain/dossier/caBreakdown";
 import { buildSituation } from "../../../../domain/dossier/situation";
 import type { DossierCsvInput } from "../../../../domain/dossier/dossier.types";
 import { yearOf } from "../../../../domain/dates/dates";
-import { proExpensesForYear } from "../../../../domain/expenses/proExpenses";
+import { proExpensesLines } from "../../../../domain/expenses/proExpensesLines";
 import { buildSimulationInput } from "../../simulator/simulationInput";
 import { useStatusEngine } from "../../simulator/useStatusEngine";
 import { useBasculeModel } from "../../useBasculeModel";
@@ -30,8 +30,8 @@ export function useDossierData() {
   }, [engine, model, year]);
 
   const proExpenses = useMemo(
-    () => model.years.map((y) => proExpensesForYear(model.expenses, y, model.profile.fxToEur)).filter((e) => e.total > 0),
-    [model.years, model.expenses, model.profile.fxToEur],
+    () => proExpensesLines(model.expenses, model.years, currentYear, model.profile.fxToEur),
+    [model.years, model.expenses, currentYear, model.profile.fxToEur],
   );
 
   const csvInput: DossierCsvInput = {

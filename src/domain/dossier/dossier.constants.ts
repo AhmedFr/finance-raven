@@ -27,3 +27,5 @@ export const CSV_HEADERS = {
 } as const;
 
 export const CSV_KIND_LABELS: Record<CaKind, string> = { real: "Réel", planned: "Prévu", projected: "Projeté" };
+
+export const PRO_EXPENSE_TYPES = { purchase: "Achat", subscription: "Abonnement", projectedSubscription: "Abonnement (projection)" } as const;

@@ -39,7 +39,7 @@ export function DossierSection() {
       </header>
       <SituationBlock lines={d.situation} />
       <CaTables rows={d.caRows} />
-      <ChargesBlock proExpenses={d.proExpenses} charges={d.model.bascule.charges} defaultYear={d.currentYear} onAdd={a.addCharge} onChange={a.updateCharge} onRemove={a.removeCharge} />
+      <ChargesBlock proExpenses={d.proExpenses} charges={d.model.bascule.charges} defaultYear={d.currentYear} currentYear={d.currentYear} onAdd={a.addCharge} onChange={a.updateCharge} onRemove={a.removeCharge} />
       <SimulatorResults years={d.model.years} year={d.year} onYearChange={d.setYear} input={d.simulation?.input ?? null} results={d.simulation?.results ?? null} />
       <GoalsBlock goals={d.model.bascule.goals} onChange={a.setGoals} />
       <QuestionsBlock questions={d.model.bascule.questions} onAdd={a.addQuestion} onChange={a.updateQuestion} onRemove={a.removeQuestion} />
