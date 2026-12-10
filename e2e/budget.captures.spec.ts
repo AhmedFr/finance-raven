@@ -46,11 +46,11 @@ for (const scheme of SCHEMES) {
     await capture(page, dir, scheme, "budget-dettes");
 
     await page.goto("/");
-    await expect(page.getByText("Budget", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "Budget" })).toBeVisible();
     await capture(page, dir, scheme, "accueil-carte-budget");
 
     await page.goto("/reglages");
-    await expect(page.getByRole("link", { name: "Dettes" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Dettes" })).toBeVisible();
     await capture(page, dir, scheme, "reglages-budget");
 
     await openTransactions(page);

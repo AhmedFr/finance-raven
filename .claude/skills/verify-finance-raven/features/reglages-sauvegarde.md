@@ -1,6 +1,6 @@
 # reglages-sauvegarde
 
-The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file is version 6: the Bascule data (`bascule`, `expenses`), the `caisses` (version 5), the `budget` (categories, rules, total target, debts with repayments) plus the statements data (`statements`: accounts, statements, transactions, balances, mappings, without the original files). It still accepts version 1 to 5 files: versions 4 and 5 get the default categories and no rules or debts, versions 1, 2 and 3 keep the current budget and leave the statements untouched. A version 6 file whose rule, purchase, subscription or transaction points at an unknown category is refused. A card "Données" (after "Instance" on an instance) links to the screens of `donnees-comptes.md`, `donnees-import.md` and `donnees-transactions.md`. Also called "les paramètres" or "l'export".
+The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file is version 7: the Bascule data (`bascule`, `expenses`), the `caisses` (version 5), the `budget` (categories, rules, total target, debts with repayments), the `patrimoine` (assets with their value history) plus the statements data (`statements`: accounts, statements, transactions, balances, mappings, without the original files). It still accepts version 1 to 6 files (versions 1 to 6 get no assets): versions 4 and 5 get the default categories and no rules or debts, versions 1, 2 and 3 keep the current budget and leave the statements untouched. A version 6 or 7 file whose rule, purchase, subscription or transaction points at an unknown category is refused. A card "Données" (after "Instance" on an instance) links to the screens of `donnees-comptes.md`, `donnees-import.md` and `donnees-transactions.md`. Also called "les paramètres" or "l'export".
 
 In instance mode (see `instance.md`) the screen changes: the header eyebrow reads "Données sur ton instance", an "Instance" card shows the signed-in e-mail, the sync status, the passkey count and the buttons "Ajouter une passkey" and "Se déconnecter", and the backup lede says the data lives on the instance. Export is unchanged.
 
@@ -17,7 +17,7 @@ In instance mode (see `instance.md`) the screen changes: the header eyebrow read
 
 ## How to get to it (user POV)
 
-- Dock link "Réglages", or `/reglages`.
+- Mobile: "Plus" sheet, link "Réglages". Desktop: sidebar section "Données", link "Réglages". Or `/reglages`.
 
 ## Driving it with proof CLI and Playwright
 

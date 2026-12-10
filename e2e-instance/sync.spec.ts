@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { goToPage } from "./helpers/nav";
 import { TEXTS } from "./constants";
 import { newInstanceContext, newLocalContext } from "./helpers/contexts";
-import { readFigure } from "./helpers/figures";
+import { readFigure, readMainTextWithout } from "./helpers/figures";
 import { importBackupFile } from "./helpers/importBackup";
 import { ensureSession, waitForReady } from "./helpers/instanceSession";
 import { exportLocalBackup, loadLocalDemo } from "./helpers/localDemo";
+
+const STATEMENT_TILES = ["dashboard-networth", "dashboard-available"];
 
 async function demoFile(browser: Parameters<typeof newLocalContext>[0], testInfo: Parameters<typeof exportLocalBackup>[1]) {
   const context = await newLocalContext(browser);
@@ -17,7 +20,7 @@ async function demoFile(browser: Parameters<typeof newLocalContext>[0], testInfo
 }
 
 async function addPurchase(page: Page, label: string) {
-  await page.getByRole("link", { name: "Dépenses" }).click();
+  await goToPage(page, "Dépenses");
   await page.getByRole("button", { name: TEXTS.addPurchase }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(TEXTS.purchaseLabel).fill(label);
@@ -72,14 +75,16 @@ test("offline after a first load shows the banner and the last figures", async (
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.reload();
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-  const online = await readFigure(page, "", "/");
+  await readFigure(page, "", "/");
+  const online = await readMainTextWithout(page, STATEMENT_TILES);
 
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByTestId("offline-banner")).toHaveText(TEXTS.offlineBanner);
   await waitForReady(page);
-  const offline = await page.locator("main").innerText();
+  const offline = await readMainTextWithout(page, STATEMENT_TILES);
   expect(offline).toBe(online);
+  for (const id of STATEMENT_TILES) await expect(page.getByTestId(id)).toContainText("Soldes indisponibles hors ligne.");
 
   await context.setOffline(false);
   await context.close();

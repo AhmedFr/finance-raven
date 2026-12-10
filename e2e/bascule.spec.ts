@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { goToPage } from "./support/nav";
 
 const y = new Date().getFullYear();
 const STORAGE_KEY = "finance-raven:v1";
@@ -67,7 +68,7 @@ test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare
   await expect(page.getByText(SEEDED_SOURCE_NAME).first()).toBeVisible();
   await expect(page.getByText(SEEDED_ENTRY_LABEL).first()).toBeVisible();
 
-  await page.getByRole("link", { name: "Bascule", exact: true }).click();
+  await goToPage(page, "Bascule");
   await expect(page).toHaveURL(/\/bascule\/calendrier/);
   await expect(page.getByRole("heading", { name: "Bascule", level: 1 })).toBeVisible();
 
@@ -80,10 +81,10 @@ test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare
   await activityDialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByTestId("activity-row").filter({ hasText: "Conseil" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Accueil" }).click();
+  await goToPage(page, "Accueil");
   await expect(page.getByText("Une activité à déclarer")).toBeVisible();
 
-  await page.getByRole("link", { name: "Bascule", exact: true }).click();
+  await goToPage(page, "Bascule");
   await subNav(page).getByRole("link", { name: "Calendrier" }).click();
   await expect(page.getByTestId("exit-summary")).toContainText("Pas de sortie prévue");
   await page.getByRole("button", { name: "Ajouter une projection" }).click();

@@ -12,7 +12,7 @@ Second section (`/bascule/simulateur`): compares four ways to run the activity f
 
 ## How to get to it (user POV)
 
-- Dock "Bascule", then sub-nav link "Simulateur", or `/bascule/simulateur`.
+- Mobile: "Plus" sheet, link "Simulateur" (or "Bascule", then the sub-nav). Desktop: sidebar link "Simulateur". Or `/bascule/simulateur`.
 
 ## Driving it with proof CLI and Playwright
 

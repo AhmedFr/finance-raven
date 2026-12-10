@@ -9,8 +9,17 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: BASE_URL, trace: "on-first-retry" },
   projects: [
-    { name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" }, testIgnore: /layout\.spec\.ts/ },
+    {
+      name: "mobile",
+      use: { ...devices["iPhone 13"], browserName: "chromium" },
+      testIgnore: [/layout\.spec\.ts/, /navigation\.desktop\.spec\.ts/],
+    },
     { name: "mobile-webkit", use: { ...devices["iPhone 13"] }, testMatch: /layout\.spec\.ts/ },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      testMatch: /navigation\.desktop\.spec\.ts/,
+    },
   ],
   webServer: {
     command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,

@@ -22,7 +22,11 @@
 - **Impôt sur le revenu** : barème progressif ou versement libératoire, avec l'option la moins chère mise en avant.
 - **Seuils** : plafond micro (proratisé l'année de création) et franchise de TVA.
 - **Données** : tes comptes, tes relevés bancaires et tes transactions (Réglages, carte « Données »). Tu importes un relevé en CSV ou OFX, l'app écarte les doublons, repère les virements internes et propose de rapprocher un encaissement prévu ou un paiement d'impôt. Voir ci-dessous.
-- **Caisses** : des affectations de ton argent (réserve fiscale, vie courante, épargne). Une règle de répartition propose, à chaque encaissement, ce qui va dans chaque caisse et les virements à faire, puis la réserve baisse quand tu paies l'URSSAF. Accessible depuis Réglages, carte « Caisses ».
+- **Caisses** : des affectations de ton argent (réserve fiscale, vie courante, épargne). Une règle de répartition propose, à chaque encaissement, ce qui va dans chaque caisse et les virements à faire, puis la réserve baisse quand tu paies l'URSSAF. Accessible depuis l'onglet Caisses ou Réglages, carte « Caisses ».
+- **Tableau de bord** : l'accueil réunit ce que tu dois garder de côté, ton patrimoine net, ton argent réellement disponible, tes caisses, tes prochaines échéances, les rappels « À vérifier » (dont un relevé manquant pour le mois dernier), les indicateurs et le graphique mensuel. Chaque carte mène à sa page.
+- **Patrimoine** : ton patrimoine net (soldes des comptes en euros, biens saisis à la main, moins dettes et impôts dus), sa courbe mensuelle et la liste de tes biens (immobilier, placements, véhicules) avec l'historique de leur valeur. Écrans `/patrimoine` et `/patrimoine/biens`.
+- **Échéances** : URSSAF (retards compris), impôt sur le revenu, CFE, dates clés de la bascule, changements de prix et fins d'abonnements, sur `/echeances`.
+- **Navigation** : une barre latérale à partir de 1024 px de large, sinon quatre onglets (Accueil, Pro, Perso, Caisses) et un bouton « Plus » qui ouvre toutes les pages.
 - **À vérifier** : rappels générés à partir de tes données (ACRE, option VFL, plafonds, devises, sauvegarde).
 - **Activités** : BNC (SSI ou CIPAV), BIC prestations de services, BIC vente.
 

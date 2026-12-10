@@ -15,7 +15,7 @@ Fourth section (`/bascule/dossier`): a document-like page "Dossier pour le RDV c
 
 ## How to get to it (user POV)
 
-- Dock "Bascule", then sub-nav link "Dossier", or `/bascule/dossier`.
+- Mobile: "Plus" sheet, link "Dossier" (or "Bascule", then the sub-nav). Desktop: sidebar link "Dossier". Or `/bascule/dossier`.
 
 ## Driving it with proof CLI and Playwright
 

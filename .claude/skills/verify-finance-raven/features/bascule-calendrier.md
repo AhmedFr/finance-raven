@@ -15,7 +15,7 @@ First section of the Bascule tab (`/bascule/calendrier`): when the micro-entrepr
 
 ## How to get to it (user POV)
 
-- Dock link "Bascule", which redirects to `/bascule/calendrier`.
+- Mobile: "Plus" sheet, link "Bascule". Desktop: sidebar link "Bascule". It leads to `/bascule/calendrier` (`/bascule` redirects there).
 - Sub-nav link "Calendrier" from any Bascule section.
 
 ## Driving it with proof CLI and Playwright

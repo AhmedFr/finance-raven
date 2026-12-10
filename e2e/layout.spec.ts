@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
+import { mainNav } from "./support/nav";
 
 const box = async (l: Locator) => {
   const b = await l.boundingBox();
@@ -41,23 +42,38 @@ test("entry badge tiles share one row at 360px", async ({ page }) => {
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(2);
 });
 
-test("depenses has no horizontal overflow and six dock links fit at 360px", async ({ page }) => {
+const DOCK_LINKS = 4;
+
+test("depenses has no horizontal overflow and the dock of four links and Plus fits at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/depenses");
   await expect(page.getByRole("heading", { name: "Dépenses", level: 1 })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(360);
-  const dock = page.getByRole("navigation", { name: "Navigation principale" });
+  const dock = mainNav(page);
   const links = dock.getByRole("link");
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveCount(DOCK_LINKS);
+  const more = dock.getByRole("button", { name: "Plus", exact: true });
+  await expect(more).toHaveCount(1);
   const boxes = [];
-  for (let i = 0; i < 6; i++) boxes.push(await box(links.nth(i)));
+  for (let i = 0; i < DOCK_LINKS; i++) boxes.push(await box(links.nth(i)));
+  boxes.push(await box(more));
   for (const b of boxes) {
     expect(b.width).toBeGreaterThanOrEqual(44);
     expect(b.height).toBeGreaterThanOrEqual(44);
   }
   const ys = boxes.map((b) => b.y);
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(2);
+});
+
+test("new screens have no horizontal overflow at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of ["/", "/patrimoine", "/patrimoine/biens", "/echeances"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
 });
 
 for (const width of [360, 390]) {
@@ -67,10 +83,10 @@ for (const width of [360, 390]) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/depenses");
       await expect(page.getByRole("heading", { name: "Dépenses", level: 1 })).toBeVisible();
-      const links = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link");
-      await expect(links).toHaveCount(6);
-      for (let i = 0; i < 6; i++) {
-        const label = links.nth(i).locator("span");
+      const items = mainNav(page).locator("a, button");
+      await expect(items).toHaveCount(DOCK_LINKS + 1);
+      for (let i = 0; i < DOCK_LINKS + 1; i++) {
+        const label = items.nth(i).locator("span").first();
         const m = await label.evaluate((el) => ({ text: el.textContent, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
         expect(m.scrollWidth, `dock label "${m.text}" is truncated at ${width}px in ${colorScheme}`).toBeLessThanOrEqual(m.clientWidth);
       }

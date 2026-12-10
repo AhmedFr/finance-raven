@@ -1,0 +1,463 @@
+{
+  "name": "patrimoine",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/decouvrir"
+    },
+    {
+      "expectVisible": "role=button[name=\"J'ai une sauvegarde\"]"
+    },
+    {
+      "shot": "landing"
+    },
+    {
+      "upload": [
+        "input[type=file]",
+        "fixtures/releves/base-backup.json"
+      ]
+    },
+    {
+      "expectVisible": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "shot": "import-sauvegarde-confirmation"
+    },
+    {
+      "click": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Réglages\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Importer un relevé\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Comptes\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Transactions\"]"
+    },
+    {
+      "aria": "reglages-donnees"
+    },
+    {
+      "shot": "reglages-donnees"
+    },
+    {
+      "click": "role=link[name=\"Importer un relevé\"]"
+    },
+    {
+      "expectUrl": "/donnees/import"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "expectText": "Choisis un fichier ou dépose-le ici"
+    },
+    {
+      "aria": "import-vide"
+    },
+    {
+      "shot": "import-vide"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/wise-eur-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Wise EUR"
+      ]
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "p"
+    },
+    {
+      "press": "r"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-wise"
+    },
+    {
+      "shot": "detection-apercu-wise"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-wise"
+    },
+    {
+      "shot": "resume-wise"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/revolut-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Revolut"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-revolut"
+    },
+    {
+      "shot": "detection-apercu-revolut"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-revolut"
+    },
+    {
+      "shot": "resume-revolut"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/lcl-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "LCL"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-lcl"
+    },
+    {
+      "shot": "detection-apercu-lcl"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-lcl"
+    },
+    {
+      "shot": "resume-lcl"
+    },
+    {
+      "expectText": "1 virement"
+    },
+    {
+      "click": "role=button[name=\"Importer un autre relevé\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"statement-file-input\"]"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/indy-2026-11.csv"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "Format à confirmer"
+    },
+    {
+      "fill": [
+        "role=textbox[name=\"Nom du compte\"]",
+        "Indy"
+      ]
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "p"
+    },
+    {
+      "press": "r"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-preview\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"preview-new\"]"
+    },
+    {
+      "aria": "detection-apercu-indy"
+    },
+    {
+      "shot": "detection-apercu-indy"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "aria": "resume-indy"
+    },
+    {
+      "shot": "resume-indy"
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "expectVisible": "[data-testid=\"dashboard-networth\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"networth-total\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"networth-accounts\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"dashboard-available\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"dashboard-deadlines\"]"
+    },
+    {
+      "expectVisible": "role=link[name=\"Voir le patrimoine\"]"
+    },
+    {
+      "aria": "accueil-tableau-de-bord"
+    },
+    {
+      "shot": "accueil-tableau-de-bord"
+    },
+    {
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "expectVisible": "role=dialog[name=\"Toutes les pages\"]"
+    },
+    {
+      "expectVisible": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Biens\"]"
+    },
+    {
+      "aria": "plus-toutes-les-pages"
+    },
+    {
+      "shot": "plus-toutes-les-pages"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Patrimoine\"]"
+    },
+    {
+      "expectUrl": "/patrimoine"
+    },
+    {
+      "expectVisible": "[data-testid=\"patrimoine-total\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"patrimoine-breakdown\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"patrimoine-curve\"]"
+    },
+    {
+      "aria": "patrimoine"
+    },
+    {
+      "shot": "patrimoine"
+    },
+    {
+      "click": "role=link[name=\"Gérer les biens\"]"
+    },
+    {
+      "expectUrl": "/patrimoine/biens"
+    },
+    {
+      "expectText": "Aucun bien enregistré."
+    },
+    {
+      "aria": "biens-vide"
+    },
+    {
+      "shot": "biens-vide"
+    },
+    {
+      "click": "role=button[name=\"Ajouter un bien\"]"
+    },
+    {
+      "expectVisible": "role=dialog"
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Nom\"]",
+        "Voiture test"
+      ]
+    },
+    {
+      "click": "role=dialog >> role=combobox[name=\"Type\"]"
+    },
+    {
+      "press": "V"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Valeur (€)\"]",
+        "8000"
+      ]
+    },
+    {
+      "fill": [
+        "role=dialog >> input[type=\"date\"]",
+        "2026-12-01"
+      ]
+    },
+    {
+      "aria": "bien-formulaire"
+    },
+    {
+      "shot": "bien-formulaire"
+    },
+    {
+      "click": "role=dialog >> role=button[name=\"Enregistrer\"]"
+    },
+    {
+      "expectText": "Bien ajouté"
+    },
+    {
+      "expectVisible": "[data-testid=\"asset-card\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"asset-value\"]"
+    },
+    {
+      "aria": "biens-apres-ajout"
+    },
+    {
+      "shot": "biens-apres-ajout"
+    },
+    {
+      "goto": "/patrimoine"
+    },
+    {
+      "expectVisible": "[data-testid=\"patrimoine-total\"]"
+    },
+    {
+      "expectText": "Voiture test"
+    },
+    {
+      "aria": "patrimoine-avec-bien"
+    },
+    {
+      "shot": "patrimoine-avec-bien"
+    },
+    {
+      "click": "role=button[name=\"Plus\"]"
+    },
+    {
+      "click": "role=dialog[name=\"Toutes les pages\"] >> role=link[name=\"Échéances\"]"
+    },
+    {
+      "expectUrl": "/echeances"
+    },
+    {
+      "expectVisible": "[data-testid=\"deadline-item\"]"
+    },
+    {
+      "aria": "echeances"
+    },
+    {
+      "shot": "echeances"
+    }
+  ]
+}
