@@ -3,6 +3,7 @@ import { useInstanceStatus } from "../../../instance";
 import { AboutSection } from "../AboutSection";
 import { BackupSection } from "../BackupSection";
 import { DangerSection } from "../DangerSection";
+import { DataSection } from "../DataSection";
 import { InstanceSection } from "../InstanceSection";
 import { ProfileSection } from "../ProfileSection";
 import { RatesSection } from "../RatesSection";
@@ -16,6 +17,7 @@ export function SettingsScreen() {
     <>
       <ScreenHeader eyebrow={instance ? "Données sur ton instance" : "Tout reste sur cet appareil"} title="Réglages" />
       <InstanceSection />
+      <DataSection />
       <ProfileSection />
       <SourcesSection />
       <RatesSection />

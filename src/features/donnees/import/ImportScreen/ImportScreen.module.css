@@ -1,0 +1,6 @@
+.section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.title { font-size: 20px; }
+.hint { color: var(--ink-2); font-size: 14px; }
+.error { color: var(--crit); font-weight: 500; }
+.warnings { margin: 0; padding-left: 18px; color: var(--warn); font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

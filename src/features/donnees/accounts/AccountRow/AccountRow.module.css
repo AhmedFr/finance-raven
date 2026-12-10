@@ -1,0 +1,13 @@
+.row {
+  width: 100%; min-height: 44px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; border-radius: var(--radius-tile);
+  grid-template-areas: "names amount" "scope amount";
+  padding: 14px; background: var(--surface); border: 1px solid var(--line);
+}
+.names { grid-area: names; display: flex; flex-direction: column; min-width: 0; }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 12px; color: var(--ink-2); font-weight: 400; overflow-wrap: anywhere; }
+.note { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.amount { grid-area: amount; display: flex; flex-direction: column; align-items: flex-end; min-width: 0; }
+.balance { font-size: 18px; white-space: nowrap; }
+.scope { grid-area: scope; justify-self: start; }

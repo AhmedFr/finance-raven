@@ -1,0 +1,2 @@
+.screen { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }
+.head { display: flex; flex-direction: column; gap: 16px; }

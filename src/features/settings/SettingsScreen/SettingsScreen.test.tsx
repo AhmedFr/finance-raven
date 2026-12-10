@@ -19,7 +19,7 @@ beforeEach(() => {
 describe("SettingsScreen", () => {
   it("renders every section", () => {
     render(<MemoryRouter><SettingsScreen /></MemoryRouter>);
-    for (const name of ["Profil", "Sources", "Sauvegarde", "Partager l'app", "Zone sensible", "À propos"]) {
+    for (const name of ["Données", "Profil", "Sources", "Sauvegarde", "Partager l'app", "Zone sensible", "À propos"]) {
       expect(screen.getByRole("region", { name })).toBeInTheDocument();
     }
     expect(screen.getByText("Taux avancés")).toBeInTheDocument();

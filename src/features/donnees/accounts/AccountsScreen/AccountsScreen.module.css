@@ -1,0 +1,10 @@
+.section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.actions { display: flex; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.empty { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; color: var(--ink-2); }
+.link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-btn);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none;
+}
+.hint { color: var(--ink-2); font-size: 14px; }
+.error { color: var(--crit); font-weight: 500; }

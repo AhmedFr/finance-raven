@@ -1,0 +1,10 @@
+.card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px;
+  border-radius: var(--radius-tile); background: var(--lime-soft); color: var(--lime-ink); min-width: 0;
+}
+.text { display: flex; flex-direction: column; min-width: 0; }
+.title { overflow-wrap: anywhere; }
+.sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 12px; opacity: 0.75; }
+.amount { white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .card { background: var(--surface-2); color: var(--ink); } }

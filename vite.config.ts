@@ -2,10 +2,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import type { Plugin } from "vite";
+
+const previewLikeVercel = (): Plugin => ({
+  name: "preview-like-vercel",
+  configurePreviewServer(server) {
+    server.middlewares.use("/api/instance", (_req, res) => {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/html");
+      res.end("<!doctype html><title>finance-raven</title>");
+    });
+  },
+});
 
 export default defineConfig({
   plugins: [
     react(),
+    previewLikeVercel(),
     VitePWA({
       registerType: "prompt",
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png", "logo.svg"],

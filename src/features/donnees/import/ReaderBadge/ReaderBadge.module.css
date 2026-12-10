@@ -1,0 +1,2 @@
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.line { font-weight: 500; overflow-wrap: anywhere; }

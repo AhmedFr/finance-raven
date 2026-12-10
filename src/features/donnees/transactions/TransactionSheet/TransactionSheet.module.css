@@ -1,0 +1,8 @@
+.body { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.details dt { color: var(--ink-2); font-size: 13px; }
+.details dd { margin: 0; }
+.value { overflow-wrap: anywhere; }
+.section { display: flex; flex-direction: column; gap: 10px; }
+.title { font-size: 16px; font-weight: 500; }
+.error { color: var(--crit); font-weight: 500; }
