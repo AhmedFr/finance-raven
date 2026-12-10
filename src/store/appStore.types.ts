@@ -2,6 +2,7 @@ import type {
   AccountantQuestion, Activity, ActivityRates, AnnualCharge, BasculeData, Entry, PaidFlags, PaymentLag, Profile,
   ProjectionSegment, Source, StatusScenario,
 } from "../domain/model.types";
+import type { ExpensesData, Purchase, Subscription, SubscriptionPrice } from "../domain/expenses/expenses.types";
 
 export interface AppData {
   profile: Profile;
@@ -9,6 +10,7 @@ export interface AppData {
   entries: Entry[];
   paid: PaidFlags;
   bascule: BasculeData;
+  expenses: ExpensesData;
 }
 
 export interface AppState extends AppData {
@@ -24,6 +26,10 @@ export type ActivityInput = Omit<Activity, "id">;
 export type SegmentInput = Omit<ProjectionSegment, "id">;
 export type ChargeInput = Omit<AnnualCharge, "id">;
 export type ScenarioPatch = Partial<Omit<StatusScenario, "year">>;
+export type PurchaseInput = Omit<Purchase, "id">;
+export type PriceInput = Omit<SubscriptionPrice, "id">;
+export type SubscriptionInput = Omit<Subscription, "id" | "prices"> & { prices: PriceInput[] };
+export type SubscriptionPatch = Partial<Omit<Subscription, "id" | "prices">>;
 
 export interface AppActions {
   completeOnboarding(profile: Profile, sources: Source[]): void;
@@ -57,6 +63,15 @@ export interface AppActions {
   removeCharge(id: string): void;
   setAccountantMeetingDate(date: string | null): void;
   setGoals(text: string): void;
+  addPurchase(input: PurchaseInput): Purchase;
+  updatePurchase(id: string, patch: Partial<PurchaseInput>): void;
+  removePurchase(id: string): void;
+  addSubscription(input: SubscriptionInput): Subscription;
+  updateSubscription(id: string, patch: SubscriptionPatch): void;
+  removeSubscription(id: string): void;
+  changeSubscriptionPrice(id: string, price: PriceInput): void;
+  removeSubscriptionPrice(id: string, priceId: string): void;
+  cancelSubscription(id: string, endDate: string | null): void;
 }
 
 export type AppStore = AppState & AppActions;

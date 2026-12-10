@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serializeBackup } from "../../../backup/backup";
 import { makeEntry, makeProfile } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
-import { defaultBascule, initialState } from "../../../store/defaults";
+import { defaultBascule, defaultExpenses, initialState } from "../../../store/defaults";
 import { ImportBackupButton } from "./ImportBackupButton";
 
 const file = (text: string) => new File([text], "backup.json", { type: "application/json" });
@@ -27,6 +27,7 @@ describe("ImportBackupButton", () => {
       entries: [makeEntry({ sourceId: "s1" }), makeEntry({ sourceId: "s1" })],
       paid: { urssaf: {}, ir: {}, cfe: {} },
       bascule: defaultBascule(),
+      expenses: defaultExpenses(),
     }, new Date());
     render(<ImportBackupButton onImported={onImported} />);
     await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));

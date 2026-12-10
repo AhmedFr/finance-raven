@@ -11,12 +11,12 @@ import { ImportBackupButton } from "../../backup/ImportBackupButton";
 import styles from "./BackupSection.module.css";
 
 export function BackupSection() {
-  const { profile, sources, entries, paid, bascule, lastExportAt, markExported } = useAppStore(
-    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, lastExportAt: s.lastExportAt, markExported: s.markExported })),
+  const { profile, sources, entries, paid, bascule, expenses, lastExportAt, markExported } = useAppStore(
+    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, lastExportAt: s.lastExportAt, markExported: s.markExported })),
   );
   const exportNow = async () => {
     const now = new Date();
-    const saved = await saveFile(`finance-raven-${todayIso(now)}.json`, serializeBackup({ profile, sources, entries, paid, bascule }, now));
+    const saved = await saveFile(`finance-raven-${todayIso(now)}.json`, serializeBackup({ profile, sources, entries, paid, bascule, expenses }, now));
     if (saved) markExported(now.toISOString());
   };
   return (

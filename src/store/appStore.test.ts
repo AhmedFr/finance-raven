@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { makeProfile } from "../domain/testing/fixtures";
 import { STORAGE_KEY } from "./appStore.constants";
 import { useAppStore } from "./appStore";
-import { defaultBascule, initialState } from "./defaults";
+import { defaultBascule, defaultExpenses, initialState } from "./defaults";
 import { migrateState } from "./migrate";
 
 const store = () => useAppStore.getState();
@@ -51,7 +51,7 @@ describe("appStore", () => {
   });
 
   it("imports data and resets", () => {
-    store().importData({ profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule() });
+    store().importData({ profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses() });
     expect(store().onboarded).toBe(true);
     store().resetAll();
     expect(store().onboarded).toBe(false);
@@ -75,8 +75,15 @@ describe("appStore", () => {
     expect(s.paid).toEqual({ urssaf: {}, ir: {}, cfe: {} });
   });
 
+  it("resets expenses and loads demo expenses", () => {
+    store().loadDemo("2026-10-09");
+    expect(store().expenses.subscriptions.length).toBeGreaterThan(0);
+    store().resetAll();
+    expect(store().expenses).toEqual(defaultExpenses());
+  });
+
   it("rehydrates when another tab writes the storage key", () => {
-    const next = { state: { ...initialState("2026-10-09"), onboarded: true }, version: 2 };
+    const next = { state: { ...initialState("2026-10-09"), onboarded: true }, version: 3 };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
     expect(store().onboarded).toBe(true);
