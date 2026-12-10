@@ -8,7 +8,7 @@ import { ShareControl } from "../ShareControl";
 import { SIM_FR as T } from "../simulator.constants";
 import styles from "./SimulatorControls.module.css";
 
-export function SimulatorControls({ years, year, values, revenueHint, onYearChange, onChange, onReset }: SimulatorControlsProps) {
+export function SimulatorControls({ years, year, values, revenueHint, chargesHint, onYearChange, onChange, onReset }: SimulatorControlsProps) {
   const yearId = useId();
   return (
     <>
@@ -21,7 +21,7 @@ export function SimulatorControls({ years, year, values, revenueHint, onYearChan
         <NumberControl label={T.revenue} value={values.revenue} hint={revenueHint} onCommit={(v) => onChange({ revenueOverride: v })} />
         <ShareControl label={T.salaryShare} value={values.salaryShare} onChange={(v) => onChange({ salaryShare: v })} />
         <ShareControl label={T.dividendShare} value={values.dividendShare} onChange={(v) => onChange({ dividendShare: v })} />
-        <NumberControl label={T.charges} value={values.annualCharges} onCommit={(v) => onChange({ annualCharges: v })} />
+        <NumberControl label={T.charges} value={values.annualCharges} hint={chargesHint} onCommit={(v) => onChange({ annualCharges: v })} />
         <NumberControl label={T.parts} value={values.fiscalParts} step={0.5} onCommit={(v) => onChange({ fiscalParts: v })} />
         <NumberControl label={T.other} value={values.otherHouseholdIncome} onCommit={(v) => onChange({ otherHouseholdIncome: v })} />
       </div>

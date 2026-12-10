@@ -14,6 +14,7 @@ export function SimulatorSection() {
       <p className={styles.lede}>{T.lede}</p>
       <SimulatorControls
         years={sim.years} year={sim.year} values={sim.input} revenueHint={sim.revenueHint}
+        chargesHint={sim.chargesHint}
         onYearChange={sim.setYear} onChange={sim.patch} onReset={sim.reset}
       />
       {sim.results === null ? (

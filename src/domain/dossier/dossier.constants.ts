@@ -6,6 +6,7 @@ export const CSV_FILENAMES = {
   situation: "situation.csv",
   ca: "ca-par-annee.csv",
   charges: "charges.csv",
+  proExpenses: "depenses-pro.csv",
   simulator: "simulateur.csv",
   assumptions: "simulateur-hypotheses.csv",
   questions: "questions.csv",
@@ -15,6 +16,7 @@ export const CSV_HEADERS = {
   situation: ["Rubrique", "Valeur"],
   ca: ["Année", "Client", "Devise", "Type", "Montant en devise", "Montant en EUR"],
   charges: ["Année", "Libellé", "Montant en EUR"],
+  proExpenses: ["Année", "Type", "Date", "Libellé", "Catégorie", "Montant en devise", "Devise", "Montant en EUR"],
   simulator: [
     "Année", "Option", "Disponible", "Net dans ta poche (bas)", "Net dans ta poche", "Net dans ta poche (haut)",
     "Reste dans la société", "Rémunération", "Dividendes", "Cotisations", "Impôt sur le revenu", "Impôt sur les sociétés",

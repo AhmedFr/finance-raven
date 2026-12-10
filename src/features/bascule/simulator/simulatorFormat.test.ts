@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusResult } from "../../../domain/statuses/statuses.types";
-import { bestOption, calendarHint, defaultYear, distinctAssumptions, formatRange } from "./simulatorFormat";
+import { bestOption, calendarHint, chargesHint, defaultYear, distinctAssumptions, formatRange } from "./simulatorFormat";
 
 const result = (option: StatusResult["option"], mid: number, over: Partial<StatusResult> = {}): StatusResult => ({
   option, label: option, available: true, warnings: [], netInPocket: { low: mid - 1, mid, high: mid + 1 },
@@ -25,6 +25,10 @@ describe("simulatorFormat", () => {
     expect(calendarHint(undefined)).toMatch(/aucun/);
     const hint = calendarHint({ year: 2027, caReal: 1000, caPlanned: 2000, caProjected: 3000, caTotal: 6000 } as never);
     expect(hint).toMatch(/réel.*prévu.*projeté/);
+  });
+  it("explains the default charges as dossier charges plus pro expenses", () => {
+    const hint = chargesHint({ manual: 600, pro: { year: 2026, purchases: 300, subscriptions: 100, total: 400 } });
+    expect(hint).toMatch(/^Par défaut : charges du dossier 600\s€ \+ dépenses pro 400\s€$/);
   });
   it("defaults to the current year when listed, else the first", () => {
     expect(defaultYear([2026, 2027], "2027-03-01")).toBe(2027);

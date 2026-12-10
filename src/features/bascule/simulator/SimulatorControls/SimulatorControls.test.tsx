@@ -9,6 +9,7 @@ const props = (over: Partial<SimulatorControlsProps> = {}): SimulatorControlsPro
   year: 2027,
   values: { year: 2027, revenue: 60000, annualCharges: 1000, salaryShare: 0.5, dividendShare: 0.25, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi" },
   revenueHint: "Calendrier : 60 000 €",
+  chargesHint: "Par défaut : charges du dossier 600 € + dépenses pro 400 €",
   onYearChange: vi.fn(),
   onChange: vi.fn(),
   onReset: vi.fn(),
@@ -26,6 +27,7 @@ describe("SimulatorControls", () => {
     expect(screen.getByLabelText("Parts fiscales")).toHaveAttribute("step", "0.5");
     expect(screen.getByLabelText("Autres revenus du foyer")).toHaveValue(0);
     expect(screen.getByText("Calendrier : 60 000 €")).toBeInTheDocument();
+    expect(screen.getByText(/Par défaut : charges du dossier 600/)).toBeInTheDocument();
   });
   it("emits scenario patches", async () => {
     const p = props();

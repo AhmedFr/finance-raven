@@ -1,4 +1,5 @@
 import type { ExitYear } from "../../../domain/exit/exit.types";
+import type { ProExpensesYear } from "../../../domain/expenses/expenses.types";
 import { formatEur } from "../../../domain/format/format";
 import type { Assumption, Range, StatusResult } from "../../../domain/statuses/statuses.types";
 
@@ -20,6 +21,10 @@ export function calendarHint(year: ExitYear | undefined): string {
   if (!year) return "Calendrier : aucun encaissement pour cette année.";
   const split = `réel ${formatEur(year.caReal)}, prévu ${formatEur(year.caPlanned)}, projeté ${formatEur(year.caProjected)}`;
   return `Calendrier : ${formatEur(year.caTotal)} (${split})`;
+}
+
+export function chargesHint(c: { manual: number; pro: ProExpensesYear }): string {
+  return `Par défaut : charges du dossier ${formatEur(c.manual)} + dépenses pro ${formatEur(c.pro.total)}`;
 }
 
 export function defaultYear(years: number[], today: string): number {

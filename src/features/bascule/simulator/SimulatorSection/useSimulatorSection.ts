@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import type { ScenarioPatch } from "../../../../store/appStore.types";
 import { useAppStore } from "../../../../store/appStore";
 import { useBasculeModel } from "../../useBasculeModel";
-import { buildSimulationInput } from "../simulationInput";
-import { bestOption, calendarHint, defaultYear, distinctAssumptions } from "../simulatorFormat";
+import { buildSimulationInput, defaultCharges } from "../simulationInput";
+import { bestOption, calendarHint, chargesHint, defaultYear, distinctAssumptions } from "../simulatorFormat";
 import { useStatusEngine } from "../useStatusEngine";
 
 export const CALENDAR_SCENARIO: ScenarioPatch = {
@@ -29,6 +29,7 @@ export function useSimulatorSection() {
     best: results ? bestOption(results) : null,
     assumptions: results ? distinctAssumptions(results) : [],
     revenueHint: calendarHint(model.calendar.years.find((y) => y.year === year)),
+    chargesHint: chargesHint(defaultCharges(model, year)),
     patch: (patch: ScenarioPatch) => updateScenario(year, patch),
     reset: () => updateScenario(year, CALENDAR_SCENARIO),
   };
