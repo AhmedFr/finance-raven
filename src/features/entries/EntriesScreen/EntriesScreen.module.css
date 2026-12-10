@@ -4,7 +4,7 @@
   padding: 36px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--ink-2);
 }
 .fab {
-  position: fixed; z-index: 21; right: max(var(--gutter), calc((100vw - 1080px) / 2 + var(--gutter)));
+  position: fixed; z-index: 21; right: max(var(--content-pad), calc((100vw - var(--sidebar-w) - var(--content-max)) / 2 + var(--content-pad)));
   bottom: calc(var(--dock-h) + 26px + env(safe-area-inset-bottom));
   width: 60px; height: 60px; border-radius: 50%; border: 0;
   background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; cursor: pointer;

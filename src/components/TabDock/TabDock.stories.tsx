@@ -13,3 +13,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const BasculeActive: Story = { parameters: { route: "/bascule/calendrier" } };
+
+export const MoreActive: Story = { parameters: { route: "/patrimoine" } };

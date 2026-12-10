@@ -1,0 +1,11 @@
+.nav { display: flex; flex-direction: column; gap: 18px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { margin: 0; padding: 0 4px; font: 600 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.eyebrowActive { color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink); text-decoration: none; font: 500 14px var(--font-body);
+}
+.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.active { background: var(--lime); color: var(--lime-ink); font-weight: 600; }

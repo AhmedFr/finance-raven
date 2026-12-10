@@ -6,10 +6,13 @@
   background: var(--dock-bg); box-shadow: var(--shadow-float);
 }
 .item {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border-radius: 999px; color: var(--dock-ink); text-decoration: none; font: 500 10.5px var(--font-body);
+  flex: 1; min-width: 44px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: none; cursor: pointer;
+  border-radius: 999px; color: var(--dock-ink); text-decoration: none; font: 500 11px var(--font-body);
   transition: background 0.2s, color 0.2s;
 }
-.label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.item:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.label { padding: 0 2px; white-space: nowrap; }
 .active { background: var(--lime); color: var(--lime-ink); }
-@media (max-width: 400px) { .dock { width: calc(100% - 16px); } .item { font-size: 10px; } .label { padding: 0; } }
+.active:focus-visible { outline-color: var(--lime-ink); }
+@media (max-width: 400px) { .dock { width: calc(100% - 16px); } .item { font-size: 10.5px; } .label { padding: 0; } }

@@ -1,4 +1,9 @@
+.shell { min-height: 100dvh; }
+.column { min-width: 0; }
 .main {
-  max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--section-gap);
+  max-width: var(--content-max); margin: 0 auto; display: flex; flex-direction: column; gap: var(--section-gap);
   padding: calc(20px + env(safe-area-inset-top)) var(--gutter) calc(var(--dock-h) + 44px + env(safe-area-inset-bottom));
 }
+.desktop { display: flex; align-items: flex-start; }
+.desktop .column { flex: 1 1 0; }
+.desktop .main { padding: 32px var(--content-pad) 64px; }
