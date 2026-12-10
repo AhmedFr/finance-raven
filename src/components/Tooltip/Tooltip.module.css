@@ -1,0 +1,7 @@
+.anchor { display: block; }
+.tooltip {
+  position: fixed; transform: translateY(-50%); z-index: 40; pointer-events: none; white-space: nowrap;
+  padding: 4px 8px; border-radius: 6px; background: var(--dark); color: var(--on-dark); font: 500 12px var(--font-body);
+}
+@media (prefers-reduced-motion: no-preference) { .tooltip { animation: fade-in 125ms ease-out; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

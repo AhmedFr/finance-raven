@@ -1,22 +1,8 @@
 .sidebar {
-  position: sticky; top: 0; align-self: flex-start; height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
-  width: 248px; flex: none; box-sizing: border-box; padding: 24px 12px 32px;
-  display: flex; flex-direction: column; gap: 20px;
-  background: var(--surface); border-right: 1px solid var(--line);
+  position: sticky; top: 0; align-self: flex-start; display: flex; flex-direction: column; flex: none;
+  height: 100dvh; width: var(--sidebar-w-full, 256px); background: var(--bg); border-right: 1px solid var(--line);
 }
-.brand { margin: 0; padding: 0 12px; font: 600 18px var(--font-display); color: var(--ink); }
-.group { display: flex; flex-direction: column; gap: 4px; }
-.eyebrow {
-  display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 12px;
-  font: 600 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
-}
-.eyebrowActive { color: var(--ink); }
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.link {
-  display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--radius-btn);
-  color: var(--ink-2); text-decoration: none; font: 400 14px var(--font-body);
-  transition: background 0.2s, color 0.2s;
-}
-.link:hover { background: var(--surface-2); color: var(--ink); }
-.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.active, .active:hover { background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+.sidebar[data-collapsed="true"] { width: var(--sidebar-w-icon, 48px); }
+@media (prefers-reduced-motion: no-preference) { .sidebar { transition: width 180ms cubic-bezier(0.23, 1, 0.32, 1); } }
+.content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px; display: flex; flex-direction: column; gap: 12px; }
+.sidebar[data-collapsed="true"] .content { gap: 8px; overflow-x: hidden; }

@@ -1,0 +1,47 @@
+# finance-raven: interface system
+
+Decisions taken while redesigning the navigation (feat/sidebar). Read before touching a screen; add a pattern when it is used twice.
+
+## Direction
+
+- Who: a French micro-entrepreneur checking money between two client jobs, often on the phone, sometimes at a desk with the bank statement open. Knows little about accounting, needs to know where things are and what is waiting.
+- Feel: a quiet ledger. White paper and warm gray, black ink, one lime highlighter stroke for "here" and "this matters". Ramp-like restraint: structure through spacing, weight and tone, not boxes.
+- Signature: the lime highlighter. Used as the big "À garder" hero on the dashboard and, in the navigation, only as a 3x14 px marker on the current page. Figures (counts, amounts) in IBM Plex Mono, tabular.
+
+## Tokens (src/styles/tokens.css)
+
+- Surfaces: `--bg` (canvas, also the sidebar), `--surface`, `--surface-2` (warm gray #F4F2F0), `--chip`.
+- Ink: `--ink`, `--ink-2` (60 %), `--ink-3` (meta), `--line` (10 %), `--line-soft` (6 %).
+- Accent: `--lime` only; `--lime-ink` on lime.
+- Status: `--good`, `--warn`, `--crit` with `-soft` fills.
+- Navigation states: `--nav-hover` (ink 4 %, white 5 % dark), `--nav-active` (ink 6 %, white 8 % dark).
+- Widths: `--sidebar-w-full` 256 px, `--sidebar-w-icon` 48 px, `--sidebar-w` follows `html[data-sidebar]` from 1024 px (Toast and floating buttons read it).
+- Fonts: Geist for text, IBM Plex Mono for figures and the "fr" mark.
+
+## Depth and spacing
+
+- Depth: tonal shifts and hairlines (`--line`, `--line-soft`). No black borders, no drop shadow in navigation. Shadows only for floating things (dock, sheet, toast): `--shadow-float`.
+- Base unit 4 px; navigation uses 8 px paddings, 12 px between groups, 32 px rows.
+- Radius: `--radius-btn` 8 px for rows and buttons, 6 px for small marks and tooltips, 9 px pill for badges.
+
+## Navigation patterns
+
+### Sidebar (desktop, >= 1024 px), shadcn anatomy
+
+- Container: sticky, 100dvh, own scroll in the content part only, background `--bg`, `border-right: 1px solid var(--line)`. 256 px expanded, 48 px in icon mode, width transition 180 ms cubic-bezier(0.23, 1, 0.32, 1), none under reduced motion.
+- Header: 56 px, 12 px padding. Mark 24 px lime square radius 6 with "fr" mono 11/600, name 14/600, mode line 12/400 `--ink-3` ("Local · Sur cet appareil" or "Instance" + 6 px sync dot + label). Trigger 28 px ghost button at the right.
+- Group label: 28 px, 11/500 uppercase, tracking 0.06em, `--ink-3`, button with chevron (rotates -90deg closed). The group of the current page is forced open, `aria-disabled`, chevron hidden. Open state persisted in `localStorage["finance-raven:sidebar"]`.
+- Menu item: 32 px, 8 px padding, 8 px gap, icon 16 px stroke 1.75 `--ink-3`, label 14/400 `--ink-2`. Hover `--nav-hover` + ink. Current: `--nav-active`, 500, ink, lime marker 3x14 px radius 2 at left 0. Parent of the current child: 500 ink, no fill, no marker (active trail).
+- Sub menu: 16 px indent, hairline `--line` on the left, 28 px rows 13 px. Opens on its parent's route or by the "Sous-pages de X" toggle (persisted).
+- Badge: mono 11/500 tabular, 18 px high, pill, `--chip` / ink; overdue uses `--crit-soft` / `--crit`. Sibling of the link, linked by `aria-describedby`, hidden at 0, "99+" above 99. Icon mode: 6 px dot on the icon.
+- Footer: hairline `--line-soft` on top, Réglages, Notifications, Guide; instance mode adds a 40 px account row (24 px chip avatar, e-mail 13/400, logout icon button).
+- Icon mode: icons only, labels kept as visually hidden text (accessible names never change), tooltip on hover (300 ms) and focus (immediate): `--dark` / `--on-dark` 12/500, 4x8 padding, radius 6, opacity fade 125 ms. Cmd/Ctrl+B and an 8 px rail on the right edge toggle it.
+
+### Mobile (< 1024 px)
+
+- Floating dark dock: four section tabs + "Plus", 44 px targets. A 6 px lime dot on a tab when its section has a count.
+- "Toutes les pages" sheet: same IA as the sidebar in 44 px rows (icon 18 px, label, badge), children indented under their parent with a hairline, an "Application" group last (Réglages, Notifications, Guide). Hover styles only under `(hover: hover)`.
+
+### Tour anchors
+
+Stable `data-tour` attributes: `sidebar`, `nav-group-<section>`, `nav-guide`, `dock-<section>`, `dock-more`, `sheet-group-<section>`, `sheet-group-application`.

@@ -2,9 +2,15 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import type { NavBadges } from "../../app/navigation";
+import { navEntries } from "../../app/navigation";
 import { TabDock } from "./TabDock";
 
-const renderAt = (path: string) => render(<MemoryRouter initialEntries={[path]}><TabDock /></MemoryRouter>);
+const NO_BADGES: NavBadges = { deadlinesOverdue: 0, toClassify: 0, toDistribute: 0, controlTodo: 0 };
+
+const renderAt = (path: string, badges: NavBadges = NO_BADGES) => render(<MemoryRouter initialEntries={[path]}><TabDock badges={badges} /></MemoryRouter>);
+
+const dots = (el: HTMLElement) => el.querySelectorAll("[aria-hidden=\"true\"]:not(svg)").length;
 
 describe("TabDock", () => {
   it("renders 4 tab links and a Plus button in the main navigation", () => {
@@ -43,6 +49,38 @@ describe("TabDock", () => {
     expect(screen.getByRole("dialog", { name: "Toutes les pages" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Règle de répartition" })).toBeInTheDocument();
     expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Accueil", current: "page" })).toBeInTheDocument();
+  });
+
+  it("highlights Plus on the settings page", () => {
+    renderAt("/reglages");
+    expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("tags the tabs and Plus for the tour", () => {
+    renderAt("/");
+    expect(screen.getByRole("link", { name: "Pro" })).toHaveAttribute("data-tour", "dock-pro");
+    expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("data-tour", "dock-more");
+  });
+
+  it("shows no dot without badges", () => {
+    renderAt("/");
+    expect(dots(screen.getByRole("link", { name: "Pro" }))).toBe(0);
+    expect(dots(screen.getByRole("button", { name: "Plus" }))).toBe(0);
+  });
+
+  it("shows a dot only on the tabs whose section has badges", () => {
+    renderAt("/", { deadlinesOverdue: 2, toClassify: 0, toDistribute: 0, controlTodo: 4 });
+    expect(dots(screen.getByRole("link", { name: "Pro" }))).toBe(1);
+    expect(dots(screen.getByRole("link", { name: "Accueil" }))).toBe(1);
+    expect(dots(screen.getByRole("link", { name: "Perso" }))).toBe(0);
+    expect(dots(screen.getByRole("button", { name: "Plus" }))).toBe(0);
+  });
+
+  it("lists every destination in the sheet", async () => {
+    renderAt("/");
+    await userEvent.click(screen.getByRole("button", { name: "Plus" }));
+    const dialog = screen.getByRole("dialog");
+    for (const { page } of navEntries()) expect(within(dialog).getByRole("link", { name: page.label })).toBeInTheDocument();
   });
 
   it("closes on Escape and returns focus to Plus", async () => {

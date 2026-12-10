@@ -1,34 +1,27 @@
-import { Link } from "react-router";
 import { NAV_SECTIONS, useActiveNav } from "../../app/navigation";
-import { cx } from "../../lib/cx";
+import { SIDEBAR_CONTENT_ID } from "./Sidebar.constants";
+import type { SidebarProps } from "./Sidebar.types";
+import { SidebarFooter } from "./SidebarFooter";
+import { SidebarGroup } from "./SidebarGroup";
+import { SidebarHeader } from "./SidebarHeader";
+import { SidebarRail } from "./SidebarRail";
+import { useSidebarRoot } from "./useSidebarRoot";
 import styles from "./Sidebar.module.css";
 
-export function Sidebar() {
-  const { page: current, sectionId } = useActiveNav();
+export function Sidebar({ badges }: SidebarProps) {
+  const active = useActiveNav();
+  const { collapsed, toggleCollapsed } = useSidebarRoot();
+  const toggle = { collapsed, controls: SIDEBAR_CONTENT_ID, onToggle: toggleCollapsed };
   return (
-    <nav className={styles.sidebar} aria-label="Navigation principale">
-      <p className={styles.brand}>finance-raven</p>
-      {NAV_SECTIONS.map((section) => {
-        const labelId = `sidebar-section-${section.id}`;
-        const Icon = section.icon;
-        return (
-          <div key={section.id} className={styles.group} data-active={section.id === sectionId || undefined}>
-            <p id={labelId} className={cx(styles.eyebrow, section.id === sectionId && styles.eyebrowActive)}>
-              <Icon size={14} aria-hidden="true" />
-              {section.label}
-            </p>
-            <ul className={styles.list} aria-labelledby={labelId}>
-              {section.pages.map((page) => (
-                <li key={page.to}>
-                  <Link to={page.to} className={cx(styles.link, page.to === current?.to && styles.active)} aria-current={page.to === current?.to ? "page" : undefined}>
-                    {page.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
+    <nav className={styles.sidebar} aria-label="Navigation principale" data-collapsed={collapsed} data-tour="sidebar">
+      <SidebarHeader {...toggle} />
+      <div id={SIDEBAR_CONTENT_ID} className={styles.content}>
+        {NAV_SECTIONS.map((section) => (
+          <SidebarGroup key={section.id} section={section} active={active} badges={badges} collapsed={collapsed} />
+        ))}
+      </div>
+      <SidebarFooter active={active} badges={badges} collapsed={collapsed} />
+      <SidebarRail {...toggle} />
     </nav>
   );
 }
