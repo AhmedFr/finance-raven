@@ -12,7 +12,7 @@ The entries screen at `/encaissements`: receipts grouped by month, received or p
 
 ## How to get to it (user POV)
 
-- Dock link "Encaissements", or `/encaissements`.
+- Dock link shown as "Entrées" (accessible name "Encaissements"), or `/encaissements`.
 
 ## Driving it with proof CLI and Playwright
 

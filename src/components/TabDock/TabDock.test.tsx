@@ -15,7 +15,16 @@ describe("TabDock", () => {
   it("puts Bascule between Impôts and Réglages and keeps it active on its sub-routes", () => {
     render(<MemoryRouter initialEntries={["/bascule/simulateur"]}><TabDock /></MemoryRouter>);
     const names = screen.getAllByRole("link").map((l) => l.textContent);
-    expect(names).toEqual(["Accueil", "Encaissements", "Dépenses", "Impôts", "Bascule", "Réglages"]);
+    expect(names).toEqual(["Accueil", "Entrées", "Dépenses", "Impôts", "Bascule", "Réglages"]);
     expect(screen.getByRole("link", { name: "Bascule" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("shows Entrées for Encaissements while keeping its accessible name", () => {
+    render(<MemoryRouter><TabDock /></MemoryRouter>);
+    const link = screen.getByRole("link", { name: "Encaissements" });
+    expect(link).toHaveTextContent("Entrées");
+    expect(link).toHaveAttribute("aria-label", "Encaissements");
+    expect(screen.getByRole("link", { name: "Accueil" })).not.toHaveAttribute("aria-label");
+    expect(screen.getAllByRole("link").map((l) => l.getAttribute("aria-label") ?? l.textContent)).toEqual(["Accueil", "Encaissements", "Dépenses", "Impôts", "Bascule", "Réglages"]);
   });
 });
