@@ -1,3 +1,4 @@
+import { isCalendarDate, normalizeHistory } from "../domain/assets";
 import { z } from "zod";
 import { statementsDataSchema } from "../domain/statements/statements.schema";
 
@@ -157,6 +158,17 @@ export const caissesSchema = z.object({
   dismissed: z.array(z.string()),
 });
 
+const assetValueSchema = z.object({ id: z.string().min(1), date: isoDate.refine(isCalendarDate), amount: z.number().finite().min(0) });
+
+export const assetSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  kind: z.enum(["immobilier", "placement", "vehicule", "autre"]),
+  valueHistory: z.array(assetValueSchema).min(1).transform(normalizeHistory),
+});
+
+export const patrimoineSchema = z.object({ assets: z.array(assetSchema) });
+
 const baseData = z.object({
   profile,
   sources: z.array(source),
@@ -209,7 +221,9 @@ export const budgetSchema = z.object({
   debts: z.array(debt),
 });
 
-export const appDataSchema = appDataV5Schema.extend({ budget: budgetSchema });
+export const appDataV6Schema = appDataV5Schema.extend({ budget: budgetSchema });
+
+export const appDataSchema = appDataV6Schema.extend({ patrimoine: patrimoineSchema });
 
 const header = { app: z.literal("finance-raven"), exportedAt: z.string() };
 
@@ -219,5 +233,6 @@ export const backupSchema = z.discriminatedUnion("version", [
   z.object({ ...header, version: z.literal(3), data: appDataV4Schema }),
   z.object({ ...header, version: z.literal(4), data: appDataV4Schema.extend({ statements: statementsDataSchema }) }),
   z.object({ ...header, version: z.literal(5), data: appDataV5Schema.extend({ statements: statementsDataSchema }) }),
-  z.object({ ...header, version: z.literal(6), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(6), data: appDataV6Schema.extend({ statements: statementsDataSchema }) }),
+  z.object({ ...header, version: z.literal(7), data: appDataSchema.extend({ statements: statementsDataSchema }) }),
 ]);

@@ -7,6 +7,7 @@ import { account, transaction } from "../../../data/statements/testing/statement
 import { useStatementsStore } from "../../../data/statements/statementsStore";
 import { makeEntry, makeProfile } from "../../../domain/testing/fixtures";
 import { useAppStore } from "../../../store/appStore";
+import { defaultPatrimoine } from "../../../domain/assets";
 import { defaultCaisses } from "../../../domain/caisses";
 import { defaultBudget } from "../../../domain/budget";
 import { defaultBascule, defaultExpenses, initialState } from "../../../store/defaults";
@@ -39,7 +40,7 @@ const backupText = () => serializeBackup({
   entries: [makeEntry({ sourceId: "s1" })],
   paid: { urssaf: {}, ir: {}, cfe: {} },
   bascule: defaultBascule(),
-  expenses: defaultExpenses(), caisses: defaultCaisses(), budget: defaultBudget(),
+  expenses: defaultExpenses(), caisses: defaultCaisses(), patrimoine: defaultPatrimoine(), budget: defaultBudget(),
 }, EMPTY_STATEMENTS_DATA, new Date());
 
 describe("ImportBackupButton", () => {
@@ -58,7 +59,7 @@ describe("ImportBackupButton", () => {
       entries: [makeEntry({ sourceId: "s1" }), makeEntry({ sourceId: "s1" })],
       paid: { urssaf: {}, ir: {}, cfe: {} },
       bascule: defaultBascule(),
-      expenses: defaultExpenses(), caisses: defaultCaisses(), budget: defaultBudget(),
+      expenses: defaultExpenses(), caisses: defaultCaisses(), patrimoine: defaultPatrimoine(), budget: defaultBudget(),
     }, EMPTY_STATEMENTS_DATA, new Date());
     render(<ImportBackupButton onImported={onImported} />);
     await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));
@@ -94,7 +95,7 @@ describe("ImportBackupButton", () => {
   it("replaces the local statements data when the backup carries statements", async () => {
     const statements = { ...EMPTY_STATEMENTS_DATA, accounts: [account()], transactions: [transaction()] };
     const text = serializeBackup({
-      profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses(), caisses: defaultCaisses(), budget: defaultBudget(),
+      profile: makeProfile(), sources: [], entries: [], paid: { urssaf: {}, ir: {}, cfe: {} }, bascule: defaultBascule(), expenses: defaultExpenses(), caisses: defaultCaisses(), patrimoine: defaultPatrimoine(), budget: defaultBudget(),
     }, statements, new Date());
     render(<ImportBackupButton />);
     await userEvent.upload(screen.getByLabelText("Importer une sauvegarde"), file(text));

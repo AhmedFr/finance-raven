@@ -6,6 +6,7 @@ import { newId } from "../lib/newId";
 import { STORAGE_KEY, STORE_VERSION } from "./appStore.constants";
 import { createBasculeActions } from "./basculeActions";
 import { createCaissesActions } from "./caissesActions";
+import { createPatrimoineActions } from "./patrimoineActions";
 import { createBudgetActions } from "./budgetActions";
 import { createExpenseActions } from "./expenseActions";
 import { withoutSource } from "./basculeOps";
@@ -55,6 +56,7 @@ export const useAppStore = create<AppStore>()(
       ...createBasculeActions(set),
       ...createExpenseActions(set),
       ...createCaissesActions(set),
+      ...createPatrimoineActions(set),
       ...createBudgetActions(set, get),
     }),
     {

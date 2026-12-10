@@ -57,7 +57,7 @@ describe("BackupSection statements", () => {
     await userEvent.click(screen.getByRole("button", { name: "Exporter (JSON)" }));
     await waitFor(() => expect(saveFileMock).toHaveBeenCalled());
     const json = JSON.parse(saveFileMock.mock.calls[0][1]);
-    expect(json.version).toBe(6);
+    expect(json.version).toBe(7);
     expect(json.data.statements.accounts).toEqual([account()]);
   });
 
