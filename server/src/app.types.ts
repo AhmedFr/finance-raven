@@ -1,5 +1,25 @@
 import type { Db } from "./db/client";
 
+export interface VapidConfig {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string | null;
+  pass: string | null;
+  from: string;
+}
+
+export interface NotificationsConfig {
+  enabled: boolean;
+  intervalMinutes: number;
+}
+
 export interface AppConfig {
   port: number;
   databaseUrl: string;
@@ -16,6 +36,10 @@ export interface AppConfig {
   version: string;
   ecbSync: boolean;
   ecbBaseUrl: string;
+  testHooks: boolean;
+  notifications: NotificationsConfig;
+  vapid: VapidConfig | null;
+  smtp: SmtpConfig | null;
 }
 
 export interface AppDeps {

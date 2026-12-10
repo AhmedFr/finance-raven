@@ -21,6 +21,10 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     version: "0.0.0-test",
     ecbSync: false,
     ecbBaseUrl: "http://ecb.invalid/stats/eurofxref",
+    testHooks: false,
+    notifications: { enabled: false, intervalMinutes: 15 },
+    vapid: null,
+    smtp: null,
     ...overrides,
   };
 }

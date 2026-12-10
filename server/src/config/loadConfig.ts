@@ -54,5 +54,9 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     version: e.APP_VERSION,
     ecbSync: e.ECB_SYNC,
     ecbBaseUrl: e.ECB_BASE_URL.replace(/\/+$/, ""),
+    testHooks: false,
+    notifications: { enabled: true, intervalMinutes: 15 },
+    vapid: null,
+    smtp: null,
   };
 }
