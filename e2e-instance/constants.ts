@@ -40,4 +40,12 @@ export const TEXTS = {
   purchaseSubmit: "Ajouter",
 } as const;
 
+export const RELEVES_TEXTS = {
+  statementsApi: "/api/statements",
+  statementFileApi: (id: string) => `/api/statements/${encodeURIComponent(id)}/file`,
+  transactionsApi: "/api/transactions",
+  stateApi: "/api/state",
+  octoberPeriodKey: "m24321-24321",
+} as const;
+
 export const PASSKEY_COUNT = /\d+ passkeys?/;

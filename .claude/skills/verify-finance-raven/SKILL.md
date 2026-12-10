@@ -1,11 +1,11 @@
 ---
 name: verify-finance-raven
-description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, accueil, encaissements, depenses, impots, reglages, bascule) and when the user names a part of the UI.
+description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage and IndexedDB), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, accueil, encaissements, depenses, impots, reglages, bascule) and when the user names a part of the UI.
 ---
 
 # Verify finance-raven
 
-The public app has no server and no account. State lives in the browser `localStorage` under the key `finance-raven:v1`, so every browser context starts empty and a feature run needs seed data. The fast seed is the demo button on `/bienvenue`. The same build also runs as a self-hosted instance (Node server, Postgres, owner account): see "Instance mode" below and `features/instance.md`.
+The public app has no server and no account. State lives in the browser `localStorage` under the key `finance-raven:v1`, and bank statements (accounts, transactions) in the IndexedDB database `finance-raven-releves` (not in `localStorage`), so every browser context starts empty and a feature run needs seed data. The fast seed is the demo button on `/bienvenue`. The same build also runs as a self-hosted instance (Node server, Postgres, owner account): see "Instance mode" below and `features/instance.md`.
 
 Read `features/README.md` first: it lists every feature, the stable handles and the proof rules.
 
@@ -41,7 +41,7 @@ Worth driving when the port is owned by the process you started (compare with `.
 
 Two harnesses, both stable-handle based (ARIA role and name, `data-testid`, route paths, never coordinates):
 
-- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`, plus `instance.json` (instance mode, see below). The bascule and depenses scenarios each start at `/bienvenue`, click "Essayer avec des données de démo", then drives its section.
+- `~/.claude/bin/proof run proofs/<scenario>.json --strict --base-url http://localhost:4180` for a reviewable proof (screenshots, ARIA snapshots, video, report). Scenarios live in `proofs/`: `depenses.json`, `bascule-calendrier.json`, `bascule-simulateur.json`, `bascule-activites.json`, `bascule-dossier.json`, `releves.json` (backup v4 landing import, four statements, reconciliation; needs the fixtures in `fixtures/releves/`), plus `instance.json` (instance mode, see below). The bascule and depenses scenarios each start at `/bienvenue`, click "Essayer avec des données de démo", then drives its section.
 - Playwright for anything the proof CLI cannot do: `pnpm exec playwright test e2e/bascule.spec.ts --project=mobile` (it starts or reuses the server on 4173), dark mode, seeding a persisted state, downloads.
 - Instance specs: `INSTANCE_URL=http://localhost:<port> pnpm e2e:instance` (`playwright.instance.config.ts`, specs in `e2e-instance/`), see "Instance mode".
 

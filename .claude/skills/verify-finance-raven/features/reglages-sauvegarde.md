@@ -1,6 +1,6 @@
 # reglages-sauvegarde
 
-The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file now includes the Bascule data (version 3, with `bascule` and `expenses` keys) and still accepts version 1 and 2 files. Also called "les paramètres" or "l'export".
+The settings screen at `/reglages`: profile, rates, sources, installation and sharing hints, and the backup card (export the data as a JSON file, import one) plus a "Zone sensible" to reset everything. The backup file is version 4: the Bascule data (`bascule`, `expenses`) plus the statements data (`statements`: accounts, statements, transactions, balances, mappings, without the original files). It still accepts version 1, 2 and 3 files; those leave the statements untouched. A card "Données" (after "Instance" on an instance) links to the screens of `donnees-comptes.md`, `donnees-import.md` and `donnees-transactions.md`. Also called "les paramètres" or "l'export".
 
 In instance mode (see `instance.md`) the screen changes: the header eyebrow reads "Données sur ton instance", an "Instance" card shows the signed-in e-mail, the sync status, the passkey count and the buttons "Ajouter une passkey" and "Se déconnecter", and the backup lede says the data lives on the instance. Export is unchanged.
 
@@ -11,7 +11,8 @@ In instance mode (see `instance.md`) the screen changes: the header eyebrow read
 - `backup-export`: "Exporter (JSON)" downloads `finance-raven-<date>.json` and records the export date.
 - `backup-import`: "Importer une sauvegarde" asks before replacing the data. On an instance the confirmation ends with "Remplacer les données de ton instance ?", "Remplacer" sends the file to the server and the notice "Sauvegarde importée sur ton instance." appears; offline it fails with "Hors ligne : import impossible.".
 - `instance-card` (instance mode only): `[data-testid="instance-user"]` "Connecté en tant que <e-mail>", `[data-testid="sync-status"]`, passkey count, "Ajouter une passkey", "Se déconnecter".
-- `settings-reset`: "Zone sensible" deletes local data.
+- `settings-data`: card "Données" with links "Importer un relevé", "Comptes", "Transactions".
+- `settings-reset`: "Zone sensible" deletes local data, statements included.
 
 ## How to get to it (user POV)
 
@@ -21,7 +22,7 @@ In instance mode (see `instance.md`) the screen changes: the header eyebrow read
 
 Preconditions: demo data loaded.
 
-- `backup-export`: Playwright `page.waitForEvent("download")` around a click on `role=button[name="Exporter (JSON)"]`; read the file and check `"version": 3` and the `bascule` and `expenses` keys.
+- `backup-export`: Playwright `page.waitForEvent("download")` around a click on `role=button[name="Exporter (JSON)"]`; read the file and check `"version": 4` and the `bascule`, `expenses` and `statements` keys.
 - `backup-import`: `{ "upload": ["input[type=file]", "<path to a backup file>"] }` then click "Remplacer".
 - `settings-profile`: `{ "goto": "/reglages" }`, `{ "shot": "reglages" }`.
 
