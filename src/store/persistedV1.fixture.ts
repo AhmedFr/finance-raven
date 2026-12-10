@@ -1,6 +1,6 @@
 import type { AppState } from "./appStore.types";
 
-export type PersistedV1State = Omit<AppState, "bascule" | "expenses" | "caisses" | "patrimoine" | "budget" | "control">;
+export type PersistedV1State = Omit<AppState, "bascule" | "expenses" | "caisses" | "patrimoine" | "budget" | "control" | "guide">;
 
 export const PERSISTED_V1: PersistedV1State = {
   onboarded: true,

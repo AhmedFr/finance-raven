@@ -1,5 +1,6 @@
 import type { StatementsData } from "../domain/statements/statements.types";
 import type { AppData } from "../store/appStore.types";
+import { defaultGuide } from "../domain/guide";
 import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses, hasOrphanCaisses } from "../domain/caisses";
 import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses } from "../store/defaults";
@@ -19,13 +20,13 @@ export const BACKUP_ERRORS = {
 } as const;
 
 export type ParseResult =
-  | { ok: true; data: AppData; statements: StatementsData | null; hasBudget: boolean; hasPatrimoine: boolean; exportedAt: string }
+  | { ok: true; data: AppData; statements: StatementsData | null; hasBudget: boolean; hasPatrimoine: boolean; hasGuide: boolean; exportedAt: string }
   | { ok: false; error: string };
 
 export function serializeBackup(data: AppData, statements: StatementsData, now: Date): string {
-  const { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control } = data;
+  const { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, guide } = data;
   return JSON.stringify(
-    { app: "finance-raven", version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, statements } },
+    { app: "finance-raven", version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, guide, statements } },
     null,
     2,
   );
@@ -50,11 +51,12 @@ export function parseBackup(text: string): ParseResult {
   if (hasOrphanCaisses(caisses)) return { ok: false, error: BACKUP_ERRORS.orphanCaisses };
   const budget = "budget" in data ? data.budget : defaultBudgetData();
   const control = "control" in data ? data.control : defaultControlData();
+  const guide = "guide" in data ? data.guide : defaultGuide();
   const referenced = [...bascule.projections.map((p) => p.sourceId), ...bascule.activities.flatMap((a) => a.sourceIds)];
   if (referenced.some((id) => !sourceIds.has(id))) return { ok: false, error: BACKUP_ERRORS.orphanBascule };
   const statements = "statements" in data ? data.statements : null;
   if (statements && hasOrphanStatements(statements)) return { ok: false, error: BACKUP_ERRORS.orphanStatements };
   if ("budget" in data && hasOrphanBudget(budget, expenses, statements)) return { ok: false, error: BACKUP_ERRORS.orphanBudget };
   const { profile, sources, entries, paid } = data;
-  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control }, statements, hasBudget: "budget" in data, hasPatrimoine: "patrimoine" in data, exportedAt };
+  return { ok: true, data: { profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, guide }, statements, hasBudget: "budget" in data, hasPatrimoine: "patrimoine" in data, hasGuide: "guide" in data, exportedAt };
 }

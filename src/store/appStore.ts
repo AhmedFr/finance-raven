@@ -9,6 +9,7 @@ import { createCaissesActions } from "./caissesActions";
 import { createPatrimoineActions } from "./patrimoineActions";
 import { createBudgetActions } from "./budgetActions";
 import { createControlActions } from "./controlActions";
+import { createGuideActions } from "./guideActions";
 import { createExpenseActions } from "./expenseActions";
 import { withoutSource } from "./basculeOps";
 import { initialState } from "./defaults";
@@ -24,7 +25,7 @@ export const useAppStore = create<AppStore>()(
     (set, get) => ({
       ...initialState(todayIso()),
       completeOnboarding: (profile, sources) => set({ profile, sources, onboarded: true }),
-      loadDemo: (today) => set({ ...buildDemoData(today), onboarded: true, ui: { year: null } }),
+      loadDemo: (today) => set((s) => ({ ...buildDemoData(today), guide: s.guide, onboarded: true, ui: { year: null } })),
       updateProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
       setRateOverride: (key, value) =>
         set((s) => {
@@ -73,6 +74,7 @@ export const useAppStore = create<AppStore>()(
       ...createPatrimoineActions(set),
       ...createBudgetActions(set, get),
       ...createControlActions(set),
+      ...createGuideActions(set),
     }),
     {
       name: STORAGE_KEY,

@@ -6,6 +6,7 @@ import { makeActivity, makeEntry, makeProfile, makeSegment } from "../domain/tes
 import { defaultPatrimoine } from "../domain/assets";
 import type { PatrimoineData } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
+import { defaultGuide } from "../domain/guide";
 import type { CaissesData } from "../domain/caisses";
 import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses } from "../store/defaults";
 import { BACKUP_VERSION } from "./backup.constants";
@@ -23,6 +24,7 @@ const data: AppData = {
   patrimoine: defaultPatrimoine(),
   budget: defaultBudgetData(),
   control: defaultControlData(),
+  guide: defaultGuide(),
 };
 
 const expenses: AppData["expenses"] = {
@@ -37,7 +39,7 @@ describe("backup", () => {
   it("round-trips through JSON", () => {
     const text = serializeBackup(data, EMPTY_STATEMENTS_DATA, new Date("2026-10-09T10:00:00Z"));
     const parsed = parseBackup(text);
-    expect(parsed).toEqual({ ok: true, data, statements: EMPTY_STATEMENTS_DATA, hasBudget: true, hasPatrimoine: true, exportedAt: "2026-10-09T10:00:00.000Z" });
+    expect(parsed).toEqual({ ok: true, data, statements: EMPTY_STATEMENTS_DATA, hasBudget: true, hasPatrimoine: true, hasGuide: true, exportedAt: "2026-10-09T10:00:00.000Z" });
   });
   it("rejects non-JSON and truncated files", () => {
     const text = serializeBackup(data, EMPTY_STATEMENTS_DATA, new Date());
@@ -54,7 +56,7 @@ describe("backup", () => {
   it("writes the current version including bascule, expenses, caisses, budget and patrimoine", () => {
     const json = JSON.parse(serializeBackup({ ...data, expenses }, EMPTY_STATEMENTS_DATA, new Date()));
     expect(json.version).toBe(BACKUP_VERSION);
-    expect(json.version).toBe(8);
+    expect(json.version).toBe(9);
     expect(json.data.patrimoine).toEqual(defaultPatrimoine());
     expect(json.data.control).toEqual(data.control);
     expect(json.data.caisses).toEqual(defaultCaisses());
@@ -69,7 +71,7 @@ describe("backup", () => {
   it("accepts a v2 backup and fills empty expenses", () => {
     const { expenses: _e, budget: _g, ...v2data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 2, exportedAt: "2026-01-01T00:00:00.000Z", data: v2data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, hasGuide: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("rejects an invalid v3 expenses block", () => {
     const wrap = (e: unknown) => JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "x", data: { ...data, expenses: e } });
@@ -99,7 +101,7 @@ describe("backup", () => {
   it("accepts a v1 backup and fills the default bascule", () => {
     const { bascule: _b, expenses: _e, budget: _g, ...v1data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 1, exportedAt: "2026-01-01T00:00:00.000Z", data: v1data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, hasGuide: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("rejects projections and activities pointing to unknown sources", () => {
     const projection = { ...data, bascule: { ...defaultBascule(), projections: [{ sourceId: "ghost", lagMonths: 0 as const, segments: [] }] } };
@@ -123,7 +125,7 @@ describe("backup", () => {
   it("accepts a v3 backup with statements null", () => {
     const { budget: _g, ...v3data } = data;
     const text = JSON.stringify({ app: "finance-raven", version: 3, exportedAt: "2026-01-01T00:00:00.000Z", data: v3data });
-    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, exportedAt: "2026-01-01T00:00:00.000Z" });
+    expect(parseBackup(text)).toEqual({ ok: true, data, statements: null, hasBudget: false, hasPatrimoine: false, hasGuide: false, exportedAt: "2026-01-01T00:00:00.000Z" });
   });
   it("round-trips populated statements data", () => {
     const populated = {
@@ -166,7 +168,7 @@ describe("backup", () => {
     const statements = { accounts: [account()], statements: [statement()], transactions: [legacyTx], balances: [balance()], mappings: [] };
     const text = JSON.stringify({ app: "finance-raven", version: 4, exportedAt: "2026-01-01T00:00:00.000Z", data: { ...v4data, statements } });
     const parsed = parseBackup(text);
-    expect(parsed).toMatchObject({ ok: true, data, hasBudget: false, hasPatrimoine: false });
+    expect(parsed).toMatchObject({ ok: true, data, hasBudget: false, hasPatrimoine: false, hasGuide: false });
     expect(parsed.ok && parsed.statements?.transactions[0]).toMatchObject({ categoryRuleId: null, expenseRef: null });
   });
   it("accepts a v5 backup with caisses and gives it the default budget", () => {
@@ -350,3 +352,25 @@ describe("backup patrimoine", () => {
     expect(result.ok && result.data.patrimoine.assets.map((a) => a.label)).toEqual(["Maison de campagne", "PEA"]);
   });
 });
+
+describe("backup guide", () => {
+  const guide = { skippedSteps: ["budget" as const], checklistHidden: true, tour: "done" as const, hiddenIntros: ["accueil"] };
+  const wrap = (version: number, d: unknown) => JSON.stringify({ app: "finance-raven", version, exportedAt: "x", data: d });
+  it("round-trips the guide in a version 9 backup", () => {
+    const json = JSON.parse(serializeBackup({ ...data, guide }, EMPTY_STATEMENTS_DATA, new Date()));
+    expect(json.version).toBe(9);
+    expect(json.data.guide).toEqual(guide);
+    expect(parseBackup(JSON.stringify(json))).toMatchObject({ ok: true, data: { guide }, hasGuide: true });
+  });
+  it("parses a version 8 backup without a guide and flags it", () => {
+    const { guide: _g, ...v8data } = data;
+    const parsed = parseBackup(wrap(8, { ...v8data, statements: EMPTY_STATEMENTS_DATA }));
+    expect(parsed).toMatchObject({ ok: true, data: { guide: defaultGuide() }, hasGuide: false });
+  });
+  it("rejects an invalid guide in a version 9 backup", () => {
+    for (const bad of [{ ...guide, tour: "soon" }, { ...guide, skippedSteps: ["nope"] }, { ...guide, hiddenIntros: [1] }, { ...guide, checklistHidden: "x" }]) {
+      expect(parseBackup(wrap(9, { ...data, guide: bad, statements: EMPTY_STATEMENTS_DATA }))).toEqual({ ok: false, error: BACKUP_ERRORS.invalid });
+    }
+  });
+});
+

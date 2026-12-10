@@ -15,15 +15,15 @@ import styles from "./BackupSection.module.css";
 
 export function BackupSection() {
   const instance = useInstanceStatus((s) => s.mode === "instance");
-  const { profile, sources, entries, paid, bascule, expenses, caisses, patrimoine, budget, control, lastExportAt, markExported } = useAppStore(
-    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, patrimoine: s.patrimoine, budget: s.budget, control: s.control, lastExportAt: s.lastExportAt, markExported: s.markExported })),
+  const { profile, sources, entries, paid, bascule, expenses, caisses, patrimoine, budget, control, guide, lastExportAt, markExported } = useAppStore(
+    useShallow((s) => ({ profile: s.profile, sources: s.sources, entries: s.entries, paid: s.paid, bascule: s.bascule, expenses: s.expenses, caisses: s.caisses, patrimoine: s.patrimoine, budget: s.budget, control: s.control, guide: s.guide, lastExportAt: s.lastExportAt, markExported: s.markExported })),
   );
   const [error, setError] = useState<string | null>(null);
   const exportNow = async () => {
     const now = new Date();
     setError(null);
     try {
-      const text = await exportBackupText({ profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control }, now);
+      const text = await exportBackupText({ profile, sources, entries, paid, bascule, expenses, caisses, budget, patrimoine, control, guide }, now);
       const saved = await saveFile(`finance-raven-${todayIso(now)}.json`, text);
       if (saved) markExported(now.toISOString());
     } catch {
