@@ -16,7 +16,8 @@ import { useUncategorizedQueue } from "./useUncategorizedQueue";
 
 const t1 = makeTransaction({ id: "t1", rawLabel: "PRLV SEPA EDF 12/11", counterparty: null, amount: -40 });
 const t2 = makeTransaction({ id: "t2", rawLabel: "CINEMA", amount: -10 });
-const items = [{ transaction: t1, eur: -40 }, { transaction: t2, eur: -10 }];
+const t3 = makeTransaction({ id: "t3", rawLabel: "VIREMENT CLIENT", amount: 200 });
+const items = [{ transaction: t1, eur: -40 }, { transaction: t3, eur: 200 }, { transaction: t2, eur: -10 }];
 
 function setup(onNotice = vi.fn()) {
   const view = renderHook(({ month }) => useUncategorizedQueue({ items, accounts: [], transactions: [], month, onNotice }), { initialProps: { month: "2026-11" } });
@@ -34,6 +35,18 @@ describe("useUncategorizedQueue", () => {
     expect(result.current.queue.item?.transaction.id).toBe("t1");
     expect(result.current.queue.chips.map((c) => c.id)).toEqual(["courses", "loisirs", "restaurants"]);
     expect(result.current.queue.match).toBe("EDF");
+  });
+
+  it("shows outflows only by default and adds inflows with the toggle, reset on month change", () => {
+    const { result, rerender } = setup();
+    expect(result.current.queue.count).toBe(2);
+    expect(result.current.queue.hasInflows).toBe(true);
+    act(() => result.current.queue.onShowInflowsChange(true));
+    expect(result.current.queue.count).toBe(3);
+    expect(result.current.queue.showInflows).toBe(true);
+    rerender({ month: "2026-12" });
+    expect(result.current.queue.showInflows).toBe(false);
+    expect(result.current.queue.count).toBe(2);
   });
 
   it("skips to the next item and wraps around", () => {

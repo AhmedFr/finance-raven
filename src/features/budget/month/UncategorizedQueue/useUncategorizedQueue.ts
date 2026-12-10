@@ -4,6 +4,7 @@ import type { UncategorizedItem } from "../../../../domain/budget/budget.types";
 import type { Account, Transaction } from "../../../../domain/statements/statements.types";
 import { applyRulesToPast, createRuleFromTransaction, setTransactionCategory, useRulesPreview } from "../../../../data/budget";
 import { useAppStore } from "../../../../store/appStore";
+import { filterQueueItems } from "./filterQueueItems";
 
 interface Args {
   items: UncategorizedItem[];
@@ -13,9 +14,10 @@ interface Args {
   onNotice: (message: string) => void;
 }
 
-export function useUncategorizedQueue({ items, accounts, transactions, month, onNotice }: Args) {
+export function useUncategorizedQueue({ items: allItems, accounts, transactions, month, onNotice }: Args) {
   const categories = useAppStore((s) => s.budget.categories);
   const [offset, setOffset] = useState(0);
+  const [showInflows, setShowInflows] = useState(false);
   const [ruleOn, setRuleOn] = useState(false);
   const [edit, setEdit] = useState<{ id: string; value: string } | null>(null);
   const [offerRuleId, setOfferRuleId] = useState<string | null>(null);
@@ -25,7 +27,9 @@ export function useUncategorizedQueue({ items, accounts, transactions, month, on
     setSeenMonth(month);
     setOffset(0);
     setRuleOn(false);
+    setShowInflows(false);
   }
+  const items = useMemo(() => filterQueueItems(allItems, showInflows), [allItems, showInflows]);
   const preview = useRulesPreview(offerRuleId ?? undefined);
 
   const item = items.length > 0 ? items[offset % items.length] : null;
@@ -74,8 +78,9 @@ export function useUncategorizedQueue({ items, accounts, transactions, month, on
 
   return {
     queue: {
-      count: items.length, item, accountLabel, chips, ruleOn, match, busy,
+      count: items.length, item, showInflows, hasInflows: allItems.length > items.length || showInflows, accountLabel, chips, ruleOn, match, busy,
       onPick,
+      onShowInflowsChange: (on: boolean) => { setShowInflows(on); setOffset(0); },
       onSkip: () => setOffset((o) => o + 1),
       onRuleToggle: setRuleOn,
       onMatchChange: (value: string) => tx && setEdit({ id: tx.id, value }),
