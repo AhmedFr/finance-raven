@@ -1,4 +1,5 @@
 import type { Db } from "./db/client";
+import type { NotificationServices } from "./notifications/notifications.types";
 
 export interface VapidConfig {
   publicKey: string;
@@ -46,6 +47,7 @@ export interface AppDeps {
   db: Db;
   config: AppConfig;
   now: () => Date;
+  notifications?: NotificationServices;
 }
 
 export interface CurrentUser {

@@ -10,3 +10,7 @@ export { ecbRates } from "./ecbRates";
 export { statementFiles } from "./statementFiles";
 export { statements } from "./statements";
 export { transactions } from "./transactions";
+export { pushSubscriptions } from "./pushSubscriptions";
+export { notificationSettings, NOTIFICATION_SETTINGS_ID } from "./notificationSettings";
+export { sentNotifications } from "./sentNotifications";
+export { declarationFiles } from "./declarationFiles";
