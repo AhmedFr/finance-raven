@@ -1,1 +1,1 @@
-export const BACKUP_VERSION = 7;
+export const BACKUP_VERSION = 8;

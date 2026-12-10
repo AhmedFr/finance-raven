@@ -1,5 +1,6 @@
 import type { Suggestion } from "../../domain/reconciliation/reconciliation.types";
 import { useAppStore } from "../../store/appStore";
+import { recordSuggestionConfirmed } from "./reconciliationJournal";
 import { useStatementsStore } from "./statementsStore";
 
 export async function applySuggestion(suggestion: Suggestion): Promise<void> {
@@ -8,8 +9,9 @@ export async function applySuggestion(suggestion: Suggestion): Promise<void> {
   if (suggestion.kind === "receipt") {
     await patch([{ id: suggestion.transactionId, patch: { entryId: suggestion.entryId } }]);
     app.updateEntry(suggestion.entryId, suggestion.patch);
-    return;
+  } else {
+    await patch([{ id: suggestion.transactionId, patch: { taxPaymentRef: suggestion.ref } }]);
+    app.setPaid(suggestion.paidKind, suggestion.key, true);
   }
-  await patch([{ id: suggestion.transactionId, patch: { taxPaymentRef: suggestion.ref } }]);
-  app.setPaid(suggestion.paidKind, suggestion.key, true);
+  recordSuggestionConfirmed(suggestion);
 }

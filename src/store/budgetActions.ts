@@ -3,6 +3,7 @@ import { newId } from "../lib/newId";
 import type { AppActions, AppStore } from "./appStore.types";
 import type { BudgetData } from "../domain/budget/budget.types";
 import type { Debt } from "../domain/debts/debts.types";
+import { journalRuleCreated, journalRuleDeleted, journalRuleEdited } from "./journalRecorders";
 import { isCategoryUsed, isTransactionRepaid, nextPriority, withCategoryMerged, withRuleMoved } from "./budgetOps";
 
 const isPositive = (value: number) => Number.isFinite(value) && value > 0;
@@ -49,11 +50,26 @@ export function createBudgetActions(set: Set, get: Get): Pick<AppActions, Budget
     },
     addRule: (input) => {
       const rule = { ...input, id: newId(), priority: nextPriority(get().budget.rules), createdAt: new Date().toISOString() };
-      patch((b) => ({ ...b, rules: [...b.rules, rule] }));
+      set((s) => ({ budget: { ...s.budget, rules: [...s.budget.rules, rule] }, control: journalRuleCreated(s, rule) }));
       return rule;
     },
-    updateRule: (id, change) => patch((b) => ({ ...b, rules: b.rules.map((r) => (r.id === id ? { ...r, ...change, id } : r)) })),
-    removeRule: (id) => patch((b) => ({ ...b, rules: b.rules.filter((r) => r.id !== id) })),
+    updateRule: (id, change) =>
+      set((s) => {
+        const before = s.budget.rules.find((r) => r.id === id);
+        if (!before) return s;
+        const after = { ...before, ...change, id };
+        const rules = s.budget.rules.map((r) => (r.id === id ? after : r));
+        return { budget: { ...s.budget, rules }, control: journalRuleEdited(s, before, after) };
+      }),
+    removeRule: (id) =>
+      set((s) => {
+        const removed = s.budget.rules.find((r) => r.id === id);
+        if (!removed) return s;
+        return {
+          budget: { ...s.budget, rules: s.budget.rules.filter((r) => r.id !== id) },
+          control: journalRuleDeleted(s, removed),
+        };
+      }),
     moveRule: (id, direction) => patch((b) => ({ ...b, rules: withRuleMoved(b.rules, id, direction) })),
     setTotalTarget: (value) => patch((b) => ({ ...b, totalTarget: validTarget(value) })),
     addDebt: (input) => {

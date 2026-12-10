@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { undeclaredActivities } from "../domain/activities/activities";
 import { defaultCaisses } from "../domain/caisses";
+import { monthIndexOfIso } from "../domain/dates/dates";
+import { periodReceivedCa } from "../domain/control";
+import { createLedger } from "../domain/ledger/ledger";
+import { listPeriods } from "../domain/urssaf/urssaf";
 import { buildDemoData } from "./demo";
 import { buildDemoPatrimoine } from "./demoPatrimoine";
 import { buildDemoExpenses } from "./demoExpenses";
@@ -85,5 +89,20 @@ describe("demo budget", () => {
     expect(debt.repayments[0].date).toBe("2024-02-05");
     expect(debt.repayments.at(-1)?.date).toBe("2026-11-05");
     expect(debt.repayments).toHaveLength(34);
+  });
+});
+
+describe("demo control", () => {
+  it("has two declarations on the two oldest closed periods and an empty journal", () => {
+    const { control, entries, profile } = buildDemoData("2026-12-10");
+    const ledger = createLedger(profile, entries);
+    const closed = listPeriods(ledger).filter((p) => p.endI < monthIndexOfIso("2026-12-10"));
+    expect(control.declarations.map((d) => d.periodKey)).toEqual(closed.slice(0, 2).map((p) => p.key));
+    const [exact, gap] = control.declarations;
+    expect(exact.declaredCa).toBe(periodReceivedCa(ledger, closed[0]));
+    expect(exact.proof).toEqual({ kind: "reference", text: "Accusé de réception URSSAF" });
+    expect(gap.declaredCa).toBe(periodReceivedCa(ledger, closed[1]) + 50);
+    expect(gap.proof).toBeNull();
+    expect(control.journal).toEqual({ events: [], dropped: 0 });
   });
 });

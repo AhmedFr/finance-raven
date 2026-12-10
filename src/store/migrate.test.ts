@@ -5,19 +5,21 @@ import { defaultBascule, defaultBudgetData, defaultExpenses } from "./defaults";
 import { caissesSchema } from "../backup/backup.schema";
 import { defaultCaisses } from "../domain/caisses";
 import { defaultPatrimoine } from "../domain/assets";
-import { fillBudget, fillCaisses, fillPatrimoine, fillExpenses, migrateState } from "./migrate";
+import { fillBudget, fillCaisses, fillPatrimoine, fillControl, fillExpenses, migrateState } from "./migrate";
+import { defaultControl } from "../domain/control";
 import { PERSISTED_V1 } from "./persistedV1.fixture";
 
 describe("migrateState", () => {
   it("keeps every v1 field identical and adds default bascule", () => {
     const migrated = migrateState(structuredClone(PERSISTED_V1), 1);
-    const { bascule, expenses, caisses, patrimoine, budget, ...rest } = migrated;
+    const { bascule, expenses, caisses, patrimoine, budget, control, ...rest } = migrated;
     expect(rest).toEqual(PERSISTED_V1);
     expect(bascule).toEqual(defaultBascule());
     expect(expenses).toEqual(defaultExpenses());
     expect(caisses).toEqual(defaultCaisses());
     expect(patrimoine).toEqual(defaultPatrimoine());
     expect(budget).toEqual(defaultBudgetData());
+    expect(control).toEqual(defaultControl());
   });
 
   it("handles version 0 and empty payloads", () => {
@@ -221,5 +223,42 @@ describe("budget migration", () => {
     expect(migrateState({ budget }, 4).budget).toEqual(budget);
     expect(fillBudget({ categories: "x", rules: 3, totalTarget: "y", debts: null })).toEqual(defaultBudgetData());
     expect(fillBudget(undefined)).toEqual(defaultBudgetData());
+  });
+});
+
+describe("control migration", () => {
+  const declaration = { id: "d1", periodKey: "m1-2", declaredCa: 100, declaredContributions: null, filedOn: "2026-11-05", proof: { kind: "reference", text: "AR" } };
+  const event = { id: "j1", at: "2026-11-05T10:00:00.000Z", kind: "declaration_saved", summary: "x", subjectId: "d1", changes: [{ field: "CA", before: "1", after: "2" }] };
+
+  it("gives an older state the default control data", () => {
+    expect(migrateState({}, 5).control).toEqual(defaultControl());
+    expect(migrateState({ budget: defaultBudgetData() }, 4).control).toEqual(defaultControl());
+  });
+
+  it("keeps valid declarations and journal events", () => {
+    const control = { declarations: [declaration], journal: { events: [event], dropped: 4 } };
+    expect(fillControl(control)).toEqual(control);
+  });
+
+  it("drops invalid declarations and events", () => {
+    const filled = fillControl({
+      declarations: [declaration, { ...declaration, id: "" }, { ...declaration, filedOn: "yesterday" }, "oops"],
+      journal: { events: [event, { ...event, kind: "unknown" }, { id: "x" }], dropped: -3 },
+    });
+    expect(filled.declarations).toEqual([declaration]);
+    expect(filled.journal).toEqual({ events: [event], dropped: 0 });
+  });
+
+  it("falls back to defaults for non-object or malformed values", () => {
+    expect(fillControl(null)).toEqual(defaultControl());
+    expect(fillControl({ declarations: "x", journal: 3 })).toEqual(defaultControl());
+  });
+
+  it("caps an oversized journal and counts what it drops", () => {
+    const events = Array.from({ length: 510 }, (_, i) => ({ ...event, id: `j${i}` }));
+    const { journal } = fillControl({ declarations: [], journal: { events, dropped: 1 } });
+    expect(journal.events).toHaveLength(500);
+    expect(journal.dropped).toBe(11);
+    expect(journal.events[0].id).toBe("j10");
   });
 });

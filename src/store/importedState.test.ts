@@ -14,6 +14,7 @@ describe("importedState", () => {
     expect(state.caisses).toBe(data.caisses);
     expect(state.patrimoine).toBe(data.patrimoine);
     expect(state.budget).toBe(data.budget);
+    expect(state.control).toBe(data.control);
     expect(state.ui).toEqual({ year: null });
     expect(state.lastExportAt).toBe("2026-12-01T10:00:00.000Z");
   });
@@ -25,5 +26,13 @@ describe("importedState keepBudget", () => {
     const data = buildDemoData("2026-12-10");
     expect(importedState(data, base, true).budget).toBe(base.budget);
     expect(importedState(data, base).budget).toBe(data.budget);
+  });
+});
+
+describe("importedState control", () => {
+  it("replaces the base control data even when the budget is kept", () => {
+    const base = initialState("2026-12-10");
+    const data = buildDemoData("2026-12-10");
+    expect(importedState(data, base, true).control).toBe(data.control);
   });
 });

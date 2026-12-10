@@ -6,6 +6,7 @@ import {
   withAllocationRemoved, withAllocationsAdded, withDismissed, withEnvelopeAdded, withEnvelopeMoved, withEnvelopeRemoved,
   withEnvelopeUpdated, withRuleSet, withTrackFrom,
 } from "./caissesOps";
+import { journalAllocationRemoved, journalAllocationsAdded } from "./journalRecorders";
 
 type Set = StoreApi<AppStore>["setState"];
 type CaissesKeys =
@@ -40,14 +41,19 @@ export function createCaissesActions(set: Set): Pick<AppActions, CaissesKeys> {
     setTrackFrom: (date) => patch((c) => withTrackFrom(c, date)),
     addAllocations: (inputs) => {
       let added: ReturnType<typeof withAllocationsAdded>["added"] = [];
-      patch((c) => {
-        const result = withAllocationsAdded(c, inputs);
+      set((s) => {
+        const result = withAllocationsAdded(s.caisses, inputs);
         added = result.added;
-        return result.data;
+        return { caisses: result.data, control: journalAllocationsAdded(s, result.added) };
       });
       return added;
     },
-    removeAllocation: (id) => patch((c) => withAllocationRemoved(c, id)),
+    removeAllocation: (id) =>
+      set((s) => {
+        const removed = s.caisses.allocations.find((a) => a.id === id);
+        if (!removed) return s;
+        return { caisses: withAllocationRemoved(s.caisses, id), control: journalAllocationRemoved(s, removed) };
+      }),
     dismissProposal: (key) => patch((c) => withDismissed(c, key)),
   };
 }

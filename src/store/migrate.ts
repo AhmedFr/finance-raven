@@ -1,14 +1,16 @@
 import type { AppState, AppStore } from "./appStore.types";
 import { todayIso } from "../domain/dates/dates";
 import { z } from "zod";
-import { allocationSchema, assetSchema, envelopeSchema, splitStepSchema } from "../backup/backup.schema";
+import { allocationSchema, assetSchema, declarationSchema, journalEventSchema, envelopeSchema, splitStepSchema } from "../backup/backup.schema";
 import type { PatrimoineData } from "../domain/assets/assets.types";
 import type { CaissesData, SplitStep } from "../domain/caisses/caisses.types";
 import type { ExpensesData } from "../domain/expenses/expenses.types";
 import { defaultPatrimoine } from "../domain/assets";
 import { defaultCaisses } from "../domain/caisses";
 import type { BudgetData } from "../domain/budget/budget.types";
-import { defaultBascule, defaultBudgetData, defaultExpenses, initialState } from "./defaults";
+import type { ControlData } from "../domain/control/control.types";
+import { appendJournal } from "../domain/journal";
+import { defaultBascule, defaultBudgetData, defaultControlData, defaultExpenses, initialState } from "./defaults";
 
 const LIST_KEYS = ["activities", "projections", "scenarios", "questions", "charges"] as const;
 
@@ -87,12 +89,22 @@ export function fillBudget(partial: unknown): BudgetData {
   };
 }
 
+export function fillControl(partial: unknown): ControlData {
+  const base = defaultControlData();
+  if (typeof partial !== "object" || partial === null) return base;
+  const given = partial as { declarations?: unknown; journal?: { events?: unknown; dropped?: unknown } | null };
+  const events = validItems(given.journal?.events, journalEventSchema, []);
+  const dropped = given.journal?.dropped;
+  const journal = appendJournal({ events: [], dropped: typeof dropped === "number" && dropped >= 0 ? Math.floor(dropped) : 0 }, events);
+  return { declarations: validItems(given.declarations, declarationSchema, base.declarations), journal };
+}
+
 export function mergePersisted(persisted: unknown, current: AppStore): AppStore {
   const raw = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<AppStore>;
-  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget) };
+  return { ...current, ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control) };
 }
 
 export function migrateState(persisted: unknown, _version: number): AppState {
   const raw = (persisted ?? {}) as Partial<AppState>;
-  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget) };
+  return { ...initialState(todayIso()), ...raw, bascule: fillBascule(raw.bascule), expenses: fillExpenses(raw.expenses), caisses: fillCaisses(raw.caisses), patrimoine: fillPatrimoine(raw.patrimoine), budget: fillBudget(raw.budget), control: fillControl(raw.control) };
 }
