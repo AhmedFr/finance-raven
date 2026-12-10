@@ -32,6 +32,19 @@ pnpm install
 pnpm dev
 ```
 
+Le dépôt est un workspace pnpm : l'app web est à la racine, le serveur du mode instance est dans `server/` (paquet `finance-raven-server`).
+
+### Serveur (mode instance)
+
+```bash
+export DATABASE_URL=postgres://raven:raven@localhost:5432/raven
+pnpm --filter finance-raven-server dev
+```
+
+Il faut une base Postgres 17 accessible via `DATABASE_URL`. Pour tout lancer en conteneurs, voir [docs/instance.md](docs/instance.md).
+
+`pnpm test` lance les tests de l'app puis ceux du serveur. Ceux du serveur démarrent un vrai Postgres avec testcontainers : **Docker doit tourner**. Pour utiliser ta propre base à la place, définis `TEST_DATABASE_URL` (une base vide dédiée aux tests).
+
 ## Avant d'ouvrir une pull request
 
 La CI lance exactement ces commandes, elles doivent toutes passer :
@@ -39,10 +52,12 @@ La CI lance exactement ces commandes, elles doivent toutes passer :
 ```bash
 pnpm lint
 pnpm typecheck
-pnpm test
+pnpm test       # nécessite Docker (tests du serveur)
 pnpm build
 pnpm e2e        # nécessite `pnpm exec playwright install chromium webkit`
 ```
+
+La CI lance en plus un job `instance` (docker compose, `pnpm e2e:instance` et `sh server/ops/roundtrip.sh`). Pour le reproduire en local, voir [docs/instance.md](docs/instance.md).
 
 Si tu modifies l'interface, régénère les captures du README avec `pnpm screenshots` et ajoute-les à la PR.
 
@@ -68,7 +83,7 @@ Si tu modifies l'interface, régénère les captures du README avec `pnpm screen
 - **Mobile d'abord** : vérifie à 360 px de large ; les zones tactiles font au moins 44 px.
 - **Textes de l'interface en français**, en tutoyant l'utilisateur.
 - **Pas de commentaires dans le code** : une règle, une source ou une contrainte se dit dans une donnée, un nom ou un test (voir les règles de Bascule ci-dessus).
-- **Aucun serveur** : les données restent dans le `localStorage`. Pas de traceur ni d'appel réseau vers un tiers.
+- **Pas de serveur tiers** : en mode local (l'app publique), il n'y a aucun serveur, les données restent dans le `localStorage`, sans traceur ni appel réseau vers un tiers. En mode instance, seul le serveur du propriétaire est contacté, jamais un service tiers.
 - **Commits** au format [Conventional Commits](https://www.conventionalcommits.org/fr/) : `feat(entries): …`, `fix(domain): …`.
 
 ## Licence
