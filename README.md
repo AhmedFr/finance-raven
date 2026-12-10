@@ -21,6 +21,7 @@
 - **Impôt sur le revenu** : barème progressif ou versement libératoire, avec l'option la moins chère mise en avant.
 - **Seuils** : plafond micro (proratisé l'année de création) et franchise de TVA.
 - **Données** : tes comptes, tes relevés bancaires et tes transactions (Réglages, carte « Données »). Tu importes un relevé en CSV ou OFX, l'app écarte les doublons, repère les virements internes et propose de rapprocher un encaissement prévu ou un paiement d'impôt. Voir ci-dessous.
+- **Caisses** : des affectations de ton argent (réserve fiscale, vie courante, épargne). Une règle de répartition propose, à chaque encaissement, ce qui va dans chaque caisse et les virements à faire, puis la réserve baisse quand tu paies l'URSSAF. Accessible depuis Réglages, carte « Caisses ».
 - **À vérifier** : rappels générés à partir de tes données (ACRE, option VFL, plafonds, devises, sauvegarde).
 - **Activités** : BNC (SSI ou CIPAV), BIC prestations de services, BIC vente.
 
