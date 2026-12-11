@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ExpenseScope } from "../../../domain/expenses/expenses.types";
 import type { SubscriptionFormProps } from "./SubscriptionForm.types";
+import { BrandLogo } from "../../../components/BrandLogo";
 import { Button } from "../../../components/Button";
 import { Field } from "../../../components/Field";
 import { EXPENSES_FR, SCOPES } from "../../../i18n/expenses";
@@ -20,7 +21,10 @@ export function SubscriptionForm(props: SubscriptionFormProps) {
   return (
     <form className={styles.form} onSubmit={f.submit} noValidate>
       <Field label="Nom de l'abonnement" htmlFor={id("label")} className={styles.wide}>
-        <input id={id("label")} value={draft.label} placeholder="Ex. Stockage cloud" onChange={(e) => f.set("label", e.target.value)} />
+        <div className={styles.labelInputRow}>
+          <BrandLogo label={draft.label || "Abonnement"} size="md" />
+          <input id={id("label")} value={draft.label} placeholder="Ex. Railway, YouTube Premium…" onChange={(e) => f.set("label", e.target.value)} />
+        </div>
       </Field>
       <Field label="Usage" htmlFor={id("scope")}>
         <select id={id("scope")} value={draft.scope} onChange={(e) => f.set("scope", e.target.value as ExpenseScope)}>

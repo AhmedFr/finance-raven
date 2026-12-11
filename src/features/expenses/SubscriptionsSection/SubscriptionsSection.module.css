@@ -1,3 +1,14 @@
 .list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
 .empty { color: var(--ink-2); font-size: 14px; }
 .add { align-self: flex-start; }
+.viewSwitch {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-btn);
+  background: var(--surface-2); border: 1px solid var(--line-soft);
+}
+.viewBtn {
+  min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.viewBtn:hover { color: var(--ink); }
+.viewActive { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-tab); }
