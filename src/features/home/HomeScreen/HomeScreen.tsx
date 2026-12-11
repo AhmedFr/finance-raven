@@ -6,6 +6,7 @@ import { TourOffer } from "../../guide/TourOffer";
 import { CaissesCard } from "../../caisses/CaissesCard";
 import { AvailableTile } from "../AvailableTile";
 import { BudgetSlot } from "../BudgetSlot";
+import { CashFlowSankeyCard } from "../CashFlowSankeyCard";
 import { ChecksCard } from "../ChecksCard";
 import { DeadlinesTile } from "../DeadlinesTile";
 import { InstallHint } from "../InstallHint";
@@ -36,6 +37,9 @@ export function HomeScreen() {
         <ChecksCard year={d.year} checks={d.checks} />
         <div className={styles.wide}>
           <KpiRow year={d.year} stats={d.stats} netReceived={d.netReceived} monthlyBudget={d.profile.monthlyBudget} cap={d.cap} isCreationYear={d.isCreationYear} />
+        </div>
+        <div className={styles.wide}>
+          <CashFlowSankeyCard year={d.year} ledger={d.ledger} />
         </div>
         <div className={styles.wide}>
           <MonthlyChartCard year={d.year} series={d.series} />

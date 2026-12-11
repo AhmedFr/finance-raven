@@ -12,6 +12,7 @@ The home screen at `/`, the dashboard ("Tableau de bord" eyebrow, h1 "finance-ra
 - `accueil-deadlines`: tile `data-testid="dashboard-deadlines"`, see `echeances.md`.
 - `accueil-checks`: "À vérifier" card, each check has a link to the page that fixes it. Includes "Relevé de <mois> manquant" or "<n> relevés de <mois> manquants" when an account has no statement for last month (link to `/donnees/import`), and "Une activité à déclarer".
 - `accueil-kpis`: KPI row for the selected year.
+- `accueil-cashflow`: full-width Card "Flux de trésorerie · <year>" (`data-testid="cashflow-sankey"`) with an interactive 3-column SVG Sankey diagram (revenues -> taxes/pro/living/savings -> detailed breakdown), hover/click status bar `data-testid="sankey-status"`, summary list "Synthèse des flux", and mode toggle `data-testid="sankey-mode-switch"` ("Fiscal <year>" / "Relevés <year>") when bank statements exist for that year.
 - `accueil-chart`: monthly chart.
 - `accueil-year`: year switch in the header.
 - `accueil-guide`: under the header, the tour offer (`tour-offer`, shown while the tour is unseen) then the checklist "Bien démarrer" (`start-checklist`, unless hidden), see `guide.md`; also a `page-intro` line under the title.

@@ -1,0 +1,91 @@
+{
+  "name": "tracker-sankey",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 1280,
+    "height": 840
+  },
+  "steps": [
+    {
+      "goto": "/bienvenue"
+    },
+    {
+      "click": "role=button[name=\"Essayer avec des données de démo\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"cashflow-sankey\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"sankey-status\"]"
+    },
+    {
+      "aria": "accueil-sankey"
+    },
+    {
+      "shot": "accueil-sankey"
+    },
+    {
+      "goto": "/depenses"
+    },
+    {
+      "expectVisible": "[data-testid=\"subs-view-toggle\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"brand-logo\"]"
+    },
+    {
+      "click": "role=button[name=\"Ajouter un abonnement\"]"
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Nom de l'abonnement\"]",
+        "YouTube Premium"
+      ]
+    },
+    {
+      "fill": [
+        "role=dialog >> role=textbox[name=\"Montant\"]",
+        "12,99"
+      ]
+    },
+    {
+      "shot": "abonnement-logo-live"
+    },
+    {
+      "click": "role=dialog >> role=button[name=\"Ajouter\"]"
+    },
+    {
+      "expectText": "YouTube Premium"
+    },
+    {
+      "aria": "abonnements-liste-logos"
+    },
+    {
+      "shot": "abonnements-liste-logos"
+    },
+    {
+      "click": "role=tab[name=\"Calendrier\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"subscription-calendar\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"calendar-month-total\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"upcoming-renewals\"]"
+    },
+    {
+      "aria": "abonnements-calendrier"
+    },
+    {
+      "shot": "abonnements-calendrier"
+    },
+    {
+      "click": "role=button[name=\"Mois suivant\"]"
+    },
+    {
+      "shot": "abonnements-calendrier-mois-suivant"
+    }
+  ]
+}
