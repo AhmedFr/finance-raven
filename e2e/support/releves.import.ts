@@ -24,9 +24,14 @@ export async function chooseFile(page: Page, file: string): Promise<void> {
   await page.getByTestId("statement-file-input").setInputFiles(fixturePath(file));
 }
 
-export async function expectDetected(page: Page): Promise<void> {
+export async function chooseFiles(page: Page, files: string[]): Promise<void> {
+  await page.getByTestId("statement-file-input").setInputFiles(files.map(fixturePath));
+}
+
+export async function expectDetected(page: Page, verified = false): Promise<void> {
   await expect(page.getByTestId("reader-detected")).toBeVisible();
-  await expect(page.getByTestId("reader-unverified")).toContainText(TEXTS.toConfirm);
+  if (verified) await expect(page.getByTestId("reader-unverified")).toBeHidden();
+  else await expect(page.getByTestId("reader-unverified")).toContainText(TEXTS.toConfirm);
 }
 
 export async function fillNewAccount(page: Page, name: string, scope: "Pro" | "Perso"): Promise<void> {
@@ -60,7 +65,7 @@ export async function confirmImport(page: Page): Promise<void> {
 
 export async function importNewAccount(page: Page, item: MonthImport): Promise<PreviewCounts> {
   await chooseFile(page, item.file);
-  await expectDetected(page);
+  await expectDetected(page, item.verified ?? false);
   await fillNewAccount(page, item.accountName, item.scope);
   const preview = await readPreview(page);
   await confirmImport(page);

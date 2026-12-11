@@ -1,0 +1,106 @@
+{
+  "name": "import-lcl-pdf",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/decouvrir"
+    },
+    {
+      "expectVisible": "role=button[name=\"J'ai une sauvegarde\"]"
+    },
+    {
+      "upload": [
+        "input[type=file]",
+        "fixtures/releves/base-backup.json"
+      ]
+    },
+    {
+      "expectVisible": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "click": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "goto": "/donnees/import"
+    },
+    {
+      "expectText": "Choisis un ou plusieurs fichiers ou dépose-les ici"
+    },
+    {
+      "expectText": "LCL (relevé mensuel PDF)"
+    },
+    {
+      "aria": "import-dropzone"
+    },
+    {
+      "shot": "import-dropzone"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/lcl-2026-11.pdf"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectText": "Format reconnu : LCL (relevé mensuel PDF)"
+    },
+    {
+      "expectHidden": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "2 nouvelles transactions"
+    },
+    {
+      "expectText": "1 618,00 €"
+    },
+    {
+      "aria": "import-lcl-pdf-apercu"
+    },
+    {
+      "shot": "import-lcl-pdf-apercu"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "expectText": "2 transactions ajoutées"
+    },
+    {
+      "aria": "import-lcl-pdf-resume"
+    },
+    {
+      "shot": "import-lcl-pdf-resume"
+    },
+    {
+      "click": "role=link[name=\"Voir les transactions\"]"
+    },
+    {
+      "expectUrl": "/donnees/transactions"
+    },
+    {
+      "expectText": "CB LIBRAIRIE NORD 04/11/26"
+    },
+    {
+      "expectText": "VIR INST CLIENT EXEMPLE - Virement mensuel"
+    },
+    {
+      "aria": "transactions-apres-pdf"
+    },
+    {
+      "shot": "transactions-apres-pdf"
+    }
+  ]
+}

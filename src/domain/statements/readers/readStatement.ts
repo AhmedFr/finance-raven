@@ -43,7 +43,7 @@ export function readStatement(input: ReadInput, savedMappings: ColumnMapping[]):
   if (table.records.length === 0) {
     return { ok: false, reason: "empty", message: "Le fichier est vide.", headers: [], sample: [] };
   }
-  const reader = CSV_READERS.find((candidate) => candidate.matches(table.norm));
+  const reader = CSV_READERS.find((candidate) => candidate.matches(table.norm, table));
   if (reader) return finalize(reader.id, reader.bank, reader.read(table), contextOf(table));
   const mapping = findMapping(table.headers, savedMappings);
   if (mapping) {

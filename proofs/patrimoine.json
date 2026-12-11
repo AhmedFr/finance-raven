@@ -64,7 +64,7 @@
       "expectVisible": "[data-testid=\"statement-file-input\"]"
     },
     {
-      "expectText": "Choisis un fichier ou dépose-le ici"
+      "expectText": "Choisis un ou plusieurs fichiers ou dépose-les ici"
     },
     {
       "aria": "import-vide"
@@ -247,10 +247,7 @@
       "expectVisible": "[data-testid=\"reader-detected\"]"
     },
     {
-      "expectVisible": "[data-testid=\"reader-unverified\"]"
-    },
-    {
-      "expectText": "Format à confirmer"
+      "expectHidden": "[data-testid=\"reader-unverified\"]"
     },
     {
       "fill": [

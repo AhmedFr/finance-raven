@@ -3,7 +3,11 @@ export const FILES = {
   revolut: "revolut-2026-11.csv",
   revolutOverlap: "revolut-2026-11-chevauchement.csv",
   lcl: "lcl-2026-11.csv",
+  lclPdfOct: "lcl-2026-10.pdf",
+  lclPdfNov: "lcl-2026-11.pdf",
+  tradeRepublicPdf: "trade-republic-2026-11.pdf",
   indy: "indy-2026-11.csv",
+  indyStatement: "indy-releve-2026-11.csv",
   unknown: "autre-banque-2026-11.csv",
   baseBackup: "base-backup.json",
 } as const;
@@ -12,13 +16,14 @@ export interface MonthImport {
   file: string;
   accountName: string;
   scope: "Pro" | "Perso";
+  verified?: boolean;
 }
 
 export const MONTH_IMPORTS: MonthImport[] = [
   { file: FILES.wise, accountName: "Wise EUR", scope: "Pro" },
   { file: FILES.revolut, accountName: "Revolut", scope: "Perso" },
   { file: FILES.lcl, accountName: "LCL", scope: "Perso" },
-  { file: FILES.indy, accountName: "Indy", scope: "Pro" },
+  { file: FILES.indy, accountName: "Indy", scope: "Pro", verified: true },
 ];
 
 export const OVERLAP_NEW_ROWS = 2;

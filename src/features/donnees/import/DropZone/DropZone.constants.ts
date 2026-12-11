@@ -1,1 +1,1 @@
-export const ACCEPT = ".csv,.ofx,.qfx,.txt";
+export const ACCEPT = ".csv,.ofx,.qfx,.txt,.pdf";

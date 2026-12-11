@@ -6,6 +6,7 @@ const MIME_PATTERN = /^[\w.+-]+\/[\w.+-]+$/;
 export function guessMime(name: string, declared: string): string {
   if (declared.length <= 100 && MIME_PATTERN.test(declared)) return declared;
   const lower = name.toLowerCase();
+  if (lower.endsWith(".pdf")) return "application/pdf";
   if (lower.endsWith(".ofx") || lower.endsWith(".qfx")) return "application/x-ofx";
   if (lower.endsWith(".csv")) return "text/csv";
   return "text/plain";

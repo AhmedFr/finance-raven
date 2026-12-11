@@ -6,6 +6,7 @@ import { useStatementsStore } from "../../../../data/statements";
 import { account } from "../../../../data/statements/testing/statementsFixtures";
 import autre from "../../../../../fixtures/releves/autre-banque-2026-11.csv?raw";
 import wise from "../../../../../fixtures/releves/wise-eur-2026-11.csv?raw";
+import { buildMinimalPdf } from "../../../../domain/statements/pdf/testing/buildMinimalPdf";
 import { seedStatements } from "../../testing/seedStatements";
 import { ImportScreen } from "./ImportScreen";
 
@@ -13,13 +14,42 @@ const renderScreen = () => render(<MemoryRouter><ImportScreen /></MemoryRouter>)
 const upload = (text: string, name: string) =>
   userEvent.upload(screen.getByTestId("statement-file-input"), new File([text], name, { type: "text/csv" }));
 
+function makeLclPdf(name: string, period: string, opening: string, txDate: string, txVal: string, label: string, debit: string, closing: string) {
+  const bytes = buildMinimalPdf([
+    [
+      { x: 131.8, y: 797.8, width: 110, text: "RELEVE DE COMPTE" },
+      { x: 385.2, y: 766.7, width: 170, text: period },
+      { x: 38.9, y: 730.8, width: 72, text: "CREDIT LYONNAIS" },
+      { x: 41.6, y: 392.8, width: 24.5, text: "DATE" },
+      { x: 197.1, y: 392.8, width: 37.5, text: "LIBELLE" },
+      { x: 364.8, y: 392.8, width: 37, text: "VALEUR" },
+      { x: 432.8, y: 392.8, width: 27, text: "DEBIT" },
+      { x: 504.4, y: 392.8, width: 33.5, text: "CREDIT" },
+      { x: 41.9, y: 368.9, width: 22.5, text: txDate },
+      { x: 286.1, y: 368.9, width: 68, text: "ANCIEN SOLDE" },
+      { x: 530.0, y: 368.9, width: 28, text: opening },
+      { x: 42.5, y: 345.0, width: 22.5, text: txDate },
+      { x: 74.9, y: 345.0, width: 120, text: label },
+      { x: 365.7, y: 345.0, width: 35, text: txVal },
+      { x: 455.0, y: 345.0, width: 25, text: debit },
+      { x: 41.9, y: 290.0, width: 22.5, text: txDate },
+      { x: 273.5, y: 290.0, width: 80, text: "SOLDE EN EUROS" },
+      { x: 530.0, y: 290.0, width: 28, text: closing },
+    ],
+  ]);
+  const copy = new Uint8Array(bytes.length);
+  copy.set(bytes);
+  return new File([copy.buffer], name, { type: "application/pdf" });
+}
+
 beforeEach(() => seedStatements());
 
 describe("ImportScreen", () => {
   it("lists the supported formats with the unverified pill", () => {
     renderScreen();
-    expect(screen.getByText("Choisis un fichier ou dépose-le ici")).toBeInTheDocument();
+    expect(screen.getByText("Choisis un ou plusieurs fichiers ou dépose-les ici")).toBeInTheDocument();
     expect(screen.getAllByText("Format à confirmer").length).toBeGreaterThan(0);
+    expect(screen.getByText("LCL (relevé mensuel PDF)")).toBeInTheDocument();
   });
 
   it("reads a known file, previews it, then imports into a new account", async () => {
@@ -116,6 +146,24 @@ describe("ImportScreen", () => {
     await upload(wise, "wise-eur-2026-11.csv");
     await userEvent.click(await screen.findByRole("button", { name: "Annuler" }));
     expect(screen.getByTestId("statement-file-input")).toBeInTheDocument();
+  });
+
+  it("imports multiple LCL PDF statements in bulk into one account", async () => {
+    renderScreen();
+    const oct = makeLclPdf("lcl-oct.pdf", "du 03.10.2026 au 02.11.2026 - N 101", "200,00", "10.10", "10.10.26", "CB BOULANGERIE", "15,00", "185,00");
+    const nov = makeLclPdf("lcl-nov.pdf", "du 03.11.2026 au 02.12.2026 - N 102", "185,00", "12.11", "12.11.26", "CB LIBRAIRIE", "25,00", "160,00");
+    await userEvent.upload(screen.getByTestId("statement-file-input"), [oct, nov]);
+    expect(await screen.findByTestId("bulk-files-list")).toHaveTextContent("2 relevés prêts à importer");
+    expect(screen.getAllByTestId("import-account")).toHaveLength(1);
+    expect(screen.getByTestId("preview-new")).toHaveTextContent("2 nouvelles transactions");
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer l'import (2 relevés)" }));
+    const summary = await screen.findByTestId("import-summary");
+    expect(summary).toHaveTextContent("2 relevés importés");
+    expect(summary).toHaveTextContent("2 transactions ajoutées");
+    const { saveAccount, commitImport } = useStatementsStore.getState();
+    expect(saveAccount).toHaveBeenCalledOnce();
+    expect(commitImport).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(commitImport).mock.calls[0][1]?.mime).toBe("application/pdf");
   });
 });
 

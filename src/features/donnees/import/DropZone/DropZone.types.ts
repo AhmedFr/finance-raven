@@ -1,4 +1,4 @@
 export interface DropZoneProps {
-  onFile: (file: File) => void;
+  onFiles: (files: File[]) => void;
   disabled?: boolean;
 }

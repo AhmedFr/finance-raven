@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import autreBanque from "../../../../fixtures/releves/autre-banque-2026-11.csv?raw";
 import indy from "../../../../fixtures/releves/indy-2026-11.csv?raw";
+import indyStatement from "../../../../fixtures/releves/indy-releve-2026-11.csv?raw";
 import lclOfx from "../../../../fixtures/releves/lcl-2026-11.ofx?raw";
 import genericOfx from "../../../../fixtures/releves/releve-generique-2026-11.ofx?raw";
 import overlap from "../../../../fixtures/releves/revolut-2026-11-chevauchement.csv?raw";
@@ -53,11 +54,13 @@ const MAPPING: ColumnMapping = {
 describe("reader sources", () => {
   it("records an unverified public source for every reader", () => {
     expect(READERS.map((reader) => reader.id).sort()).toEqual(
-      ["csv-mapping", "indy", "lcl-csv", "lcl-ofx", "ofx", "revolut", "wise"].sort(),
+      ["csv-mapping", "indy", "lcl-csv", "lcl-ofx", "lcl-pdf", "ofx", "revolut", "trade-republic-pdf", "wise"].sort(),
     );
     for (const reader of READERS) {
-      expect(reader.verified).toBe(false);
-      expect(reader.source.checkedOn).toBe("2026-12-10");
+      expect(reader.verified).toBe(
+        reader.id === "lcl-pdf" || reader.id === "indy" || reader.id === "trade-republic-pdf",
+      );
+      expect(reader.source.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(reader.source.url).toMatch(/^https:\/\//);
     }
     expect(readerInfo("wise").bank).toBe("Wise");
@@ -237,6 +240,35 @@ describe("indy", () => {
       ["2026-11-28", -15, "Frais bancaires"],
     ]);
     expect(result.endBalances).toEqual({});
+  });
+
+  it("reads the real Indy monthly statement CSV with metadata preamble, split credit/debit columns, and closing balance", () => {
+    const result = success(read(utf8(indyStatement)));
+    expect(result.readerId).toBe("indy");
+    expect(result.bank).toBe("Indy");
+    expect(result.periodStart).toBe("2026-11-01");
+    expect(result.periodEnd).toBe("2026-11-30");
+    expect(result.endBalances.EUR).toEqual({ date: "2026-11-30", amount: 1650.25 });
+    expect(result.warnings).toEqual([]);
+    expect(result.rows.map((row) => [row.date, row.amount, row.rawLabel])).toEqual([
+      ["2026-11-05", -49, "Hebergeur Cloud - Camille Exemple **1234"],
+      ["2026-11-05", -0.75, "Card transaction in foreign currency"],
+      ["2026-11-18", 1200, "Virement client Exemple"],
+    ]);
+  });
+
+  it("warns when Indy statement rows do not reconcile with opening and closing balances", () => {
+    const broken = indyStatement.replace("Solde de clôture;1 650,25", "Solde de clôture;1 700,00");
+    const result = success(read(utf8(broken)));
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toContain("Écart");
+  });
+
+  it("reports empty for an Indy monthly statement with zero operations", () => {
+    const emptyMonth = indyStatement.split("\n").slice(0, 15).join("\n");
+    const result = read(utf8(emptyMonth));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe("empty");
   });
 });
 

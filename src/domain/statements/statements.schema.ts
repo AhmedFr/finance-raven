@@ -16,7 +16,17 @@ export const accountSchema = z.object({
   openingBalance: z.object({ date: isoDate, amount: z.number().finite() }).nullable(),
 });
 
-export const readerIdSchema = z.enum(["wise", "revolut", "lcl-csv", "lcl-ofx", "indy", "ofx", "csv-mapping"]);
+export const readerIdSchema = z.enum([
+  "wise",
+  "revolut",
+  "lcl-csv",
+  "lcl-ofx",
+  "lcl-pdf",
+  "trade-republic-pdf",
+  "indy",
+  "ofx",
+  "csv-mapping",
+]);
 
 export const statementSchema = z.object({
   id,

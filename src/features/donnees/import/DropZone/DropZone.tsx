@@ -5,18 +5,18 @@ import { ACCEPT } from "./DropZone.constants";
 import type { DropZoneProps } from "./DropZone.types";
 import styles from "./DropZone.module.css";
 
-export function DropZone({ onFile, disabled = false }: DropZoneProps) {
+export function DropZone({ onFiles, disabled = false }: DropZoneProps) {
   const [over, setOver] = useState(false);
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (file) onFile(file);
+    if (files.length > 0) onFiles(files);
   };
   const drop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
     setOver(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file && !disabled) onFile(file);
+    const files = Array.from(e.dataTransfer.files ?? []);
+    if (files.length > 0 && !disabled) onFiles(files);
   };
   return (
     <label
@@ -26,9 +26,17 @@ export function DropZone({ onFile, disabled = false }: DropZoneProps) {
       onDrop={drop}
     >
       <Upload size={24} aria-hidden="true" />
-      <span className={styles.text}>Choisis un fichier ou dépose-le ici</span>
-      <span className={styles.hint}>CSV, OFX ou QFX</span>
-      <input type="file" accept={ACCEPT} className={styles.input} data-testid="statement-file-input" disabled={disabled} onChange={pick} />
+      <span className={styles.text}>Choisis un ou plusieurs fichiers ou dépose-les ici</span>
+      <span className={styles.hint}>CSV, OFX, QFX ou PDF (LCL, Trade Republic) · import multiple possible</span>
+      <input
+        type="file"
+        multiple
+        accept={ACCEPT}
+        className={styles.input}
+        data-testid="statement-file-input"
+        disabled={disabled}
+        onChange={pick}
+      />
     </label>
   );
 }

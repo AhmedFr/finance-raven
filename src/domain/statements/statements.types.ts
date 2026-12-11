@@ -20,7 +20,16 @@ export interface Account {
   openingBalance: OpeningBalance | null;
 }
 
-export type ReaderId = "wise" | "revolut" | "lcl-csv" | "lcl-ofx" | "indy" | "ofx" | "csv-mapping";
+export type ReaderId =
+  | "wise"
+  | "revolut"
+  | "lcl-csv"
+  | "lcl-ofx"
+  | "lcl-pdf"
+  | "trade-republic-pdf"
+  | "indy"
+  | "ofx"
+  | "csv-mapping";
 
 export interface Statement {
   id: string;
@@ -115,7 +124,7 @@ export interface ReaderInfo {
   id: ReaderId;
   bank: string;
   label: string;
-  format: "csv" | "ofx";
+  format: "csv" | "ofx" | "pdf";
   source: ReaderSource;
   verified: boolean;
 }

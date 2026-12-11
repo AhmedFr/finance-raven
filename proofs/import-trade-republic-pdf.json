@@ -1,0 +1,76 @@
+{
+  "name": "import-trade-republic-pdf",
+  "baseUrl": "http://localhost:4180",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "steps": [
+    {
+      "goto": "/decouvrir"
+    },
+    {
+      "expectVisible": "role=button[name=\"J'ai une sauvegarde\"]"
+    },
+    {
+      "upload": [
+        "input[type=file]",
+        "fixtures/releves/base-backup.json"
+      ]
+    },
+    {
+      "expectVisible": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "click": "role=button[name=\"Remplacer\"]"
+    },
+    {
+      "expectText": "À garder sur ton compte"
+    },
+    {
+      "goto": "/donnees/import"
+    },
+    {
+      "expectText": "Trade Republic (relevé de compte PDF)"
+    },
+    {
+      "upload": [
+        "[data-testid=\"statement-file-input\"]",
+        "fixtures/releves/trade-republic-2026-11.pdf"
+      ]
+    },
+    {
+      "expectVisible": "[data-testid=\"reader-detected\"]"
+    },
+    {
+      "expectText": "Format reconnu : Trade Republic (relevé de compte PDF)"
+    },
+    {
+      "expectHidden": "[data-testid=\"reader-unverified\"]"
+    },
+    {
+      "expectText": "2 nouvelles transactions"
+    },
+    {
+      "expectText": "250,00 €"
+    },
+    {
+      "aria": "import-tr-pdf-apercu"
+    },
+    {
+      "shot": "import-tr-pdf-apercu"
+    },
+    {
+      "click": "role=button[name=\"Confirmer l'import\"]"
+    },
+    {
+      "expectVisible": "[data-testid=\"import-summary\"]"
+    },
+    {
+      "expectText": "2 transactions ajoutées"
+    },
+    {
+      "shot": "import-tr-pdf-resume"
+    }
+  ]
+}

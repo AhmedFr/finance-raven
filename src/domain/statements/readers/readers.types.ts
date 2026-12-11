@@ -33,6 +33,6 @@ export interface RowsDraft {
 export interface CsvReader {
   id: ReaderId;
   bank: string;
-  matches: (norm: string[]) => boolean;
+  matches: (norm: string[], table?: CsvTable) => boolean;
   read: (table: CsvTable) => RowsDraft;
 }

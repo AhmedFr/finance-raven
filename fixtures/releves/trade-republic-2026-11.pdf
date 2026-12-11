@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1139 >>
+stream
+BT /F1 6 Tf 73.7 732.7 Td (TRADE REPUBLIC BANK GMBH, BRANCH FRANCE) Tj ET
+BT /F1 6 Tf 387.0 697.1 Td (DATE) Tj ET
+BT /F1 6 Tf 425.6 697.1 Td (01 nov. 2026 - 30 nov. 2026) Tj ET
+BT /F1 6 Tf 74.4 596.3 Td (SOLDE DEBUT DE PERIODE) Tj ET
+BT /F1 6 Tf 161.4 580.1 Td (0,00) Tj ET
+BT /F1 6 Tf 500.0 580.1 Td (250,00) Tj ET
+BT /F1 6 Tf 409.0 494.8 Td (ENTREE) Tj ET
+BT /F1 6 Tf 449.8 494.8 Td (SORTIE) Tj ET
+BT /F1 6 Tf 74.4 491.9 Td (DATE) Tj ET
+BT /F1 6 Tf 111.7 491.9 Td (TYPE) Tj ET
+BT /F1 6 Tf 161.2 491.9 Td (DESCRIPTION) Tj ET
+BT /F1 6 Tf 502.1 491.9 Td (SOLDE) Tj ET
+BT /F1 6 Tf 74.4 472.7 Td (05 nov.) Tj ET
+BT /F1 6 Tf 111.7 468.9 Td (Virement) Tj ET
+BT /F1 6 Tf 161.2 468.9 Td (Incoming transfer from Camille Exemple) Tj ET
+BT /F1 6 Tf 409.0 468.9 Td (300,00) Tj ET
+BT /F1 6 Tf 490.0 468.9 Td (300,00) Tj ET
+BT /F1 6 Tf 74.4 465.1 Td (2026) Tj ET
+BT /F1 6 Tf 74.4 441.0 Td (20 nov.) Tj ET
+BT /F1 6 Tf 111.7 437.2 Td (Execution) Tj ET
+BT /F1 6 Tf 161.2 437.2 Td (Buy trade FR0000000001 ACME CORP, quantity: 1) Tj ET
+BT /F1 6 Tf 449.8 437.2 Td (50,00) Tj ET
+BT /F1 6 Tf 490.0 437.2 Td (250,00) Tj ET
+BT /F1 6 Tf 74.4 433.4 Td (2026) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 864] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000001403 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1529
+%%EOF

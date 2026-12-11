@@ -1,0 +1,18 @@
+Type de compte;Compte professionnel;;;;;;;;;;
+Devise du compte;EUR;;;;;;;;;;
+Nom du titulaire du compte;"Camille Exemple EI";;;;;;;;;;
+Adresse du titulaire du compte;"10 rue Exemple 69000 LYON, France";;;;;;;;;;
+IBAN;FR7600000000000000000000000;;;;;;;;;;
+Solde d'ouverture;500,00;;;;;;;;;;
+Solde de clôture;1 650,25;;;;;;;;;;
+Crédit total EUR;1 200,00;;;;;;;;;;
+Débit total EUR;49,75;;;;;;;;;;
+Frais entrants;0,00;;;;;;;;;;
+Frais sortants;0,75;;;;;;;;;;
+Du;01/11/2026;;;;;;;;;;
+Au;30/11/2026;;;;;;;;;;
+;;;;;;;;;;;
+Date;Type;Description;Crédit EUR;Débit EUR;;;;;;;
+05/11/2026;Carte;"Hebergeur Cloud - Camille Exemple **1234";;49,00;;;;;;;
+05/11/2026;Frais;"Card transaction in foreign currency";;0,75;;;;;;;
+18/11/2026;Virement;"Virement client Exemple";1 200,00;;;;;;;;
