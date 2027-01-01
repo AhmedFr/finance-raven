@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { StatusEngine } from "../../../domain/statuses/statuses.types";
 import { useStatusEngine } from "./useStatusEngine";
 
-const engine: StatusEngine = { id: "native", simulate: () => [], rules: () => [] };
+const engine: StatusEngine = { id: "native", simulate: () => [], simulateOption: vi.fn(), bestSplit: vi.fn(), rules: () => [] };
 const loader = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock("../../../domain/statuses/loadStatusEngine", () => ({ loadStatusEngine: loader.load }));
 

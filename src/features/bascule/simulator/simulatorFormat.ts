@@ -1,15 +1,9 @@
 import type { ExitYear } from "../../../domain/exit/exit.types";
 import type { ProExpensesYear } from "../../../domain/expenses/expenses.types";
-import { formatEur } from "../../../domain/format/format";
-import type { Assumption, Range, StatusResult } from "../../../domain/statuses/statuses.types";
+import { formatEur, formatPct } from "../../../domain/format/format";
+import type { Assumption, BestSplit, Range, StatusResult } from "../../../domain/statuses/statuses.types";
 
 export const formatRange = (r: Range): string => `${formatEur(r.low)} à ${formatEur(r.high)}`;
-
-export function bestOption(results: StatusResult[]): StatusResult["option"] | null {
-  const available = results.filter((r) => r.available);
-  if (available.length === 0) return null;
-  return available.reduce((best, r) => (r.netInPocket.mid > best.netInPocket.mid ? r : best)).option;
-}
 
 export function distinctAssumptions(results: StatusResult[]): Assumption[] {
   const seen = new Map<string, Assumption>();
@@ -30,4 +24,17 @@ export function chargesHint(c: { manual: number; pro: ProExpensesYear }): string
 export function defaultYear(years: number[], today: string): number {
   const current = Number(today.slice(0, 4));
   return years.includes(current) ? current : years[0] ?? current;
+}
+
+export function formatDifference(difference: number): string {
+  return `${difference < 0 ? "-" : "+"} ${formatEur(Math.abs(difference))}`;
+}
+
+export const splitGain = ({ result }: BestSplit, current: number): number => Math.max(0, result.netInPocket.mid - current);
+
+export function splitSentence(best: BestSplit, current: number): string {
+  const shares = `${formatPct(best.salaryShare)} en rémunération, ${formatPct(best.dividendShare)} en dividendes`;
+  const gain = splitGain(best, current);
+  const verdict = gain === 0 ? "tes parts sont déjà les meilleures" : `${formatEur(gain)} de plus qu'avec tes parts`;
+  return `Meilleure répartition : ${shares}, net ${formatEur(best.result.netInPocket.mid)}, ${verdict}.`;
 }

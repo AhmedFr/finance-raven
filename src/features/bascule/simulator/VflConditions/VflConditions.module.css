@@ -1,0 +1,4 @@
+.box { background: var(--surface-2); border-radius: var(--radius-tile); padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; min-width: 0; }
+.title { font-size: 15px; font-weight: 500; }
+.note { color: var(--ink-2); font-size: 13px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; color: var(--ink); text-decoration: underline; font-size: 13px; }

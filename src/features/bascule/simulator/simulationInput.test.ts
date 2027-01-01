@@ -3,17 +3,17 @@ import type { ExitYear } from "../../../domain/exit/exit.types";
 import type { BasculeData } from "../../../domain/model.types";
 import { makeProfile } from "../../../domain/testing/fixtures";
 import { defaultBascule } from "../../../store/defaults";
-import type { BasculeModel } from "../useBasculeModel.types";
 import type { ExpensesData } from "../../../domain/expenses/expenses.types";
 import { buildSimulationInput, defaultCharges } from "./simulationInput";
+import type { SimulationModel } from "./simulationInput";
 
 const year = (y: number, caTotal: number): ExitYear => ({
   year: y, caReal: caTotal, caPlanned: 0, caProjected: 0, caTotal, caServices: caTotal,
   cap: { kind: "services", globalCap: 77700, servicesCap: null }, ratio: 0, over: false, basis: "real", status: "no_risk", exitDate: null,
 });
 
-const model = (bascule: Partial<BasculeData> = {}, profile = makeProfile({ fiscalParts: 2, otherIncomeByYear: { "2027": 12000 } })): BasculeModel => ({
-  today: "2026-10-09", profile, sources: [], entries: [], expenses: { purchases: [], subscriptions: [] }, years: [2026, 2027], receipts: [],
+const model = (bascule: Partial<BasculeData> = {}, profile = makeProfile({ fiscalParts: 2, otherIncomeByYear: { "2027": 12000 } })): SimulationModel => ({
+  profile, expenses: { purchases: [], subscriptions: [] },
   bascule: { ...defaultBascule(), ...bascule },
   calendar: { years: [year(2026, 30000), year(2027, 60000)], exitDate: null, exitBasis: null, keyDates: [] },
 });
@@ -23,8 +23,12 @@ describe("buildSimulationInput", () => {
     const m = model({ charges: [{ id: "c1", year: 2027, label: "Logiciels", amount: 600 }, { id: "c2", year: 2026, label: "Autre", amount: 50 }, { id: "c3", year: 2027, label: "Matériel", amount: 400 }] });
     expect(buildSimulationInput(m, 2027)).toEqual({
       year: 2027, revenue: 60000, annualCharges: 1000, salaryShare: 0.5, dividendShare: 0.5,
-      fiscalParts: 2, otherHouseholdIncome: 12000, microActivity: "bnc_ssi",
+      fiscalParts: 2, otherHouseholdIncome: 12000, microActivity: "bnc_ssi", microTax: "bareme", vflRate: 2.2,
     });
+  });
+  it("follows the versement libératoire option and rate of the profile", () => {
+    const profile = makeProfile({ versementLiberatoire: true, rateOverrides: { vflRate: 1.7 } });
+    expect(buildSimulationInput(model({}, profile), 2027)).toMatchObject({ microTax: "vfl", vflRate: 1.7 });
   });
   it("uses zero when the year has no figures", () => {
     expect(buildSimulationInput(model(), 2031)).toMatchObject({ revenue: 0, annualCharges: 0, otherHouseholdIncome: 0 });
@@ -50,7 +54,7 @@ describe("buildSimulationInput", () => {
         { id: "s2", label: "Streaming", scope: "perso", categoryId: "loisirs", endDate: null, prices: [{ id: "x2", from: "2026-01-01", amount: 15, currency: "EUR", period: "mensuel", planLabel: null }] },
       ],
     };
-    const withExpenses = (bascule: Partial<BasculeData> = {}): BasculeModel => ({ ...model({ charges: [{ id: "c1", year: 2027, label: "Logiciels", amount: 600 }], ...bascule }), expenses });
+    const withExpenses = (bascule: Partial<BasculeData> = {}): SimulationModel => ({ ...model({ charges: [{ id: "c1", year: 2027, label: "Logiciels", amount: 600 }], ...bascule }), expenses });
 
     it("adds pro purchases and pro subscriptions to the default charges and ignores perso ones", () => {
       const charges = defaultCharges(withExpenses(), 2027);
@@ -60,7 +64,7 @@ describe("buildSimulationInput", () => {
       expect(buildSimulationInput(withExpenses(), 2027).annualCharges).toBe(1720);
     });
     it("keeps the pro subscriptions in cents and the default total in whole euros, as the hint shows it", () => {
-      const m: BasculeModel = {
+      const m: SimulationModel = {
         ...model(),
         expenses: {
           purchases: [],
@@ -73,7 +77,7 @@ describe("buildSimulationInput", () => {
       expect(buildSimulationInput(m, 2027).annualCharges).toBe(120);
     });
     it("gives a default total equal to the sum of the rounded parts of the hint", () => {
-      const m: BasculeModel = {
+      const m: SimulationModel = {
         ...model(),
         bascule: { ...model().bascule, charges: [{ id: "c", year: 2027, label: "Assurance", amount: 600 }] },
         expenses: {

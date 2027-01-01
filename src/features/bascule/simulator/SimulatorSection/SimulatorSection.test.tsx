@@ -21,7 +21,13 @@ const simulate = vi.fn((): StatusResult[] => [
   result("eurl_is", 36000),
   result("sasu_is", 34000, { retirementQuarters: 0, warnings: ["Aucun trimestre validé sans salaire."], assumptions: [{ id: "own", label: "Capital supposé", verified: false, sourceUrl: null }] }),
 ]);
-const engine: StatusEngine = { id: "native", simulate, rules: () => [] };
+const engine: StatusEngine = {
+  id: "native",
+  simulate,
+  simulateOption: (option, input) => result(option, input.microTax === "vfl" ? 32000 : 30000),
+  bestSplit: (option) => ({ salaryShare: 0.35, dividendShare: 1, result: result(option, 37000) }),
+  rules: () => [],
+};
 
 beforeEach(() => {
   simulate.mockClear();
@@ -38,14 +44,22 @@ describe("SimulatorSection", () => {
     expect(screen.queryByText(/Chargement du moteur/)).toBeNull();
   });
 
-  it("renders one block per option, highlights the best mid net and warns on 0 quarters", async () => {
+  it("renders one block per option, compares the choices and warns on 0 quarters", async () => {
     loader.load.mockResolvedValue(engine);
     render(<SimulatorSection />);
     await screen.findByTestId("status-result-sasu_is");
     for (const o of ["micro", "ei_reel", "eurl_is", "sasu_is"]) expect(screen.getByTestId(`status-result-${o}`)).toHaveTextContent("Net dans ta poche");
-    expect(within(screen.getByTestId("status-result-eurl_is")).getByText("Meilleur net")).toBeInTheDocument();
-    expect(within(screen.getByTestId("status-result-micro")).queryByText("Meilleur net")).toBeNull();
+    await waitFor(() => expect(within(screen.getByTestId("compare-eurl_is")).getByText("Meilleur net")).toBeInTheDocument());
     expect(screen.getByText("Aucun trimestre validé")).toBeInTheDocument();
+  });
+
+  it("writes the found shares to the scenario", async () => {
+    loader.load.mockResolvedValue(engine);
+    render(<SimulatorSection />);
+    const sasu = await screen.findByTestId("status-result-sasu_is");
+    await userEvent.click(await within(sasu).findByRole("button", { name: "Utiliser ces parts" }));
+    expect(useAppStore.getState().bascule.scenarios[0]).toMatchObject({ salaryShare: 0.35, dividendShare: 1 });
+    expect(screen.getByLabelText("Part en rémunération")).toHaveValue("35");
   });
 
   it("lists distinct assumptions under Hypothèses with a disclaimer", async () => {

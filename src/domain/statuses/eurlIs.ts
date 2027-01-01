@@ -8,12 +8,16 @@ import { retirementQuarters } from "./quarters";
 import { lossWarning, profitOf } from "./profit";
 import { taxableSalary } from "./salaryDeduction";
 
+export const EURL_ZERO_SALARY_WARNING =
+  "Une EURL sans rémunération valide peu ou pas de trimestres de retraite : à vérifier avec ton comptable.";
+
 export function simulateEurlIs({ input, set, social }: OptionContext): OptionOutcome {
   const fixedCosts = fixedCostOf("eurl_is", set.fixedCostLevel);
   const profit = profitOf(input, fixedCosts);
   const budget = Math.max(0, profit) * input.salaryShare;
   const baseCotisations = social.tnsCotisations(budget, input.microActivity) * set.cotisationFactor;
   const warnings = [...lossWarning(profit), ...minimumCotisationsWarning(baseCotisations, budget)];
+  if (budget <= 0) warnings.push(EURL_ZERO_SALARY_WARNING);
   const netRemuneration = Math.max(0, budget - baseCotisations);
   const minimumShortfall = Math.max(0, baseCotisations - budget);
   const preTax = Math.max(0, profit) - budget;

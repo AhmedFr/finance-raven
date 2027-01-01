@@ -3,7 +3,7 @@ import type { CsvCell } from "../../lib/csv";
 import { yearOf } from "../dates/dates";
 import { BASCULE_FR } from "../../i18n/bascule";
 import { proExpenseRows } from "./proExpenseRows";
-import { CSV_FILENAMES, CSV_HEADERS, CSV_KIND_LABELS } from "./dossier.constants";
+import { CSV_FILENAMES, CSV_HEADERS, CSV_KIND_LABELS, MICRO_TAX_LABELS } from "./dossier.constants";
 import type { DossierCsv, DossierCsvInput } from "./dossier.types";
 import { buildSituation } from "./situation";
 
@@ -32,6 +32,7 @@ export function buildDossierCsvs(input: DossierCsvInput): DossierCsv[] {
       simulation?.input.year ?? null, option, r.available ? "Oui" : "Non", r.netInPocket.low, r.netInPocket.mid, r.netInPocket.high,
       r.leftInCompany.mid, r.remuneration, r.dividends, r.cotisations, r.incomeTax, r.corporateTax, r.dividendTax, r.fixedCosts,
       r.retirementQuarters, r.warnings.join(" | "),
+      r.option === "micro" && simulation ? MICRO_TAX_LABELS[simulation.input.microTax] : null,
     ]);
     for (const a of r.assumptions) assumptions.push([option, a.label, a.verified ? "Oui" : "Non", a.sourceUrl]);
   }

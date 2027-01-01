@@ -1,3 +1,4 @@
+import { getRates } from "../../../domain/rules/rules";
 import { proExpensesForYear } from "../../../domain/expenses/proExpenses";
 import type { ProExpensesYear } from "../../../domain/expenses/expenses.types";
 import type { SimulationInput } from "../../../domain/statuses/statuses.types";
@@ -13,14 +14,16 @@ export interface DefaultCharges {
   total: number;
 }
 
-export function defaultCharges(model: BasculeModel, year: number): DefaultCharges {
+export type SimulationModel = Pick<BasculeModel, "bascule" | "calendar" | "profile" | "expenses">;
+
+export function defaultCharges(model: SimulationModel, year: number): DefaultCharges {
   const manual = model.bascule.charges.filter((c) => c.year === year).reduce((sum, c) => sum + c.amount, 0);
   const raw = proExpensesForYear(model.expenses, year, model.profile.fxToEur);
   const pro = { ...raw, purchases: toCents(raw.purchases), subscriptions: toCents(raw.subscriptions), total: toCents(raw.total) };
   return { manual, pro, total: Math.round(manual) + Math.round(pro.total) };
 }
 
-export function buildSimulationInput(model: BasculeModel, year: number): SimulationInput {
+export function buildSimulationInput(model: SimulationModel, year: number): SimulationInput {
   const { bascule, calendar, profile } = model;
   const scenario = bascule.scenarios.find((s) => s.year === year);
   const calendarRevenue = calendar.years.find((y) => y.year === year)?.caTotal ?? 0;
@@ -33,5 +36,7 @@ export function buildSimulationInput(model: BasculeModel, year: number): Simulat
     fiscalParts: scenario?.fiscalParts ?? profile.fiscalParts,
     otherHouseholdIncome: scenario?.otherHouseholdIncome ?? profile.otherIncomeByYear[String(year)] ?? 0,
     microActivity: profile.activity,
+    microTax: profile.versementLiberatoire ? "vfl" : "bareme",
+    vflRate: getRates(profile).vflRate,
   };
 }

@@ -1,3 +1,4 @@
+import type { MicroTax } from "../statuses/statuses.types";
 import type { CaKind } from "./dossier.types";
 
 export const CA_KIND_ORDER: CaKind[] = ["real", "planned", "projected"];
@@ -20,11 +21,13 @@ export const CSV_HEADERS = {
   simulator: [
     "Année", "Option", "Disponible", "Net dans ta poche (bas)", "Net dans ta poche", "Net dans ta poche (haut)",
     "Reste dans la société", "Rémunération", "Dividendes", "Cotisations", "Impôt sur le revenu", "Impôt sur les sociétés",
-    "Impôt sur les dividendes", "Frais fixes", "Trimestres de retraite", "Alertes",
+    "Impôt sur les dividendes", "Frais fixes", "Trimestres de retraite", "Alertes", "Impôt micro",
   ],
   assumptions: ["Option", "Hypothèse", "Vérifiée", "Source"],
   questions: ["Question", "Réponse"],
 } as const;
+
+export const MICRO_TAX_LABELS: Record<MicroTax, string> = { bareme: "Barème", vfl: "Versement libératoire" };
 
 export const CSV_KIND_LABELS: Record<CaKind, string> = { real: "Réel", planned: "Prévu", projected: "Projeté" };
 

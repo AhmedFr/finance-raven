@@ -7,7 +7,7 @@ import { SIM_FR as T } from "../simulator.constants";
 import { formatRange } from "../simulatorFormat";
 import styles from "./StatusResultBlock.module.css";
 
-export function StatusResultBlock({ result, best }: StatusResultBlockProps) {
+export function StatusResultBlock({ result, children }: StatusResultBlockProps) {
   const rows: Array<[string, string]> = [
     [T.left, formatEur(result.leftInCompany.mid)],
     [T.cotisations, formatEur(result.cotisations)],
@@ -17,10 +17,9 @@ export function StatusResultBlock({ result, best }: StatusResultBlockProps) {
     [T.fixedCosts, formatEur(result.fixedCosts)],
   ];
   return (
-    <li className={cx(styles.block, best && styles.best)} data-testid={`status-result-${result.option}`}>
+    <li className={styles.block} data-testid={`status-result-${result.option}`}>
       <div className={styles.head}>
         <h3 className={styles.name}>{result.label}</h3>
-        {best && <Pill tone="good">{T.best}</Pill>}
         {!result.available && <Pill tone="warn">{T.unavailable}</Pill>}
       </div>
       {result.available && (
@@ -49,6 +48,7 @@ export function StatusResultBlock({ result, best }: StatusResultBlockProps) {
           ))}
         </ul>
       )}
+      {children}
     </li>
   );
 }
