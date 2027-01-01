@@ -4,4 +4,5 @@ export interface ExitSummaryProps {
   exitDate: string | null;
   basis: ExitBasis | null;
   horizonYear: number;
+  today: string;
 }

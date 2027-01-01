@@ -1,4 +1,5 @@
 import { Pill } from "../../../../components/Pill";
+import { microNoteOf } from "../../../../domain/exit/microStay";
 import { formatEur, formatPct } from "../../../../domain/format/format";
 import { BASCULE_FR } from "../../../../i18n/bascule";
 import { KindTag } from "../../KindTag";
@@ -9,6 +10,7 @@ import styles from "./ExitYearRow.module.css";
 export function ExitYearRow({ year: y }: ExitYearRowProps) {
   const bar = barShares(y.caReal, y.caPlanned, y.caProjected, y.cap.globalCap);
   const statusLabel = BASCULE_FR.exitStatuses[y.status];
+  const microNote = microNoteOf(y.status);
   const parts = [
     { kind: "real", amount: y.caReal },
     { kind: "planned", amount: y.caPlanned },
@@ -21,6 +23,7 @@ export function ExitYearRow({ year: y }: ExitYearRowProps) {
         <Pill tone={STATUS_TONE[y.status]}>{statusLabel}</Pill>
         {y.status === "exit_required" && y.exitDate && <span className={styles.exit}>le {formatLongDate(y.exitDate)}</span>}
       </div>
+      {microNote && <p className={styles.note}>{microNote}</p>}
       <div className={styles.bar} role="img" aria-label={`${y.year} : ${formatEur(y.caTotal)} pour un plafond de ${formatEur(y.cap.globalCap)}`}>
         <span className={styles.real} style={{ width: `${bar.real}%` }} />
         <span className={styles.planned} style={{ width: `${bar.planned}%` }} />

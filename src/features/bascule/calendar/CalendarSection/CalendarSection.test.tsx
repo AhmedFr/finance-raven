@@ -21,6 +21,8 @@ describe("CalendarSection", () => {
       expect(screen.getByRole("region", { name })).toBeInTheDocument();
     }
     expect(screen.getByText(/Deux années civiles de suite/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Et si le change bouge ?" })).toBeInTheDocument();
+    expect(screen.getByTestId("fx-note")).toHaveTextContent("taux saisi dans Réglages");
   });
 
   it("stores the accountant meeting date", async () => {
