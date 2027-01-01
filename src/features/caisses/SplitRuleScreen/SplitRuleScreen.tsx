@@ -8,9 +8,12 @@ import { PageIntro } from "../../guide/PageIntro";
 import { Toast } from "../../../components/Toast";
 import { envelopeBalances, sortEnvelopes } from "../../../domain/caisses";
 import { useAppStore } from "../../../store/appStore";
+import { ReserveSuggestionCard } from "../ReserveSuggestionCard";
 import { RuleExample } from "../RuleExample";
 import { RuleRemainderSection } from "../RuleRemainderSection";
 import { RuleStepSection } from "../RuleStepSection";
+import { reserveApplyState, reservePatch } from "./reserveSuggestion";
+import { useReserveSuggestion } from "./useReserveSuggestion";
 import { useSplitRuleEditor } from "./useSplitRuleEditor";
 import styles from "./SplitRuleScreen.module.css";
 
@@ -24,6 +27,8 @@ function Editor() {
   const [saved, setSaved] = useState(false);
   const trackId = useId();
   const { draft } = editor;
+  const reserve = useReserveSuggestion();
+  const percent = reserve.suggestion?.percent ?? 0;
   const save = () => {
     setSplitRule(editor.rule);
     setTrackFrom(draft.trackFrom === "" ? null : draft.trackFrom);
@@ -31,6 +36,10 @@ function Editor() {
   };
   return (
     <>
+      <ReserveSuggestionCard
+        {...reserve} state={reserveApplyState(percent, draft, caisses.rule, envelopes)}
+        onApply={() => editor.patch(reservePatch(percent, draft, envelopes))}
+      />
       <RuleStepSection
         title="1. Réserve fiscale" envelopes={envelopes} envelopeId={draft.reserveEnvelopeId} valueLabel="Pourcentage du brut" value={draft.reservePercent}
         onEnvelope={(id) => editor.patch({ reserveEnvelopeId: id })} onValue={(v) => editor.patch({ reservePercent: v })}

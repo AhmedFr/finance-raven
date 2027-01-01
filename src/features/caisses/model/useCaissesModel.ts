@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { envelopeBalances, envelopeViews, fromCents, reserveEnvelope, reserveStatus, toCents, unallocatedMoney } from "../../../domain/caisses";
 import { yearOf } from "../../../domain/dates/dates";
 import { keepAside } from "../../../domain/summary/summary";
+import { useGoalForecast } from "../../../data/forecast";
 import { useRates, useStatementsData } from "../../../data/statements";
 import { useLedger } from "../../../hooks/useLedger";
 import { useSelectedYear } from "../../../hooks/useSelectedYear";
@@ -17,6 +18,7 @@ export function useCaissesModel(): CaissesModel {
   const data = useStatementsData();
   const { lookup } = useRates();
   const pending = usePendingRows();
+  const future = useGoalForecast();
   return useMemo(() => {
     const balances = envelopeBalances(caisses.envelopes, caisses.allocations);
     const allocatedTotal = fromCents(Object.values(balances).reduce((sum, v) => sum + toCents(v), 0));
@@ -26,7 +28,7 @@ export function useCaissesModel(): CaissesModel {
     return {
       setUp: caisses.setupAt !== null,
       today,
-      views: envelopeViews(caisses.envelopes, caisses.allocations, today),
+      views: envelopeViews(caisses.envelopes, caisses.allocations, today, future),
       balances,
       allocatedTotal,
       money,
@@ -35,5 +37,5 @@ export function useCaissesModel(): CaissesModel {
       reserveLabel: reserveEnv?.label ?? "",
       pending,
     };
-  }, [caisses, paid, ledger, years, today, data.accounts, data.balances, data.transactions, lookup, pending]);
+  }, [caisses, paid, ledger, years, today, data.accounts, data.balances, data.transactions, lookup, pending, future]);
 }

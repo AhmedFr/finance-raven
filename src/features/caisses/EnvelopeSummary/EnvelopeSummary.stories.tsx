@@ -9,7 +9,7 @@ const meta = {
       envelope: { id: "p", label: "Précaution", goal: 500, targetDate: null, accountId: null, priority: 1, kind: "epargne" },
       balance: 250,
       progress: 0.5,
-      projection: { reached: false, monthlyPace: 100, date: "2027-03-15" },
+      projection: { reached: false, monthlyPace: 100, date: "2027-03-15", basis: "receipts", until: null },
     },
   },
 } satisfies Meta<typeof EnvelopeSummary>;
