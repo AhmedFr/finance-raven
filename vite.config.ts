@@ -4,8 +4,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import type { Plugin } from "vite";
 
-const previewLikeVercel = (): Plugin => ({
-  name: "preview-like-vercel",
+const previewWithoutInstance = (): Plugin => ({
+  name: "preview-without-instance",
   configurePreviewServer(server) {
     server.middlewares.use("/api/instance", (_req, res) => {
       res.statusCode = 200;
@@ -18,7 +18,7 @@ const previewLikeVercel = (): Plugin => ({
 export default defineConfig({
   plugins: [
     react(),
-    previewLikeVercel(),
+    previewWithoutInstance(),
     VitePWA({
       registerType: "prompt",
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png", "logo.svg"],

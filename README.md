@@ -1,8 +1,6 @@
 # finance-raven
 
-> Ta caisse de micro-entrepreneur : ce qu'il faut garder pour l'URSSAF et les impôts. Sans compte, sans serveur sur l'app publique.
-
-**App : https://finance-raven.vercel.app**
+> Ta caisse de micro-entrepreneur : ce qu'il faut garder pour l'URSSAF et les impôts. En local dans ton navigateur, ou sur ton propre serveur.
 
 <p align="center">
   <img src="docs/screenshots/landing-mobile.png" width="260" alt="Page d'accueil sur mobile" />
@@ -55,7 +53,7 @@ Formats lus : Wise (CSV), Revolut (CSV), LCL (CSV et OFX), Indy (CSV), OFX gén�
 
 ## Confidentialité
 
-L'app publique n'a pas de serveur, pas de compte, pas de traceur. Les données restent dans le stockage local de ton navigateur.
+En mode local, l'app n'a pas de serveur, pas de compte, pas de traceur. Les données restent dans le stockage local de ton navigateur.
 Partager le lien ne partage que l'app. Exporte une sauvegarde JSON de temps en temps (Réglages → Sauvegarde).
 
 ## Mode instance (auto-hébergé)
@@ -66,7 +64,7 @@ Si tu veux retrouver tes données sur plusieurs appareils, tu peux faire tourner
 docker compose up -d --build   # puis http://localhost:8080
 ```
 
-Le guide complet (configuration, notifications, import de ta sauvegarde, sauvegarde chiffrée, mise à jour, Dokploy) est dans [docs/instance.md](docs/instance.md). L'app publique, elle, reste sans serveur.
+Le guide complet (configuration, notifications, import de ta sauvegarde, sauvegarde chiffrée, mise à jour, Dokploy) est dans [docs/instance.md](docs/instance.md). Le mode local, lui, reste sans serveur.
 
 ## L'installer sur ton téléphone
 
