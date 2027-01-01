@@ -91,7 +91,7 @@ Si tu modifies l'interface, régénère les captures du README avec `pnpm screen
 - **Mobile d'abord** : vérifie à 360 px de large ; les zones tactiles font au moins 44 px.
 - **Textes de l'interface en français**, en tutoyant l'utilisateur.
 - **Pas de commentaires dans le code** : une règle, une source ou une contrainte se dit dans une donnée, un nom ou un test (voir les règles de Bascule ci-dessus).
-- **Pas de serveur tiers** : en mode local (l'app publique), il n'y a aucun serveur, les données restent dans le `localStorage`, sans traceur ni appel réseau vers un tiers. En mode instance, seul le serveur du propriétaire est contacté, jamais un service tiers.
+- **Pas de serveur tiers** : en mode local, il n'y a aucun serveur, les données restent dans le `localStorage`, sans traceur ni appel réseau vers un tiers. En mode instance, seul le serveur du propriétaire est contacté, jamais un service tiers.
 - **Commits** au format [Conventional Commits](https://www.conventionalcommits.org/fr/) : `feat(entries): …`, `fix(domain): …`.
 
 ## Licence

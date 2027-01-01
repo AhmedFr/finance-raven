@@ -3,7 +3,6 @@
 .github
 .claude
 .proof
-.vercel
 .env
 .env.*
 !.env.example

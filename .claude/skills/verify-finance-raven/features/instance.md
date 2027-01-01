@@ -1,6 +1,6 @@
 # instance
 
-Self-hosted mode. The same app is served by the Node server of a Docker compose instance: one owner account (password, optional passkey), the app data stored on the server with a revision, and a JSON backup import. The public app on Vercel stays local only and shows none of this. Also called "l'instance", "le mode serveur", "le mode self-hosted".
+Self-hosted mode. The same app is served by the Node server of a Docker compose instance: one owner account (password, optional passkey), the app data stored on the server with a revision, and a JSON backup import. The static build served without a server stays local only and shows none of this. Also called "l'instance", "le mode serveur", "le mode self-hosted".
 
 ## Sub-features
 

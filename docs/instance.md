@@ -1,6 +1,6 @@
 # Mode instance (auto-hébergé)
 
-L'app publique reste une PWA locale : pas de serveur, pas de compte, tes données restent dans ton navigateur. Le **mode instance** est une option pour toi seul : tu fais tourner ton propre serveur, qui sert la même app et garde ton état dans ta base Postgres. Tu retrouves tes chiffres sur tous tes appareils, avec une sauvegarde chiffrée de la base.
+Par défaut, l'app est une PWA locale : pas de serveur, pas de compte, tes données restent dans ton navigateur. Le **mode instance** est une option pour toi seul : tu fais tourner ton propre serveur, qui sert la même app et garde ton état dans ta base Postgres. Tu retrouves tes chiffres sur tous tes appareils, avec une sauvegarde chiffrée de la base.
 
 Ce que ça apporte :
 
