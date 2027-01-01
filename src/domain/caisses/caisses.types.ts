@@ -114,10 +114,14 @@ export interface ProposedTransfer {
   envelopeIds: string[];
 }
 
+export type GoalBasis = "receipts" | "pace";
+
 export interface GoalProjection {
   reached: boolean;
   monthlyPace: number;
   date: string | null;
+  basis: GoalBasis | null;
+  until: string | null;
 }
 
 export interface GoalProjectionInput {

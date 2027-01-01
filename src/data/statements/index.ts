@@ -9,3 +9,4 @@ export { createEntryFromTransaction } from "./createEntryFromTransaction";
 export { exportBackupText } from "./exportBackupText";
 export { clearStatementsData } from "./clearStatementsData";
 export type { StatementsRepository, RepositoryKind } from "./statementsRepository.types";
+export { useFxQuotes } from "./useFxQuotes";
