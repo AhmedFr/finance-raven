@@ -3,6 +3,7 @@ import type { PageIntroId } from "./PageIntro.types";
 export const PAGE_INTROS: Record<PageIntroId, string> = {
   accueil: "Ton tableau de bord : ce que tu dois garder de côté, ce qui arrive bientôt et ce qui demande ton attention.",
   echeances: "Toutes tes dates à venir : cotisations URSSAF, impôt, CFE, abonnements. Coche ce qui est payé.",
+  plan: "Ton année mois par mois : ce qui rentre, ce qu'il faut garder pour les impôts, ce qui reste et où ça va.",
   encaissements: "Note ici chaque paiement reçu d'un client : c'est la base des calculs de cotisations et d'impôts.",
   bascule: "Prépare la sortie de la micro-entreprise : quand tu dépasseras les seuils, quel statut te laisse le plus et le dossier pour ton comptable.",
   controle: "Vérifie que tes déclarations collent à tes relevés : chaque point à faire est expliqué.",

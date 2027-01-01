@@ -17,7 +17,7 @@ How to move between pages. On a screen of 1024 px or more a sidebar (shadcn styl
 
 ## Pages by section
 
-- Vue d'ensemble: Accueil `/`, Échéances `/echeances`.
+- Vue d'ensemble: Accueil `/`, Échéances `/echeances`, Plan de l'année `/plan`.
 - Pro: Encaissements `/encaissements`, Bascule `/bascule/calendrier` with children Calendrier `/bascule/calendrier`, Simulateur `/bascule/simulateur`, Activités `/bascule/activites`, Dossier `/bascule/dossier`; Contrôle `/controle` with children Déclarations `/controle/declarations`, Journal `/controle/journal`.
 - Perso: Dépenses `/depenses`, Budget `/budget` with children Catégories `/budget/categories`, Dettes `/budget/dettes`.
 - Caisses: Caisses `/caisses` with child Règle de répartition `/caisses/regle`.

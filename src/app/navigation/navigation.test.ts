@@ -12,7 +12,7 @@ describe("navigation config", () => {
   });
   it("lists items per section", () => {
     expect(NAV_SECTIONS.map((s) => s.items.map((i) => i.id))).toEqual([
-      ["accueil", "echeances"],
+      ["accueil", "echeances", "plan"],
       ["encaissements", "bascule", "controle"],
       ["depenses", "budget"],
       ["caisses"],
@@ -44,6 +44,7 @@ describe("activeNav table", () => {
   const cases: Array<[string, string, string, string]> = [
     ["/", "Accueil", "accueil", "overview"],
     ["/echeances", "Échéances", "echeances", "overview"],
+    ["/plan", "Plan de l'année", "plan", "overview"],
     ["/encaissements", "Encaissements", "encaissements", "pro"],
     ["/bascule", "Calendrier", "bascule", "pro"],
     ["/bascule/calendrier", "Calendrier", "bascule", "pro"],

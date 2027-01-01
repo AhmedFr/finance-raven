@@ -10,6 +10,7 @@ export const FOOTER = "footer";
 export const NAV_PAGES: PageEntry[] = [
   { section: "Vue d'ensemble", name: "Accueil", path: "/" },
   { section: "Vue d'ensemble", name: "Échéances", path: "/echeances" },
+  { section: "Vue d'ensemble", name: "Plan de l'année", path: "/plan" },
   { section: "Pro", name: "Encaissements", path: "/encaissements" },
   { section: "Pro", name: "Bascule", path: "/bascule/calendrier" },
   { section: "Pro", name: "Calendrier", path: "/bascule/calendrier", parent: "Bascule" },

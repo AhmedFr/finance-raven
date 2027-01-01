@@ -1,5 +1,5 @@
 import {
-  ArrowDownUp, ArrowRightLeft, Bell, BanknoteArrowDown, Briefcase, CalendarClock, ChartPie, ClipboardCheck, Database,
+  ArrowDownUp, ArrowRightLeft, Bell, BanknoteArrowDown, Briefcase, CalendarClock, CalendarRange, ChartPie, ClipboardCheck, Database,
   FileUp, Gem, House, Landmark, PiggyBank, Receipt, Settings, UserRound, Wallet,
 } from "lucide-react";
 import type { DockTab, NavBadgeId, NavBadgeMeta, NavItem, NavSection } from "./navigation.types";
@@ -14,6 +14,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { id: "accueil", to: "/", label: "Accueil", match: "exact", icon: House },
       { id: "echeances", to: "/echeances", label: "Échéances", match: "prefix", icon: CalendarClock, badge: "deadlinesOverdue" },
+      { id: "plan", to: "/plan", label: "Plan de l'année", match: "prefix", icon: CalendarRange },
     ],
   },
   {
