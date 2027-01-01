@@ -18,3 +18,4 @@ docs/superpowers/
 
 # Proof CLI evidence
 .proof/
+deploy/target.env

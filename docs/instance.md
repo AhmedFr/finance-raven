@@ -182,6 +182,18 @@ L'image est la même, seule la configuration change.
 
 Le port publié sur `127.0.0.1` n'est pas exposé à Internet : c'est le proxy de Dokploy qui sert le domaine. Le https est nécessaire pour les passkeys sur un autre domaine que `localhost`.
 
+## Déployer sur un VPS derrière Traefik
+
+Le dossier `deploy/` sert une seule instance, sans Mailpit, avec une base Postgres réglée pour un seul utilisateur (mémoire limitée à 192 Mo).
+
+1. Sur le serveur, crée `~/finance-raven/production.env` (droits `600`) avec `SITE_HOST` (le domaine, sans `https://`), `POSTGRES_PASSWORD`, `SETUP_TOKEN`, `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`. `SITE_PUBLIC=false` garde le domaine fermé tant que le DNS n'est pas prêt.
+2. Copie `deploy/backup.sh` dans `/usr/local/bin/backup-finance-raven.sh` et programme-le chaque nuit avec cron. Il garde 31 jours de sauvegardes dans `/var/backups/finance-raven`.
+3. Sur ta machine, crée `deploy/target.env` avec `DEPLOY_HOST=utilisateur@serveur`, puis lance `pnpm deploy:vps`. Le script envoie le dernier commit, construit l'image, sauvegarde la base et relance l'app.
+
+Le serveur doit avoir Docker, le réseau `dokploy-network` et un Traefik avec les points d'entrée `web` et `websecure` et le certificat `letsencrypt`, comme l'installe Dokploy.
+
+Pour restaurer une nuit : `sudo docker exec -i finance-raven-postgres-1 pg_restore -U raven -d raven --clean --if-exists < fichier.dump`.
+
 ## Limites de cette version
 
 - les sauvegardes ne sont pas envoyées hors de la machine : copie-les toi-même (`docker compose cp`) vers un autre endroit ;

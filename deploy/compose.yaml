@@ -1,0 +1,64 @@
+name: finance-raven
+services:
+  web:
+    build:
+      context: ..
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+    image: finance-raven-web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://raven:${POSTGRES_PASSWORD:?}@postgres:5432/raven
+      PUBLIC_URL: https://${SITE_HOST:?}
+      SETUP_TOKEN: ${SETUP_TOKEN:?}
+      TRUST_PROXY: 'true'
+      COOKIE_SECURE: 'true'
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: https://${SITE_HOST:?}
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [dokploy-network, inside]
+    labels:
+      traefik.enable: ${SITE_PUBLIC:-true}
+      traefik.docker.network: dokploy-network
+      traefik.http.services.finance-raven.loadbalancer.server.port: '8080'
+      traefik.http.routers.finance-raven.rule: Host(`${SITE_HOST:?}`)
+      traefik.http.routers.finance-raven.entrypoints: websecure
+      traefik.http.routers.finance-raven.tls.certresolver: letsencrypt
+      traefik.http.routers.finance-raven.middlewares: finance-raven-headers,finance-raven-compress
+      traefik.http.routers.finance-raven-plain.rule: Host(`${SITE_HOST:?}`)
+      traefik.http.routers.finance-raven-plain.entrypoints: web
+      traefik.http.routers.finance-raven-plain.middlewares: finance-raven-https
+      traefik.http.middlewares.finance-raven-https.redirectscheme.scheme: https
+      traefik.http.middlewares.finance-raven-https.redirectscheme.permanent: 'true'
+      traefik.http.middlewares.finance-raven-headers.headers.stsSeconds: '31536000'
+      traefik.http.middlewares.finance-raven-headers.headers.customResponseHeaders.X-Robots-Tag: noindex, nofollow
+      traefik.http.middlewares.finance-raven-headers.headers.permissionsPolicy: camera=(), microphone=(), geolocation=()
+      traefik.http.middlewares.finance-raven-compress.compress: 'true'
+  postgres:
+    image: postgres:17-alpine
+    command: postgres -c shared_buffers=16MB -c max_connections=20 -c work_mem=2MB -c maintenance_work_mem=16MB
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: raven
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: raven
+    volumes: [pgdata:/var/lib/postgresql/data]
+    mem_limit: 192m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U raven -d raven']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [inside]
+networks:
+  inside:
+  dokploy-network:
+    external: true
+volumes:
+  pgdata:

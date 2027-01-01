@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "deploy:vps": "sh deploy/deploy.sh",
     "test": "vitest run",
     "test:web": "vitest run",
     "test:server": "pnpm --filter finance-raven-server test",
