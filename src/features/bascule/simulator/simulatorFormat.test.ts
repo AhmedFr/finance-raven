@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StatusResult } from "../../../domain/statuses/statuses.types";
-import { bestOption, calendarHint, chargesHint, defaultYear, distinctAssumptions, formatRange } from "./simulatorFormat";
+import { calendarHint, chargesHint, defaultYear, distinctAssumptions, formatDifference, formatRange } from "./simulatorFormat";
 
 const result = (option: StatusResult["option"], mid: number, over: Partial<StatusResult> = {}): StatusResult => ({
   option, label: option, available: true, warnings: [], netInPocket: { low: mid - 1, mid, high: mid + 1 },
@@ -12,9 +12,9 @@ describe("simulatorFormat", () => {
   it("formats a range from low to high", () => {
     expect(formatRange({ low: 1000, mid: 1500, high: 2000 })).toMatch(/1\s?000.*à.*2\s?000/);
   });
-  it("picks the best available mid net", () => {
-    expect(bestOption([result("micro", 10), result("sasu_is", 30, { available: false }), result("eurl_is", 20)])).toBe("eurl_is");
-    expect(bestOption([])).toBeNull();
+  it("signs the difference with a plain plus or minus", () => {
+    expect(formatDifference(1200)).toMatch(/^\+ 1\s200\s€$/);
+    expect(formatDifference(-800)).toMatch(/^- 800\s€$/);
   });
   it("dedupes assumptions by id across options", () => {
     const a = { id: "x", label: "X", verified: true, sourceUrl: null };

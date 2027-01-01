@@ -107,6 +107,10 @@ test("Bascule: migrate a v1 state, track an activity, project, simulate, prepare
   await expect(exitRow).toContainText("Sortie obligatoire");
   await expect(exitRow).toContainText(`le ${exitDateText}`);
   await expect(exitRow).toContainText("Projeté");
+  await expect(page.getByTestId("exit-summary")).toContainText(`Tu peux rester en micro jusqu'au 31 décembre ${exitYear}.`);
+  await expect(firstOverRow).toContainText("Tu peux rester en micro toute cette année et la suivante.");
+  await expect(exitRow).toContainText("Dernière année en micro");
+  await expect(page.getByTestId(`exit-year-${exitYear + 1}`)).toContainText("La micro n'est plus possible.");
   const firstReceipt = page.getByRole("listitem").filter({ hasText: `${plan.receiptMonth} · ${SEEDED_SOURCE_NAME}` });
   await expect(firstReceipt).toContainText("Projeté");
   await expect(firstReceipt).toContainText(plan.amountPattern);
@@ -145,4 +149,20 @@ test("Bascule routes have no horizontal scroll at 360px", async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("Bascule: the demo data shows what an exchange rate move changes", async ({ page }) => {
+  await page.goto("/bienvenue");
+  await page.getByRole("button", { name: /données de démo/ }).click();
+  await expect(page.getByText("À garder sur ton compte")).toBeVisible();
+  await page.goto("/bascule/calendrier");
+  await expect(page.getByTestId("fx-note")).toContainText("taux saisi dans Réglages");
+  const card = page.getByTestId("fx-cases");
+  await expect(card.getByTestId("fx-case-low")).toContainText("de moins");
+  await expect(card.getByTestId("fx-case-mid")).toContainText("Au taux actuel");
+  await expect(card.getByTestId("fx-case-high")).toContainText("de plus");
+  const revenue = async (id: string) =>
+    Number((await card.getByTestId(`fx-case-${id}`).locator("dd").nth(1).innerText()).replace(/\D/g, ""));
+  expect(await revenue("low")).toBeLessThan(await revenue("mid"));
+  expect(await revenue("mid")).toBeLessThan(await revenue("high"));
 });

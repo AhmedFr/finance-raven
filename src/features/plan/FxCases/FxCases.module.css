@@ -1,0 +1,9 @@
+.section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.title { font-size: 18px; font-weight: 500; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { padding: 8px 0 8px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+.table th:first-child { text-align: left; padding-left: 0; font-weight: 400; }
+.table thead th { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.table td { font: 400 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+.table tr[data-case="mid"] th, .table tr[data-case="mid"] td { font-weight: 600; }
+.note { margin: 0; font-size: 13px; color: var(--ink-3); }

@@ -67,6 +67,12 @@ describe("App routing", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Importer un relevé" }, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.getByTestId("statement-file-input")).toBeInTheDocument();
   }, 15000);
+  it("lazy-loads the year plan on /plan", async () => {
+    useAppStore.setState({ onboarded: true });
+    seedStatements();
+    renderAt("/plan");
+    expect(await screen.findByRole("heading", { level: 1, name: "Plan de l'année" }, { timeout: 8000 })).toBeInTheDocument();
+  }, 15000);
   it("keeps the main navigation landmark on every onboarded screen", () => {
     useAppStore.setState({ onboarded: true });
     renderAt("/depenses");

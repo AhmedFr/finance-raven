@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ const rule = {
   ],
 };
 
-const renderScreen = () => render(<MemoryRouter><SplitRuleScreen /></MemoryRouter>);
+const renderScreen = (path = "/caisses/regle") => render(<MemoryRouter initialEntries={[path]}><SplitRuleScreen /></MemoryRouter>);
 
 beforeEach(() => {
   useAppStore.setState(initialState(todayIso()));
@@ -76,8 +76,42 @@ describe("SplitRuleScreen", () => {
     await userEvent.clear(pct);
     await userEvent.type(pct, "30");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer la règle" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Règle enregistrée");
+    expect(screen.getByText("Règle enregistrée")).toBeInTheDocument();
     expect(useAppStore.getState().caisses.rule.steps[0]).toEqual({ kind: "percent_of_gross", envelopeId: "r", percent: 30 });
+  });
+
+  it("fills the reserve step with the suggested percent and keeps the saved rule until saving", async () => {
+    const source = useAppStore.getState().addSource({ name: "Client", currency: "EUR", zone: "FR" });
+    useAppStore.getState().addEntry({ sourceId: source.id, date: todayIso(), amount: 10000, status: "recu", eurReceived: null, label: "Mission", currency: "EUR", zone: "FR" });
+    seedCaisses({ envelopes, rule: { steps: rule.steps.slice(1) } });
+    renderScreen();
+    const card = within(screen.getByTestId("reserve-suggestion"));
+    await userEvent.click(card.getByRole("button", { name: "Appliquer" }));
+    const percent = (screen.getByLabelText("Pourcentage du brut") as HTMLInputElement).value;
+    expect(Number(percent)).toBeGreaterThan(0);
+    expect(card.getByRole("status")).toHaveTextContent("Enregistrer la règle");
+    expect(useAppStore.getState().caisses.rule.steps).toEqual(rule.steps.slice(1));
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer la règle" }));
+    expect(useAppStore.getState().caisses.rule.steps[0]).toEqual({ kind: "percent_of_gross", envelopeId: "r", percent: Number(percent) });
+    expect(card.getByRole("status")).toHaveTextContent(`Ta règle garde déjà ${percent} %.`);
+  });
+
+  it("suggests for the year asked in the address, without saving the rule", async () => {
+    const next = Number(todayIso().slice(0, 4)) + 1;
+    const source = useAppStore.getState().addSource({ name: "Client", currency: "EUR", zone: "FR" });
+    useAppStore.getState().addEntry({ sourceId: source.id, date: `${next}-03-01`, amount: 10000, status: "prevu", eurReceived: null, label: "Mission", currency: "EUR", zone: "FR" });
+    renderScreen(`/caisses/regle?annee=${next}`);
+    const card = within(screen.getByTestId("reserve-suggestion"));
+    expect(card.getByText(`Déjà reçu en ${next}`)).toBeInTheDocument();
+    expect(card.getByText(`Ce pourcentage est pour ${next}. Applique-le quand les encaissements de ${next} commencent.`)).toBeInTheDocument();
+    await userEvent.click(card.getByRole("button", { name: "Appliquer" }));
+    expect(useAppStore.getState().caisses.rule).toEqual(rule);
+  });
+
+  it("says how to get a suggestion when no revenue is expected", () => {
+    renderScreen();
+    expect(screen.getByRole("link", { name: "Ajouter une projection" })).toHaveAttribute("href", "/bascule/calendrier");
+    expect(screen.queryByRole("button", { name: "Appliquer" })).not.toBeInTheDocument();
   });
 
   it("removes and adds a share of the remainder", async () => {

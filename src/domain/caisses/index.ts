@@ -14,3 +14,6 @@ export * from "./paymentAmount";
 export * from "./proposals";
 export * from "./defaults";
 export * from "./integrity";
+export * from "./splitRun.types";
+export * from "./runSplitRule";
+export * from "./futureRun";

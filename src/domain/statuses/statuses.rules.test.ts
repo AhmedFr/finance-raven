@@ -14,7 +14,7 @@ import type { SimulationInput, StatusEngine, StatusResult } from "./statuses.typ
 
 const BASE: SimulationInput = {
   year: 2026, revenue: 80000, annualCharges: 5000, salaryShare: 0.5, dividendShare: 0.5,
-  fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi",
+  fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi", microTax: "bareme", vflRate: 2.2,
 };
 
 let engine: StatusEngine;

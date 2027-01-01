@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { bareme } from "../tax/tax";
 import { corporateTax } from "./corporateTax";
 import { marginalIncomeTax } from "./ir";
 import { loadStatusEngine } from "./loadStatusEngine";
@@ -7,7 +8,7 @@ import type { SimulationInput, StatusEngine, StatusResult } from "./statuses.typ
 
 const BASE: SimulationInput = {
   year: 2026, revenue: 80000, annualCharges: 5000, salaryShare: 0.5, dividendShare: 0.5,
-  fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi",
+  fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi", microTax: "bareme", vflRate: 2.2,
 };
 
 let engine: StatusEngine;
@@ -67,6 +68,26 @@ describe("micro", () => {
   });
 });
 
+describe("micro with versement libératoire", () => {
+  const vfl = { ...BASE, revenue: 60000, microTax: "vfl" as const };
+
+  it("taxes the revenue at the profile rate and leaves cotisations unchanged", () => {
+    const flat = engine.simulateOption("micro", vfl);
+    const bareme = engine.simulateOption("micro", { ...vfl, microTax: "bareme" });
+    expect(flat.incomeTax).toBeCloseTo(1320, 2);
+    expect(flat.cotisations).toBe(bareme.cotisations);
+    expect(flat.netInPocket.mid - bareme.netInPocket.mid).toBe(Math.round(bareme.incomeTax - 1320));
+  });
+
+  it("raises the rate on the other household income through the effective rate", () => {
+    const flat = engine.simulateOption("micro", { ...vfl, otherHouseholdIncome: 30000 });
+    const taxable = 60000 * 0.66;
+    const extra = (bareme(taxable + 30000, 1) * 30000) / (taxable + 30000) - bareme(30000, 1);
+    expect(extra).toBeGreaterThan(0);
+    expect(flat.incomeTax).toBeCloseTo(1320 + extra, 2);
+  });
+});
+
 describe("ei au reel", () => {
   it("keeps everything in pocket and taxes the net after cotisations", () => {
     const ei = pick(engine.simulate(BASE), "ei_reel");
@@ -114,6 +135,13 @@ describe("sasu is", () => {
     expect(sasu.retirementQuarters).toBe(0);
     expect(sasu.cotisations).toBe(0);
     expect(sasu.warnings.join(" ")).toContain("aucun trimestre");
+  });
+});
+
+describe("eurl without salary", () => {
+  it("warns about retirement quarters, including on a best split that holds no salary", () => {
+    expect(engine.simulateOption("eurl_is", { ...BASE, salaryShare: 0 }).warnings.join(" ")).toContain("trimestres de retraite");
+    expect(engine.simulateOption("eurl_is", BASE).warnings.join(" ")).not.toContain("trimestres de retraite");
   });
 });
 

@@ -24,6 +24,13 @@ describe("SimulatorResults", () => {
     expect(within(list).getByRole("link", { name: "source" })).toHaveAttribute("href", "https://www.impots.gouv.fr");
   });
 
+  it("states which micro income tax was used", () => {
+    const { rerender } = render(<SimulatorResults {...props} />);
+    expect(screen.getByText(/impôt en micro : barème/)).toBeInTheDocument();
+    rerender(<SimulatorResults {...props} input={{ ...SAMPLE_INPUT, microTax: "vfl" }} />);
+    expect(screen.getByText(/impôt en micro : versement libératoire \(2,2 %\)/)).toBeInTheDocument();
+  });
+
   it("changes the year", async () => {
     const onYearChange = vi.fn();
     render(<SimulatorResults {...props} onYearChange={onYearChange} />);

@@ -1,6 +1,6 @@
 ---
 name: verify-finance-raven
-description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage and IndexedDB), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, navigation, accueil, echeances, patrimoine, encaissements, depenses, impots, reglages, bascule) and when the user names a part of the UI.
+description: Launch finance-raven (a local-first PWA for French micro-entrepreneurs, React and Vite, data in localStorage and IndexedDB), drive it in a browser as a user and prove a feature works. Use before and after changing any screen (landing, onboarding, navigation, accueil, echeances, plan de l'année, patrimoine, encaissements, depenses, impots, reglages, bascule) and when the user names a part of the UI.
 ---
 
 # Verify finance-raven

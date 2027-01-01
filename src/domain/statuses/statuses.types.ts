@@ -9,7 +9,13 @@ export interface SimulationInput {
   fiscalParts: number;
   otherHouseholdIncome: number;
   microActivity: ActivityType;
+  microTax: MicroTax;
+  vflRate: number;
 }
+
+export type MicroTax = "bareme" | "vfl";
+
+export type SplitOption = "eurl_is" | "sasu_is";
 
 export interface Range {
   low: number;
@@ -42,6 +48,12 @@ export interface StatusResult {
   assumptions: Assumption[];
 }
 
+export interface BestSplit {
+  salaryShare: number;
+  dividendShare: number;
+  result: StatusResult;
+}
+
 export interface RuleConstant {
   id: string;
   label: string;
@@ -55,5 +67,7 @@ export interface RuleConstant {
 export interface StatusEngine {
   id: "publicodes" | "native";
   simulate(input: SimulationInput): StatusResult[];
+  simulateOption(option: StatusOption, input: SimulationInput): StatusResult;
+  bestSplit(option: SplitOption, input: SimulationInput): BestSplit;
   rules(): RuleConstant[];
 }

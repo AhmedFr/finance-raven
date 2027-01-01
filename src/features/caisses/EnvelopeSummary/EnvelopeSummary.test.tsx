@@ -5,7 +5,7 @@ import { envelope } from "../testing/caissesFixtures";
 import { EnvelopeSummary } from "./EnvelopeSummary";
 
 const view = (over: Partial<EnvelopeView> = {}): EnvelopeView => ({
-  envelope: envelope({ goal: 500 }), balance: 250, progress: 0.5, projection: { reached: false, monthlyPace: 0, date: null }, ...over,
+  envelope: envelope({ goal: 500 }), balance: 250, progress: 0.5, projection: { reached: false, monthlyPace: 0, date: null, basis: null, until: null }, ...over,
 });
 
 describe("EnvelopeSummary", () => {

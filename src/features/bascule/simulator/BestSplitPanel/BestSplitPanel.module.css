@@ -1,0 +1,6 @@
+.box { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.warning { display: flex; align-items: flex-start; gap: 8px; background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; }
+.warning svg { flex: none; margin-top: 2px; }
+.note { color: var(--ink-2); font-size: 13px; }
+.use { align-self: flex-start; min-height: 44px; }
+.pending { color: var(--ink-2); font-size: 14px; }

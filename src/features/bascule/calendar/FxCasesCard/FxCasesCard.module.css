@@ -1,0 +1,13 @@
+.intro { font-size: 14px; color: var(--ink-2); }
+.cases { display: grid; margin: 0; padding: 0; list-style: none; }
+.case { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; min-width: 0; }
+.case + .case { border-top: 1px solid var(--line-soft); }
+.title { font: 500 15px var(--font-body); }
+.figures { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; }
+.figure { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.figure dt { color: var(--ink-2); }
+.figure dd { margin: 0; text-align: right; }
+@media (min-width: 980px) {
+  .cases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .case + .case { border-top: 0; }
+}

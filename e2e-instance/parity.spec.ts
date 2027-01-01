@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { FIGURE_ROUTES, INSTANCE_URL, LOCAL_URL } from "./constants";
-import { newInstanceContext, newLocalContext } from "./helpers/contexts";
+import { newLocalContext, newProfileRatesInstanceContext } from "./helpers/contexts";
 import { readFigures } from "./helpers/figures";
 import { importBackupFile } from "./helpers/importBackup";
 import { ensureSession } from "./helpers/instanceSession";
@@ -15,7 +15,7 @@ test("the demo backup gives the same figures in local mode and on the instance",
   await localContext.close();
   for (const route of FIGURE_ROUTES) expect(expected[route], route).toMatch(/\d/);
 
-  const contextA = await newInstanceContext(browser);
+  const contextA = await newProfileRatesInstanceContext(browser);
   const pageA = await contextA.newPage();
   await ensureSession(pageA);
   await importBackupFile(pageA, file);
@@ -26,7 +26,7 @@ test("the demo backup gives the same figures in local mode and on the instance",
   const reloaded = await readFigures(pageA, INSTANCE_URL);
   for (const route of FIGURE_ROUTES) expect(reloaded[route], `reload ${route}`).toBe(expected[route]);
 
-  const contextB = await newInstanceContext(browser);
+  const contextB = await newProfileRatesInstanceContext(browser);
   const pageB = await contextB.newPage();
   await ensureSession(pageB);
   const second = await readFigures(pageB, INSTANCE_URL);

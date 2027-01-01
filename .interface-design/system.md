@@ -46,6 +46,15 @@ Decisions taken while redesigning the navigation (feat/sidebar). Read before tou
 
 Stable `data-tour` attributes: `sidebar`, `nav-group-<section>`, `nav-guide`, `dock-<section>`, `dock-more`, `sheet-group-<section>`, `sheet-group-application`.
 
+## Data patterns
+
+### Month table or month blocks
+
+- For twelve months with many columns, render one of two components with `useMediaQuery(DESKTOP_NAV_QUERY)`, never a squeezed table (`src/features/plan`).
+- Desktop: a real `table`, months as row headers, figures in mono tabular right aligned, sticky first column on `--bg`, hairlines `--line-soft`, totals in `tfoot`. Horizontal scroll only inside a focusable `role="region"` with a name.
+- Mobile: one `details` per month, 52 px summary (chevron, month, state tag, what remains), the current month open, `dl` rows of 14 px below.
+- State tag: "Réel" plain `--ink-3`, "En cours" lime highlighter, "Estimé" dashed `--tag-dash` outline.
+
 ## Onboarding patterns
 
 ### "Bien démarrer" checklist (dashboard)

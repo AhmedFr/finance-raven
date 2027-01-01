@@ -8,6 +8,8 @@ const IS = "https://entreprendre.service-public.gouv.fr/vosdroits/F23575";
 const DEDUCTION = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1989";
 const EURL = "https://entreprendre.service-public.gouv.fr/vosdroits/F37777";
 
+const VFL = "https://entreprendre.service-public.gouv.fr/vosdroits/F23267";
+
 const a = (id: string, label: string, verified: boolean, sourceUrl: string | null): Assumption => ({ id, label, verified, sourceUrl });
 
 const COMMON: Assumption[] = [
@@ -15,7 +17,7 @@ const COMMON: Assumption[] = [
   a("fixed_costs", "Les coûts fixes (comptable, banque, création étalée) sont des estimations de marché, pas des tarifs officiels.", false, null),
   a("cotisation_range", "La fourchette fait varier les coûts fixes et les cotisations de quelques pour cent (régularisation, options facultatives).", false, null),
   a("social_engine", "Cotisations sociales calculées avec les règles publiques de l'Urssaf (paquet modele-social 11.1.0), dont les paramètres 2026 n'ont pas été contrôlés un à un.", false, MON_ENTREPRISE),
-  a("no_acre", "ACRE, versement libératoire, mutuelle et prévoyance facultatives ne sont pas pris en compte.", false, null),
+  a("no_acre", "ACRE, mutuelle et prévoyance facultatives ne sont pas pris en compte.", false, null),
 ];
 
 const BY_OPTION: Record<StatusOption, Assumption[]> = {
@@ -23,6 +25,9 @@ const BY_OPTION: Record<StatusOption, Assumption[]> = {
     a("micro_rates", "Taux de cotisation et abattement du régime micro repris des paramètres de l'application (activité du profil), non recontrôlés.", false, "https://www.autoentrepreneur.urssaf.fr/portail/accueil/une-question/baremes-cotisations.html"),
     a("micro_charges", "En micro, les charges réelles ne sont pas déductibles : elles réduisent seulement le net (choix de modélisation).", false, null),
     a("micro_quarters", "Trimestres micro estimés sur le chiffre d'affaires après abattement (le barème officiel utilise des tranches de chiffre d'affaires).", false, null),
+    a("micro_vfl", "Versement libératoire : impôt égal au taux du profil sur le chiffre d'affaires, à la place du barème.", true, VFL),
+    a("micro_vfl_other_income", "Avec le versement libératoire, les autres revenus du foyer sont imposés au taux effectif : le revenu micro après abattement compte pour fixer le taux (formule simplifiée, décote incluse).", false, VFL),
+    a("micro_vfl_eligibility", "L'application ne vérifie pas ton droit au versement libératoire (revenu fiscal de référence, date d'option).", false, VFL),
   ],
   ei_reel: [
     a("ei_base", "Cotisations TNS calculées sur le résultat avant cotisations, cotisations déduites du revenu imposable (CSG non déductible ignorée).", false, null),

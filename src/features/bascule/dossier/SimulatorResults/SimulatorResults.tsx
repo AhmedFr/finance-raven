@@ -16,7 +16,7 @@ export function SimulatorResults({ years, year, onYearChange, input, results }: 
       </Field>
       {input && (
         <p className={styles.params}>
-          {`Année ${input.year} : CA ${formatEur(input.revenue)}, charges ${formatEur(input.annualCharges)}, rémunération ${formatPct(input.salaryShare)}, dividendes ${formatPct(input.dividendShare)}, ${input.fiscalParts} part(s) fiscale(s), autres revenus du foyer ${formatEur(input.otherHouseholdIncome)}.`}
+          {`Année ${input.year} : CA ${formatEur(input.revenue)}, charges ${formatEur(input.annualCharges)}, rémunération ${formatPct(input.salaryShare)}, dividendes ${formatPct(input.dividendShare)}, ${input.fiscalParts} part(s) fiscale(s), autres revenus du foyer ${formatEur(input.otherHouseholdIncome)}, impôt en micro : ${input.microTax === "vfl" ? `versement libératoire (${formatPct(input.vflRate / 100)})` : "barème"}.`}
         </p>
       )}
       {!results && <p className={styles.empty}>Calcul en cours…</p>}

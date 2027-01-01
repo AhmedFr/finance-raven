@@ -18,8 +18,8 @@ export function useDossierData() {
   const year = pickedYear !== null && model.years.includes(pickedYear) ? pickedYear : model.years.includes(currentYear) ? currentYear : model.years[0];
 
   const caRows = useMemo(
-    () => caBreakdown({ entries: model.entries, receipts: model.receipts, sources: model.sources, profile: model.profile }),
-    [model.entries, model.receipts, model.sources, model.profile],
+    () => caBreakdown({ entries: model.forecast.entries, receipts: model.receipts, sources: model.sources, profile: model.forecast.profile }),
+    [model.forecast, model.receipts, model.sources],
   );
   const situation = useMemo(
     () => buildSituation(model.profile, model.bascule.activities, currentYear, model.entries),

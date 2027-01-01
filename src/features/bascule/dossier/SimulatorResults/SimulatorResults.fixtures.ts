@@ -2,7 +2,7 @@ import type { SimulationInput, StatusResult } from "../../../../domain/statuses/
 import type { StatusOption } from "../../../../domain/model.types";
 
 export const SAMPLE_INPUT: SimulationInput = {
-  year: 2027, revenue: 60000, annualCharges: 1200, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi",
+  year: 2027, revenue: 60000, annualCharges: 1200, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi", microTax: "bareme", vflRate: 2.2,
 };
 
 const range = (n: number) => ({ low: n * 0.92, mid: n, high: n * 1.08 });

@@ -35,7 +35,7 @@ const input: DossierCsvInput = {
   years: [2026],
   questions: [{ id: "q", text: "Une holding ?", answer: null }],
   goals: "Acheter un local",
-  simulation: { input: { year: 2026, revenue: 50000, annualCharges: 0, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi" }, results: [result] },
+  simulation: { input: { year: 2026, revenue: 50000, annualCharges: 0, salaryShare: 0.5, dividendShare: 0.5, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi", microTax: "vfl", vflRate: 2.2 }, results: [result] },
 };
 
 const byName = (csvs: ReturnType<typeof buildDossierCsvs>) => Object.fromEntries(csvs.map((c) => [c.filename, c.content.slice(1)]));
@@ -53,6 +53,12 @@ describe("buildDossierCsvs", () => {
     expect(byName(buildDossierCsvs(input))["ca-par-annee.csv"]).toBe(
       "Année;Client;Devise;Type;Montant en devise;Montant en EUR\r\n2026;Acme Inc.;USD;Réel;1000,5;870\r\n",
     );
+  });
+
+  it("states which micro income tax the simulation used", () => {
+    const micro = { ...result, option: "micro" as const };
+    const csv = byName(buildDossierCsvs({ ...input, simulation: { input: input.simulation!.input, results: [micro] } }))["simulateur.csv"];
+    expect(csv).toMatch(/Impôt micro\r\n.*;Versement libératoire\r\n/);
   });
 
   it("quotes labels that contain the separator", () => {

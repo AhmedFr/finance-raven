@@ -21,7 +21,7 @@ describe("reference cases verified live against mon-entreprise.urssaf.fr on 2026
   it("micro BNC 50 000 EUR cotisations (app constants) match the official auto-entrepreneur simulator within 0.1 %", () => {
     const { revenue, cotisations } = OFFICIAL_SIMULATOR_CASES.microBnc;
     const outcome = simulateMicro({
-      input: { year: 2026, revenue, annualCharges: 0, salaryShare: 0, dividendShare: 0, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi" },
+      input: { year: 2026, revenue, annualCharges: 0, salaryShare: 0, dividendShare: 0, fiscalParts: 1, otherHouseholdIncome: 0, microActivity: "bnc_ssi", microTax: "bareme", vflRate: 2.2 },
       set: ASSUMPTION_SETS[1],
       social,
     });

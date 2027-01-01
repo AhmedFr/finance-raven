@@ -1,0 +1,22 @@
+.section { display: flex; flex-direction: column; min-width: 0; }
+.title { font-size: 18px; font-weight: 500; padding-bottom: 8px; }
+.month { border-bottom: 1px solid var(--line-soft); min-width: 0; }
+.month[open] { padding-bottom: 12px; }
+.summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 52px; cursor: pointer; list-style: none;
+}
+.summary::-webkit-details-marker { display: none; }
+.chevron { flex: none; color: var(--ink-3); transform: rotate(-90deg); transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+.month[open] .chevron { transform: none; }
+.name { font-weight: 500; }
+.left { margin-left: auto; }
+.amount { font: 600 15px var(--font-mono); font-variant-numeric: tabular-nums; }
+.negative { color: var(--crit); }
+.hint { font-size: 12px; color: var(--ink-3); }
+.subtitle { margin-top: 12px; font: 400 12px var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+.rows { margin: 0; padding-left: 24px; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; min-width: 0; }
+.row dt { min-width: 0; overflow-wrap: anywhere; }
+.row dd { margin: 0; text-align: right; font: 400 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.balance { display: block; font-size: 12px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }

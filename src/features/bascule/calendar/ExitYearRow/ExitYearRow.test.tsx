@@ -20,6 +20,7 @@ describe("ExitYearRow", () => {
     const row = screen.getByTestId("exit-year-2027");
     expect(within(row).getByText("Sortie obligatoire")).toBeInTheDocument();
     expect(within(row).getByText("le 1er janvier 2028")).toBeInTheDocument();
+    expect(within(row).getByText(/Dernière année en micro/)).toBeInTheDocument();
   });
   it("explains the mixed cap", () => {
     renderRow(makeExitYear({ cap: { kind: "mixed", globalCap: 188_700, servicesCap: 77_700 } }));

@@ -12,7 +12,7 @@ import { ASSUMPTION_SETS } from "./scenarios.constants";
 import type { SocialModel } from "./social.types";
 import type { SimulationInput, StatusResult } from "./statuses.types";
 
-interface OptionDefinition {
+export interface OptionDefinition {
   option: StatusOption;
   label: string;
   run: (context: OptionContext) => OptionOutcome;
@@ -25,7 +25,7 @@ export const OPTION_DEFINITIONS: OptionDefinition[] = [
   { option: "sasu_is", label: "SASU à l'IS", run: simulateSasuIs },
 ];
 
-function resultOf(definition: OptionDefinition, input: SimulationInput, social: SocialModel): StatusResult {
+export function resultOf(definition: OptionDefinition, input: SimulationInput, social: SocialModel): StatusResult {
   const outcomes = ASSUMPTION_SETS.map((set) => definition.run({ input, set, social }));
   const central = outcomes[1];
   const warnings = [...central.warnings, ...yearWarnings(input.year)];
@@ -46,6 +46,14 @@ function resultOf(definition: OptionDefinition, input: SimulationInput, social: 
     retirementQuarters: central.retirementQuarters,
     assumptions: assumptionsFor(definition.option, input.year),
   };
+}
+
+export function definitionOf(option: StatusOption): OptionDefinition {
+  return OPTION_DEFINITIONS.find((definition) => definition.option === option)!;
+}
+
+export function simulateOne(option: StatusOption, rawInput: SimulationInput, social: SocialModel): StatusResult {
+  return resultOf(definitionOf(option), normalizeInput(rawInput), social);
 }
 
 export function simulateAll(rawInput: SimulationInput, social: SocialModel): StatusResult[] {

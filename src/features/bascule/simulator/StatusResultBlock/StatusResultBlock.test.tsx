@@ -10,7 +10,7 @@ const result: StatusResult = {
   fixedCosts: 1500, retirementQuarters: 0, assumptions: [],
 };
 
-const renderBlock = (r: StatusResult, best = false) => render(<ul><StatusResultBlock result={r} best={best} /></ul>);
+const renderBlock = (r: StatusResult) => render(<ul><StatusResultBlock result={r}><p>Répartition</p></StatusResultBlock></ul>);
 
 describe("StatusResultBlock", () => {
   it("shows the net range with its mid value and every figure", () => {
@@ -27,10 +27,10 @@ describe("StatusResultBlock", () => {
     expect(screen.getByText("Aucun trimestre validé")).toBeInTheDocument();
     expect(screen.getByText("Aucun salaire : aucun trimestre validé.")).toBeInTheDocument();
   });
-  it("shows the quarter count when positive and flags the best option", () => {
-    renderBlock({ ...result, retirementQuarters: 4, warnings: [] }, true);
+  it("shows the quarter count when positive and renders its extra content", () => {
+    renderBlock({ ...result, retirementQuarters: 4, warnings: [] });
     expect(screen.queryByText("Aucun trimestre validé")).toBeNull();
-    expect(screen.getByText("Meilleur net")).toBeInTheDocument();
+    expect(screen.getByText("Répartition")).toBeInTheDocument();
   });
   it("only shows warnings when the option is unavailable", () => {
     renderBlock({ ...result, available: false });
