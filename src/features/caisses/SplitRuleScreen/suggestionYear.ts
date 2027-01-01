@@ -1,4 +1,4 @@
-const YEARS_AHEAD = 3;
+const YEARS_AHEAD = 10;
 
 export function suggestionYear(param: string | null, currentYear: number): number {
   const year = Number(param);

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { useForecast } from "../../../data/forecast";
+import { useForecast, useMicroExitYear } from "../../../data/forecast";
 import { monthIndexOfIso, yearOf } from "../../../domain/dates/dates";
 import { suggestReserve } from "../../../domain/forecast";
 import { useToday } from "../../../hooks/useToday";
@@ -12,5 +12,6 @@ export function useReserveSuggestion() {
   const year = suggestionYear(params.get("annee"), currentYear);
   const { forecast, quotes, foreignCurrencies } = useForecast(monthIndexOfIso(`${year}-12-31`));
   const suggestion = useMemo(() => suggestReserve(forecast, year), [forecast, year]);
-  return { year, otherYear: year !== currentYear, suggestion, quotes, currencies: foreignCurrencies };
+  const microExitYear = useMicroExitYear(forecast, year);
+  return { year, currentYear, microExitYear, suggestion, quotes, currencies: foreignCurrencies };
 }

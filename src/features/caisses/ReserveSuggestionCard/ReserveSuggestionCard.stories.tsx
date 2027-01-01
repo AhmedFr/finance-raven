@@ -8,7 +8,8 @@ const meta = {
   decorators: [(Story) => <MemoryRouter><Story /></MemoryRouter>],
   args: {
     year: 2027,
-    otherYear: false,
+    currentYear: 2027,
+    microExitYear: null,
     suggestion: {
       year: 2027,
       revenue: { received: 3000, planned: 2000, projected: 5000, total: 10000 },
@@ -35,4 +36,5 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Applied: Story = { args: { state: "to_save" } };
+export const AfterMicro: Story = { args: { microExitYear: 2027 } };
 export const NoRevenue: Story = { args: { suggestion: null } };

@@ -42,10 +42,10 @@ describe("PlanScreen", () => {
     });
     renderScreen();
     expect(screen.getByTestId("plan-reserve-warning")).toBeInTheDocument();
-    expect(screen.queryByTestId("plan-exit-notice")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("micro-exit-notice")).not.toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Année" }), "2027");
-    expect(screen.getByTestId("plan-exit-notice")).toHaveTextContent("À partir du 1er janvier 2027 tu ne seras plus en micro");
+    expect(screen.getByTestId("micro-exit-notice")).toHaveTextContent("À partir du 1er janvier 2027 tu ne seras plus en micro");
     expect(screen.getByRole("link", { name: "Comparer les statuts" })).toHaveAttribute("href", "/bascule/simulateur");
     expect(screen.queryByTestId("plan-reserve-warning")).not.toBeInTheDocument();
   });

@@ -2,11 +2,12 @@ import { Link } from "react-router";
 import { Button } from "../../../components/Button";
 import { Card } from "../../../components/Card";
 import { FxNote } from "../../../components/FxNote";
+import { MicroExitNotice } from "../../../components/MicroExitNotice";
 import { ReserveCalculation } from "./ReserveCalculation";
 import type { ReserveSuggestionCardProps } from "./ReserveSuggestionCard.types";
 import styles from "./ReserveSuggestionCard.module.css";
 
-export function ReserveSuggestionCard({ year, otherYear, suggestion, state, quotes, currencies, onApply }: ReserveSuggestionCardProps) {
+export function ReserveSuggestionCard({ year, currentYear, microExitYear, suggestion, state, quotes, currencies, onApply }: ReserveSuggestionCardProps) {
   return (
     <div data-testid="reserve-suggestion">
       <Card title="Combien garder pour les impôts" tone="white">
@@ -25,7 +26,8 @@ export function ReserveSuggestionCard({ year, otherYear, suggestion, state, quot
             <p className={styles.headline}>
               <span className={styles.percent}>{suggestion.percent} %</span> de chaque encaissement, pour {year}
             </p>
-            {otherYear && (
+            {microExitYear !== null && <MicroExitNotice exitYear={microExitYear} currentYear={currentYear} />}
+            {year !== currentYear && (
               <p className={styles.text}>Ce pourcentage est pour {year}. Applique-le quand les encaissements de {year} commencent.</p>
             )}
             <ReserveCalculation suggestion={suggestion} />

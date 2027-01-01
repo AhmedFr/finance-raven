@@ -6,7 +6,8 @@ export type ReserveApplyState = "available" | "to_save" | "saved" | "no_envelope
 
 export interface ReserveSuggestionCardProps {
   year: number;
-  otherYear: boolean;
+  currentYear: number;
+  microExitYear: number | null;
   suggestion: ReserveSuggestion | null;
   state: ReserveApplyState;
   quotes: FxQuotes;

@@ -1,8 +1,8 @@
+import { MicroExitNotice } from "../../../components/MicroExitNotice";
 import { ScreenHeader } from "../../../components/ScreenHeader";
 import { useMediaQuery } from "../../../hooks/useMediaQuery";
 import { DESKTOP_NAV_QUERY } from "../../../app/navigation";
 import { PageIntro } from "../../guide/PageIntro";
-import { ExitNotice } from "../ExitNotice";
 import { FxCases } from "../FxCases";
 import { GoalList } from "../GoalList";
 import { usePlanModel } from "../model";
@@ -27,7 +27,7 @@ export function PlanScreen() {
       ) : (
         <>
           <PlanSummary year={year} totals={plan.totals} suggestion={plan.suggestion} />
-          {microExitYear !== null && <ExitNotice exitYear={microExitYear} />}
+          {microExitYear !== null && <MicroExitNotice exitYear={microExitYear} currentYear={currentYear} />}
           <PlanNotices
             year={year}
             caissesSetUp={caissesSetUp}
